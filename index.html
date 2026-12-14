@@ -637,6 +637,7 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="primary" onclick="saveCloudConnection()">Connect Auto-Sync</button>
           <button class="green" onclick="cloudSyncNow()">Sync Now</button>
+          <button id="shareDeviceBtn" onclick="sharePairingLink()" style="display:none;">📲 Send to Tablet</button>
           <button class="rose" onclick="disconnectCloud()">Disconnect</button>
         </div>
       </div>
@@ -1061,9 +1062,23 @@
     function openCloudModal() {
       document.getElementById('cloudModal').classList.add('open');
       const box = document.getElementById('cloudStatusBox');
+      const shareBtn = document.getElementById('shareDeviceBtn');
+      if (shareBtn) shareBtn.style.display = cloudCfg ? 'inline-block' : 'none';
       box.innerHTML = cloudCfg
-        ? `<strong style="color:var(--green);">● Connected:</strong> <code>${cloudCfg.owner}/${cloudCfg.repo}</code> — every checkbox &amp; annotated FA page syncs automatically across Phone, Tablet, PC &amp; Antigravity.`
-        : `Not paired yet. Once I generate your Magic Connect Link / QR code after 1-time GitHub login, scan or paste it once on Phone &amp; Tablet — zero manual sync codes ever again.`;
+        ? `<strong style="color:var(--green);">● Connected:</strong> <code>${cloudCfg.owner}/${cloudCfg.repo}</code> — tap <strong>📲 Send to Tablet</strong> below to beam this exact pairing link via Quick Share / WhatsApp / Telegram!`
+        : `Not paired yet. Paste your Magic Connect Link below once — zero manual sync codes ever again.`;
+    }
+    async function sharePairingLink() {
+      if (!cloudCfg) return;
+      const raw = JSON.stringify({ o: cloudCfg.owner, r: cloudCfg.repo, t: cloudCfg.token });
+      const b64 = bytesToB64Url(new TextEncoder().encode(raw));
+      const base = location.origin.startsWith('http') ? (location.origin + location.pathname) : 'https://drmatar7.github.io/step1-cc/';
+      const url = `${base}#connect=${b64}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Step 1 Command Center Pairing', url }); return; } catch (e) {}
+      }
+      try { await navigator.clipboard.writeText(url); showToast('Pairing Link copied! Send to Tablet via WhatsApp/Telegram.'); }
+      catch (e) { prompt('Copy Pairing Link for Tablet:', url); }
     }
     function closeCloudModal() { document.getElementById('cloudModal').classList.remove('open'); }
     function saveCloudConnection() {
