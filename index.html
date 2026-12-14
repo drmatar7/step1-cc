@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Step 1 Command Center — Minimalist v5 (Phone • Tablet • PC Sync)</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #1f2b42;
+      --text: #eef2ff;
+      --muted: #8b9bb8;
+      --primary: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.14);
+      --accent: #22d3ee;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --radius: 12px;
+      --nav-h: 60px;
+    }
+    [data-theme="light"] {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-soft: rgba(79, 70, 229, 0.1);
+      --accent: #0284c7;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.1);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.11);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    .shell {
+      max-width: 960px; margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Minimalist 1-Line Header */
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 0 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+      position: relative;
+    }
+    .h-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .day-heading { font-size: 1rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; white-space: nowrap; }
+    .day-arrows { display: inline-flex; gap: 3px; }
+    .day-arrows button { padding: 4px 8px; min-height: 28px; font-size: 0.75rem; border-radius: 7px; background: var(--surface); }
+    .h-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    button, select, input[type="date"], input[type="text"], input[type="number"] {
+      font-family: inherit; font-size: 0.79rem; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 10px; transition: 0.14s ease;
+    }
+    button { cursor: pointer; font-weight: 600; min-height: 32px; }
+    button:hover { border-color: var(--primary); }
+    button:active { transform: scale(0.98); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.green { background: var(--green); border-color: var(--green); color: #fff; }
+    button.amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    button.rose { background: var(--rose-soft); border-color: var(--rose); color: var(--rose); }
+    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    button.ghost:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+
+    /* Cloud Sync Status Pill & Floating Timer Pill */
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); min-height: 30px;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .sync-pill.ok { color: var(--green); border-color: rgba(16,185,129,0.35); background: var(--green-soft); }
+    .sync-pill.ok .sync-dot { background: var(--green); }
+    .sync-pill.busy { color: var(--accent); border-color: rgba(34,211,238,0.35); }
+    .sync-pill.busy .sync-dot { background: var(--accent); }
+    .sync-pill.err { color: var(--rose); border-color: var(--rose); }
+    .sync-pill.err .sync-dot { background: var(--rose); }
+
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px; min-height: 30px;
+      background: var(--primary-soft); color: var(--accent); border: 1px solid rgba(34,211,238,0.3);
+    }
+    .timer-pill.running { background: var(--green); color: #fff; border-color: var(--green); }
+
+    /* Floating Timer Popover (Accessible from ANY tab, including FA Book!) */
+    .timer-pop {
+      display: none; position: fixed; top: calc(52px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 240;
+      width: 275px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; box-shadow: 0 16px 38px rgba(0,0,0,0.5);
+    }
+    .timer-pop.open { display: block; }
+    .timer-big { font-family: ui-monospace, Consolas, monospace; font-size: 2rem; font-weight: 800; text-align: center; color: var(--accent); margin: 4px 0 8px; }
+    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+    .timer-grid button { padding: 5px 3px; font-size: 0.71rem; background: var(--surface-2); min-height: 28px; }
+
+    /* 6 Clean Tabs: Top Pill Bar on Tablet/Desktop, Fixed Thumb Dock on Phone */
+    .top-tabs {
+      display: flex; gap: 4px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .t-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.79rem; font-weight: 700; white-space: nowrap; min-height: 32px;
+    }
+    .t-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .bottom-dock {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(6, 1fr); gap: 2px;
+      box-shadow: 0 -6px 24px rgba(0,0,0,0.32);
+    }
+    .d-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: transparent; border: none; color: var(--muted); padding: 4px 1px; min-height: 46px;
+      border-radius: 9px; font-size: 0.62rem; font-weight: 700;
+    }
+    .d-btn .ico { font-size: 1.05rem; line-height: 1; }
+    .d-btn.active { color: var(--accent); background: var(--primary-soft); }
+    @media (max-width: 720px) {
+      .top-tabs { display: none; }
+      .bottom-dock { display: grid; }
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Minimalist Cards & Helpers */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 11px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.74rem; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+    .b-full { background: var(--primary-soft); color: var(--accent); }
+    .b-work { background: var(--amber-soft); color: var(--amber); }
+    .b-flex { background: var(--green-soft); color: var(--green); }
+    .b-nbme { background: var(--purple-soft); color: var(--purple); }
+
+    /* TAB 1: PURE DAILY STUDY */
+    .study-strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.75rem; color: var(--muted); margin-bottom: 6px;
+    }
+    .thin-bar { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .thin-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* UP NEXT Spotlight Card */
+    .spotlight {
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border: 1px solid rgba(99, 102, 241, 0.45); border-radius: 13px;
+      padding: 12px 13px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .spot-kicker { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); }
+    .spot-title { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
+    .spot-sub { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+    .spot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Clean Single-Column Clock Rail */
+    .rail { display: flex; flex-direction: column; gap: 6px; }
+    .rail-gap {
+      display: flex; align-items: center; gap: 8px; margin: 4px 0;
+      font-size: 0.69rem; font-weight: 600; color: var(--muted);
+    }
+    .rail-gap::before, .rail-gap::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .rail-break { font-family: ui-monospace, Consolas, monospace; font-size: 0.69rem; color: var(--muted); padding: 1px 8px; }
+
+    .rail-row {
+      display: grid; grid-template-columns: 96px 20px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+    }
+    .rail-row:hover { border-color: rgba(99,102,241,0.45); }
+    .rail-row.done { opacity: 0.52; background: transparent; }
+    .rail-row.done .r-title { text-decoration: line-through; color: var(--muted); }
+    .rail-row.now { border-color: var(--accent); }
+    .rail-row.uw { border-left: 3px solid var(--green); }
+    .rail-row.rec { border-left: 3px solid var(--purple); }
+    .r-time { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .rail-row.now .r-time { color: var(--accent); }
+    .rail-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; margin: 0; }
+    .r-info { min-width: 0; cursor: pointer; }
+    .r-title { font-size: 0.84rem; font-weight: 700; }
+    .r-sub { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+    .r-right { display: flex; align-items: center; gap: 5px; }
+
+    .shaky-btn {
+      padding: 3px 6px; min-height: 26px; border-radius: 7px; font-size: 0.7rem;
+      background: transparent; border: 1px solid transparent; color: var(--muted); opacity: 0.55;
+    }
+    .shaky-btn:hover { opacity: 1; border-color: var(--border); }
+    .shaky-btn.on { opacity: 1; background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+    .fa-pill {
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; font-weight: 700;
+      padding: 4px 8px; min-height: 27px; border-radius: 7px;
+      background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); white-space: nowrap;
+    }
+    .fa-pill.star { background: rgba(245,158,11,0.13); color: #fbbf24; border-color: rgba(251,191,36,0.38); }
+
+    @media (max-width: 560px) {
+      .rail-row { grid-template-columns: 20px minmax(0, 1fr) auto; row-gap: 3px; }
+      .r-time { grid-column: 1 / -1; font-size: 0.7rem; }
+    }
+
+    .quiet-actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .rescue-bar { display: none; background: var(--rose-soft); border: 1px solid var(--rose); border-radius: var(--radius); padding: 11px; margin-bottom: 10px; }
+    .rescue-bar.show { display: block; }
+    textarea {
+      width: 100%; min-height: 66px; resize: vertical; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 9px; color: var(--text); font-family: inherit; font-size: 0.8rem; padding: 8px 10px;
+    }
+
+    /* TAB 2: IN-APP 3-COLUMN FA BOOK READER (Tablet + Phone + PC) */
+    .reader-shell {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .reader-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 10px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+    }
+    .reader-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .z-btn { padding: 4px 9px; font-size: 0.73rem; min-height: 29px; background: var(--surface); }
+    .z-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .chip-strip {
+      display: none; align-items: center; gap: 5px; overflow-x: auto;
+      padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--bg);
+    }
+    .chip-strip.show { display: flex; }
+    .reader-stage {
+      height: calc(100vh - 205px); min-height: 430px; overflow: auto; -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y pinch-zoom; background: #070a12; padding: 8px;
+      display: flex; align-items: flex-start; justify-content: flex-start;
+    }
+    #faPageImg, #pdfCanvas {
+      display: none; background: #fff; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+      max-width: none; transform-origin: top left;
+    }
+    .reader-msg { margin: auto; max-width: 430px; text-align: center; padding: 22px 16px; color: var(--muted); font-size: 0.8rem; }
+
+    /* TAB 3: LIFE (PRAYERS, GYM & ERRANDS) */
+    .prayers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .p-chip {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 9px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer;
+    }
+    .p-chip strong { font-size: 0.76rem; }
+    .p-chip span { font-family: ui-monospace, Consolas, monospace; font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
+    .p-chip.done { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .p-chip.done span { color: var(--green); }
+    .life-row {
+      display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 6px; font-size: 0.82rem;
+    }
+    .life-row.done { opacity: 0.55; border-color: var(--green); }
+    .life-row.done .l-txt { text-decoration: line-through; color: var(--muted); }
+    .life-row input { width: 18px; height: 18px; accent-color: var(--green); margin: 0; }
+    .l-txt { flex: 1; font-weight: 600; cursor: pointer; }
+
+    /* TAB 4: 475 VIDEOS & FILTERS */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .f-pill { border-radius: 999px; font-size: 0.73rem; padding: 5px 11px; min-height: 29px; background: var(--surface); color: var(--muted); }
+    .f-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .sec-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+    .sec-head { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; }
+    .sec-body { display: none; padding: 8px 10px 10px; border-top: 1px solid var(--border); background: var(--bg); }
+    .sec-card.open .sec-body { display: block; }
+    .v-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 5px; }
+    .v-item.done { opacity: 0.54; }
+    .v-item.done .v-ttl { text-decoration: line-through; color: var(--muted); }
+    .v-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); margin: 0; flex-shrink: 0; }
+
+    /* TAB 5: CALENDAR */
+    .wk-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+    .wk-head { padding: 8px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; font-weight: 800; }
+    .wk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 8px; padding: 9px; }
+    .d-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 9px; font-size: 0.75rem; }
+    .d-box.today { border-color: var(--accent); }
+    .d-box.done { border-color: var(--green); opacity: 0.68; }
+
+    /* TAB 6: STATS, NBMES & SETTINGS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; margin-bottom: 11px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px; }
+    .kpi-lbl { display: flex; justify-content: space-between; font-size: 0.69rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-num { font-size: 1.15rem; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; }
+
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 250; background: rgba(3, 6, 15, 0.76);
+      align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+
+    .toast {
+      position: fixed; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px)); left: 14px; right: 14px;
+      max-width: 380px; margin: 0 auto; text-align: center;
+      background: var(--text); color: var(--bg); padding: 9px 14px; border-radius: 999px;
+      font-weight: 700; font-size: 0.78rem; opacity: 0; transform: translateY(8px);
+      pointer-events: none; transition: 0.2s ease; z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- SLIM 1-LINE MINIMALIST HEADER -->
+    <header class="header">
+      <div class="h-left">
+        <h1 class="day-heading" id="missionTitle">Day 1 · Mon, Dec 14</h1>
+        <div class="day-arrows">
+          <button id="prevDayBtn" title="Previous Day">←</button>
+          <button id="jumpTodayBtn">Today</button>
+          <button id="nextDayBtn" title="Next Day">→</button>
+        </div>
+      </div>
+      <div class="h-right">
+        <button id="cloudPill" class="sync-pill" onclick="openCloudModal()" title="Live Cloud Sync (Phone • Tablet • PC • Antigravity)">
+          <span class="sync-dot"></span><span id="cloudPillTxt">Cloud</span>
+        </button>
+        <button id="timerPill" class="timer-pill" onclick="toggleTimerPop()" title="Focus Timer">
+          <span id="timerPillIco">▶</span><span id="timerPillTxt">05:00</span>
+        </button>
+        <button id="themeBtn" class="ghost" title="Toggle Theme">🌓</button>
+      </div>
+    </header>
+
+    <!-- PWA Install Banner --><div id='installBar' class='card' style='display:none; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; border-color:var(--primary);'><span class='small'><strong>Install Step 1 App</strong> — Full-screen on Phone &amp; Tablet, works offline.</span><div style='display:flex; gap:6px;'><button id='installBtn' class='primary'>Install</button><button class='ghost' onclick="document.getElementById('installBar').style.display='none'">✕</button></div></div>
+
+    <!-- 6 CLEAN SINGLE-PURPOSE TABS (Tablet/PC Top Bar) -->
+    <nav class="top-tabs">
+      <button class="t-btn active" data-tab="today">Study</button>
+      <button class="t-btn" data-tab="reader">FA Book</button>
+      <button class="t-btn" data-tab="life">Life &amp; Prayers</button>
+      <button class="t-btn" data-tab="checklist">475 Videos</button>
+      <button class="t-btn" data-tab="calendar">Calendar</button>
+      <button class="t-btn" data-tab="stats">Stats &amp; NBMEs</button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PURE DAILY STUDY (ZERO CLUTTER)                              -->
+    <!-- =================================================================== -->
+    <section id="tab-today" class="panel active">
+      <div class="study-strip">
+        <span id="missionMeta">Week 1 · Open Day</span>
+        <span id="missionCount" style="font-weight:700; color:var(--text);">0 / 0 done</span>
+      </div>
+      <div class="thin-bar"><div id="missionBar" class="thin-fill" style="width:0%;"></div></div>
+
+      <!-- Rescue Unstick Banner (hidden until needed) -->
+      <div id="rescueBox" class="rescue-bar">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="color:var(--rose); font-size:0.82rem;">5-MIN UNSTICK — DO ONLY THIS ONE SHORTEST VIDEO</strong>
+          <button onclick="closeRescue()">Exit</button>
+        </div>
+        <div id="rescueTarget" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- UP NEXT Spotlight Card -->
+      <div id="upNextCard" class="spotlight"></div>
+
+      <!-- Clean Minimalist Clock Rail -->
+      <div id="studyTimeline" class="rail"></div>
+
+      <!-- Quiet Footer Actions -->
+      <div class="quiet-actions">
+        <div style="display:flex; flex-wrap:wrap; gap:5px;">
+          <button id="rescueBtn" class="rose">Unstick 5m</button>
+          <button id="bDayBtn" class="amber">B-Day</button>
+          <button onclick="toggleDrawer('anchorBox')" class="ghost">+ Visual Anchor</button>
+          <button onclick="toggleDrawer('formulaBox')" class="ghost">2.0× Rule</button>
+        </div>
+        <button id="copyCheckinBtn" class="green">Copy Check-In</button>
+      </div>
+
+      <div id="anchorBox" class="card" style="display:none; margin-top:8px;">
+        <div class="small muted" style="font-weight:700; margin-bottom:5px;">Today's Visual Anchors (Max 3 Arrows)</div>
+        <textarea id="dayNote" placeholder="Example: 1° Hyperaldo (PAC↑, PRA↓, >20, no edema) vs SAME/Licorice (PAC↓, PRA↓)..."></textarea>
+      </div>
+
+      <div id="formulaBox" class="card small muted" style="display:none; margin-top:8px;">
+        <strong style="color:var(--text);">Goldilocks 2.0× Mastery:</strong> 1) Watch @1.5x (0.67×) with FA open · 2) Pause &amp; digest every mechanism + BnB/Board Pearl in FA (1.15×) · 3) Close FA 3m recall, flag 🟡 only if shaky, and keep moving (0.18×).
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: FA BOOK (AUTO-SYNCED 3-COLUMN READER FOR TABLET / PHONE / PC)-->
+    <!-- =================================================================== -->
+    <section id="tab-reader" class="panel">
+      <div class="reader-shell">
+        <div class="reader-bar">
+          <div class="reader-group">
+            <button onclick="backFromReader()">← Study</button>
+            <strong id="readerTitle" style="font-size:0.82rem; color:var(--accent);">FA p.330</strong>
+            <input type="number" id="faPageInput" min="1" max="847" placeholder="p.330" style="width:74px; padding:4px 7px; min-height:29px;" onkeydown="if(event.key==='Enter') jumpInputFaPage()" />
+            <button class="z-btn" onclick="jumpInputFaPage()">Go</button>
+            <button class="z-btn" onclick="stepReaderPage(-1)">◀</button>
+            <button class="z-btn" onclick="stepReaderPage(1)">▶</button>
+          </div>
+          <div class="reader-group">
+            <button id="zFull" class="z-btn" onclick="setReaderZoom('full')">Full</button>
+            <button id="zFa" class="z-btn active" onclick="setReaderZoom('fa')">FA</button>
+            <button id="zBnb" class="z-btn" onclick="setReaderZoom('bnb')">BnB</button>
+            <button id="zUw" class="z-btn" onclick="setReaderZoom('uw')">UW</button>
+            <button class="z-btn" onclick="nudgeReaderZoom(-0.2)">−</button>
+            <button class="z-btn" onclick="nudgeReaderZoom(0.2)">+</button>
+            
+          </div>
+        </div>
+        <div id="readerChips" class="chip-strip"></div>
+        <div id="readerStage" class="reader-stage">
+          <img id="faPageImg" alt="First Aid Page" />
+          <canvas id="pdfCanvas"></canvas>
+          <div id="readerMsg" class="reader-msg">
+            Tap any <strong>⭐ FA</strong> pill in Study or choose an annotated page below.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+          <span class="small" style="font-weight:700;">⭐ Annotated Pages (Instant Open)</span>
+          <div style='display:flex; gap:6px;'><button onclick="document.getElementById('localPdfInput').click()" class='small'>Offline PDF Backup</button><input type='file' id='localPdfInput' accept='application/pdf,.pdf' style='display:none;' /></div>
+        </div>
+        <div id="annotatedJumpGrid" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: ISOLATED LIFE, PRAYERS & GYM                                 -->
+    <!-- =================================================================== -->
+    <section id="tab-life" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
+          <strong style="font-size:0.86rem;">Amman Prayer Times</strong>
+          <span class="small muted" id="lifeTag">Amman</span>
+        </div>
+        <div id="prayerStrip" class="prayers"></div>
+
+        <strong style="font-size:0.86rem; display:block; margin-bottom:8px;">Gym, Shift &amp; Daily Routine</strong>
+        <div id="lifeList"></div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="newLifeInput" placeholder="+ Add task (e.g. Swimming 4 PM)..." style="flex:1; background:var(--surface-2);" />
+          <button id="addLifeBtn" class="primary">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: ALL 475 VIDEOS, SEARCH & SHAKY FILTER                        -->
+    <!-- =================================================================== -->
+    <section id="tab-checklist" class="panel">
+      <div class="filter-bar">
+        <input type="text" id="videoSearch" placeholder="Search 475 videos, topic, or FA page..." style="flex:1; min-width:200px;" />
+        <button class="f-pill active" data-vf="all" onclick="setVidFilter('all')">All (475)</button>
+        <button class="f-pill" data-vf="todo" onclick="setVidFilter('todo')">To Do</button>
+        <button class="f-pill" data-vf="shaky" id="shakyFilterBtn" onclick="setVidFilter('shaky')">🟡 Shaky (0)</button>
+        <button class="f-pill" data-vf="star" onclick="setVidFilter('star')">⭐ Annotated</button>
+      </div>
+      <div id="sectionsContainer"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: 14-WEEK CALENDAR                                             -->
+    <!-- =================================================================== -->
+    <section id="tab-calendar" class="panel">
+      <div class="filter-bar">
+        <select id="phaseFilter">
+          <option value="all">All Phases</option>
+          <option value="Phase 0">Phase 0: Endocrinology</option>
+          <option value="Phase 1">Phase 1: UWorld Ramp</option>
+          <option value="Phase 2">Phase 2: 1-System Lag Core</option>
+          <option value="Phase 3">Phase 3: Dedicated + NBMEs</option>
+          <option value="Phase 4">Phase 4: Rapid Review &amp; Free 120</option>
+        </select>
+        <button id="hideDoneBtn">Hide Completed</button>
+        <span class="small muted" id="calSummary"></span>
+      </div>
+      <div id="calendarContainer"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: STATS, NBMES, BLUEPRINT & SETTINGS (ZERO MISSING STUFF)      -->
+    <!-- =================================================================== -->
+    <section id="tab-stats" class="panel">
+      <!-- 4 Overall KPI Cards live cleanly here instead of cluttering Today! -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-lbl"><span>BnB Videos</span><span id="bnbPct">0%</span></div>
+          <div class="kpi-num" id="bnbVal">0 / 475</div>
+          <div class="thin-bar" style="margin-bottom:4px;"><div class="thin-fill" id="bnbBar" style="width:0%;"></div></div>
+          <div class="small muted" id="bnbSub">0h / 140h 02m raw</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>FA Systems</span><span id="faPct">0%</span></div>
+          <div class="kpi-num" id="faVal">0 / 22</div>
+          <div class="thin-bar" style="margin-bottom:4px;"><div class="thin-fill" id="faBar" style="width:0%; background:var(--accent);"></div></div>
+          <div class="small muted" id="rankLabel">Rank: Endo Initiator</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>UWorld QBank</span><span id="uwPct">0%</span></div>
+          <div class="kpi-num" id="uwVal">0 / 3,644</div>
+          <div class="thin-bar" style="margin-bottom:4px;"><div class="thin-fill" id="uwBar" style="width:0%; background:var(--green);"></div></div>
+          <div class="small muted" id="uwSub">Unlocks after Endo</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-lbl"><span>Schedule</span><span id="daysPct">0%</span></div>
+          <div class="kpi-num" id="daysVal">0 / 93 Days</div>
+          <div class="thin-bar" style="margin-bottom:4px;"><div class="thin-fill" id="daysBar" style="width:0%; background:var(--amber);"></div></div>
+          <div class="small muted" id="finishLabel">Ready: —</div>
+        </div>
+      </div>
+
+      <!-- Practice Exams Log (NBME 26-31 + Free 120) -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:9px;">
+          <strong style="font-size:0.86rem;">Practice Exams Log (NBME Forms 26–31 &amp; Official Free 120)</strong>
+          <span class="small muted" id="nbmeCount">0 / 7 done</span>
+        </div>
+        <div id="nbmeGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px,1fr)); gap:8px;"></div>
+      </div>
+
+      <!-- UWorld 3,644 Synced Progression & Amman Rhythm -->
+      <div class="card">
+        <strong style="font-size:0.86rem; display:block; margin-bottom:8px;">UWorld 3,644 Progression &amp; Amman Weekly Rhythm</strong>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Phase</th><th>Open Day</th><th>Wed Shift</th><th>Friday</th><th>Weekly</th><th>Goal</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Phase 0 (Days 1–5)</strong></td><td>0 Qs</td><td>0 Qs</td><td>0 Qs</td><td>0</td><td>Master 30 Endocrine videos @ 2.0× first</td></tr>
+              <tr><td><strong>Phase 1–2 (Wks 2–9)</strong></td><td>40 Qs</td><td>40 Qs</td><td>40 Qs</td><td>280/wk</td><td>1-System Lag recall — free after Isha</td></tr>
+              <tr><td><strong>Phase 3 (Wks 10–12)</strong></td><td>80 Qs</td><td>40 Qs</td><td>NBME</td><td>440/wk</td><td>2-block stamina + NBME 26–31 → 3,644 Qs</td></tr>
+              <tr><td><strong>Phase 4 (Wk 13)</strong></td><td>Incorrects</td><td>Incorrects</td><td>Free 120</td><td>Polish</td><td>FA Rapid Review (pp. 707–746) + Peak</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Settings, Cloud Auto-Sync & Backup -->
+      <div class="card">
+        <strong style="font-size:0.86rem; display:block; margin-bottom:10px;">Schedule Settings &amp; Live Cloud Sync</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
+          <label class="small muted">Start Date: <input type="date" id="startDate" /></label>
+          <label class="small muted">Pace:
+            <select id="paceSelect">
+              <option value="sweetspot">Sweet Spot (~13 Wks • 2.0× Mastery)</option>
+              <option value="fast">Fast Track (~10 Wks • 1.5× Speed)</option>
+              <option value="steady">Steady (~14 Wks • 2.0× Mastery)</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px;">
+          <button class="primary" onclick="openCloudModal()">Cloud Auto-Sync Setup</button>
+          <button onclick="exportBackupJson()">Export Backup JSON</button>
+          <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+          <button id="resetAllBtn" class="rose" onclick="resetAllProgress()">Reset Progress</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed Mobile Thumb Dock (6 Clean Icons) -->
+  <nav class="bottom-dock">
+    <button class="d-btn active" data-tab="today"><span class="ico">◉</span><span>Study</span></button>
+    <button class="d-btn" data-tab="reader"><span class="ico">📖</span><span>FA Book</span></button>
+    <button class="d-btn" data-tab="life"><span class="ico">🕌</span><span>Life</span></button>
+    <button class="d-btn" data-tab="checklist"><span class="ico">🎬</span><span>475 Vids</span></button>
+    <button class="d-btn" data-tab="calendar"><span class="ico">📅</span><span>Calendar</span></button>
+    <button class="d-btn" data-tab="stats"><span class="ico">📊</span><span>Stats</span></button>
+  </nav>
+
+  <!-- Floating Timer Popover (Works from ANY Tab!) -->
+  <div id="timerPop" class="timer-pop">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="small muted" id="timerStatus">5m Just Start</span>
+      <button class="ghost" style="padding:2px 6px; min-height:24px;" onclick="toggleTimerPop()">✕</button>
+    </div>
+    <div class="timer-big" id="timerDisplay">05:00</div>
+    <div class="timer-grid">
+      <button onclick="setTimer(5,'5m Just Start')">5m</button>
+      <button onclick="setTimer(30,'30m Slot')">30m</button>
+      <button onclick="setTimer(50,'50m Deep')">50m</button>
+      <button onclick="setTimer(60,'60m UW')">60m</button>
+      <button onclick="setTimer(2,'2m UW Review Cap')" style="grid-column:1/-1;">2m Anti-Perfectionism UWorld Review Cap</button>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button id="timerToggleBtn" class="primary" style="flex:1;" onclick="toggleTimer()">▶ Start</button>
+      <button onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+
+  <!-- Live Cloud Sync Modal (Zero Manual Copy Codes Once Connected!) -->
+  <div id="cloudModal" class="modal-bg" onclick="if(event.target===this) closeCloudModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.95rem;">Live Auto-Sync (Phone • Tablet • PC • Antigravity)</strong>
+        <button class="ghost" onclick="closeCloudModal()">✕</button>
+      </div>
+      <div id="cloudStatusBox" class="small muted" style="margin-bottom:10px;"></div>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+        <input type="text" id="cloudInput" placeholder="Paste Magic Connect Link (#connect=...) or Vault Key" style="background:var(--surface-2);" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="primary" onclick="saveCloudConnection()">Connect Auto-Sync</button>
+          <button class="green" onclick="cloudSyncNow()">Sync Now</button>
+          <button class="rose" onclick="disconnectCloud()">Disconnect</button>
+        </div>
+      </div>
+      <details class="small muted">
+        <summary style="cursor:pointer; font-weight:700;">Manual Offline Sync Code Fallback</summary>
+        <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+          <button onclick="copySyncCodeOnly()">Copy Compact Sync Code</button>
+          <textarea id="syncCodeInput" placeholder="Paste STEP1SYNC1:... code here"></textarea>
+          <button class="primary" onclick="applyPastedSync(true)">Merge Pasted Code</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script src="./vendor/pdf.min.js"></script>
+  <script>
+    const APP_MODE = 'pwa';
+    const CURRICULUM = [{"id":"endocrinology","name":"Endocrinology","uw":219,"color":"#22d3ee","faSpan":"FA 330–361 (+648–675)","note":"Phase 0 Launch — Finish all 30 Endo videos cleanly first (0 UWorld yet!).","videos":[{"id":"v1","sub":"I. Thyroid","t":"Thyroid Anatomy & Physiology","m":15,"fa":"330, 335, 337","p":330},{"id":"v2","sub":"I. Thyroid","t":"Thyroid Hormone Synthesis & Labs","m":25,"fa":"335, 344","p":335},{"id":"v3","sub":"I. Thyroid","t":"Hyperthyroidism","m":34,"fa":"344, 346, 360","p":346},{"id":"v4","sub":"I. Thyroid","t":"Hypothyroidism and Thyroiditis","m":27,"fa":"344–345, 360","p":345},{"id":"v5","sub":"I. Thyroid","t":"Thyroid Cancer","m":15,"fa":"346–347","p":347},{"id":"v6","sub":"II. Adrenals","t":"Adrenal Glands","m":26,"fa":"331, 339–340","p":339},{"id":"v7","sub":"II. Adrenals","t":"Cushing's Syndrome","m":25,"fa":"352","p":352},{"id":"v8","sub":"II. Adrenals","t":"Adrenal Insufficiency","m":21,"fa":"353, 360","p":353},{"id":"v9","sub":"II. Adrenals","t":"Hyperaldosteronism","m":20,"fa":"354","p":354},{"id":"v10","sub":"II. Adrenals","t":"Adrenal Tumors","m":15,"fa":"354–355","p":355},{"id":"v11","sub":"II. Adrenals","t":"Congenital Adrenal Hyperplasia","m":21,"fa":"339","p":339},{"id":"v12","sub":"III. Pancreas","t":"Insulin","m":24,"fa":"331, 338","p":338},{"id":"v13","sub":"III. Pancreas","t":"Glucagon & Hypoglycemia","m":22,"fa":"337, 352, 357","p":337},{"id":"v14","sub":"III. Pancreas","t":"Type I Diabetes","m":24,"fa":"350–351","p":350},{"id":"v15","sub":"III. Pancreas","t":"Type II Diabetes","m":24,"fa":"350–351","p":351},{"id":"v16","sub":"III. Pancreas","t":"Insulin Medications","m":16,"fa":"358","p":358},{"id":"v17","sub":"III. Pancreas","t":"Treatment of Diabetes","m":29,"fa":"358–359","p":358},{"id":"v18","sub":"IV. Reproductive","t":"Reproductive Hormones","m":23,"fa":"648, 653–654, 673","p":648},{"id":"v19","sub":"IV. Reproductive","t":"Male Reproductive Hormones","m":27,"fa":"646–647, 653, 675–676","p":653},{"id":"v20","sub":"IV. Reproductive","t":"Female Reproductive Hormones","m":17,"fa":"648–649, 653, 674","p":648},{"id":"v21","sub":"IV. Reproductive","t":"Contraceptives","m":15,"fa":"674–675","p":675},{"id":"v22","sub":"IV. Reproductive","t":"Menstrual Cycle","m":23,"fa":"650–651","p":650},{"id":"v23","sub":"IV. Reproductive","t":"Primary Amenorrhea","m":27,"fa":"655–656, 662","p":655},{"id":"v24","sub":"IV. Reproductive","t":"Secondary Amenorrhea","m":29,"fa":"662–663","p":662},{"id":"v25","sub":"V. Other Topics","t":"Pituitary Anatomy & Physiology","m":24,"fa":"331–334","p":331},{"id":"v26","sub":"V. Other Topics","t":"Pituitary Pathology","m":25,"fa":"342–343, 360","p":342},{"id":"v27","sub":"V. Other Topics","t":"Parathyroid Glands","m":16,"fa":"336–337","p":336},{"id":"v28","sub":"V. Other Topics","t":"Parathyroid Pathology","m":30,"fa":"348–349, 361","p":348},{"id":"v29","sub":"V. Other Topics","t":"MEN Syndromes","m":11,"fa":"356–357","p":356},{"id":"v30","sub":"V. Other Topics","t":"Signaling Pathways","m":20,"fa":"341","p":341}]},{"id":"reproductive","name":"Reproductive","uw":190,"color":"#ec4899","faSpan":"FA 630–676","note":"Immediate hormone synergy after Endo IV! Unlock & solve Endocrine UWorld here.","videos":[{"id":"v31","sub":"I. Embryology","t":"Embryonic Genes","m":12,"fa":"630","p":630},{"id":"v32","sub":"I. Embryology","t":"Embryogenesis","m":8,"fa":"630","p":630},{"id":"v33","sub":"I. Embryology","t":"Germ Layers","m":8,"fa":"631","p":631},{"id":"v34","sub":"I. Embryology","t":"Errors in Morphogenesis","m":5,"fa":"633","p":633},{"id":"v35","sub":"I. Embryology","t":"Teratogens I","m":16,"fa":"632","p":632},{"id":"v36","sub":"I. Embryology","t":"Teratogens II","m":12,"fa":"632–633","p":632},{"id":"v37","sub":"I. Embryology","t":"Pharyngeal Arches","m":14,"fa":"637–638","p":638},{"id":"v38","sub":"I. Embryology","t":"Cleft Lip and Palate","m":3,"fa":"639","p":639},{"id":"v39","sub":"I. Embryology","t":"Pharyngeal Pouches and Clefts","m":6,"fa":"637","p":637},{"id":"v40","sub":"I. Embryology","t":"Genital Embryology","m":16,"fa":"639–642","p":639},{"id":"v41","sub":"II. Pregnancy","t":"Spermatogenesis and Oogenesis","m":12,"fa":"646–647, 649","p":647},{"id":"v42","sub":"II. Pregnancy","t":"Placenta","m":13,"fa":"634, 636, 652","p":634},{"id":"v43","sub":"II. Pregnancy","t":"Twins","m":6,"fa":"635","p":635},{"id":"v44","sub":"II. Pregnancy","t":"Pregnancy","m":14,"fa":"651–653","p":651},{"id":"v45","sub":"II. Pregnancy","t":"Maternal-Fetal Disorders","m":17,"fa":"652, 658","p":658},{"id":"v46","sub":"II. Pregnancy","t":"Hypertension in Pregnancy","m":11,"fa":"660","p":660},{"id":"v47","sub":"II. Pregnancy","t":"Placental Complications","m":14,"fa":"657–658","p":657},{"id":"v48","sub":"II. Pregnancy","t":"Gestational Tumors","m":12,"fa":"659–660","p":659},{"id":"v49","sub":"II. Pregnancy","t":"TORCH Infections","m":14,"fa":"180","p":180},{"id":"v50","sub":"III. Vagina, Cervix, Uterus","t":"Vaginal Cancer","m":5,"fa":"661–662","p":662},{"id":"v51","sub":"III. Vagina, Cervix, Uterus","t":"Cervical Cancer","m":9,"fa":"663","p":663},{"id":"v52","sub":"III. Vagina, Cervix, Uterus","t":"Endometrial Disorders","m":12,"fa":"651, 666","p":666},{"id":"v53","sub":"III. Vagina, Cervix, Uterus","t":"Endometriosis","m":10,"fa":"666","p":666},{"id":"v54","sub":"III. Vagina, Cervix, Uterus","t":"Endometrial Cancer","m":10,"fa":"666","p":666},{"id":"v55","sub":"IV. Ovary","t":"Ovarian Cysts","m":6,"fa":"663","p":663},{"id":"v56","sub":"IV. Ovary","t":"Ovarian Epithelial Tumors","m":12,"fa":"664","p":664},{"id":"v57","sub":"IV. Ovary","t":"Ovarian Stromal Tumors","m":6,"fa":"665","p":665},{"id":"v58","sub":"IV. Ovary","t":"Ovarian Germ Cell Tumors","m":11,"fa":"664–665","p":664},{"id":"v59","sub":"V. Breast","t":"Breast Tissue","m":12,"fa":"643, 653, 667","p":667},{"id":"v60","sub":"V. Breast","t":"Breast Disorders","m":15,"fa":"667","p":667},{"id":"v61","sub":"V. Breast","t":"Breast Carcinoma","m":17,"fa":"668","p":668},{"id":"v62","sub":"VI. Male Disorders","t":"Penile Disorders","m":18,"fa":"641, 669","p":669},{"id":"v63","sub":"VI. Male Disorders","t":"Scrotal Disorders","m":14,"fa":"669–671","p":669},{"id":"v64","sub":"VI. Male Disorders","t":"Testicular Cancer","m":14,"fa":"670–671","p":670},{"id":"v65","sub":"VI. Male Disorders","t":"Prostate","m":16,"fa":"672, 676","p":672},{"id":"v66","sub":"VII. Other Topics","t":"Disorders of Sexual Development","m":24,"fa":"655–656","p":655},{"id":"v67","sub":"VII. Other Topics","t":"Hypogonadism","m":12,"fa":"654–656","p":654}]},{"id":"pathology","name":"Pathology","uw":41,"color":"#a855f7","faSpan":"FA 202–225","note":"Unlocks inflammation & neoplasia across every organ system! Solve Repro UW.","videos":[{"id":"v68","sub":"I. General Topics","t":"Cellular Adaptations","m":18,"fa":"202","p":202},{"id":"v69","sub":"I. General Topics","t":"Cell Injury","m":11,"fa":"203, 206","p":203},{"id":"v70","sub":"I. General Topics","t":"Free Radicals","m":18,"fa":"206–207","p":206},{"id":"v71","sub":"I. General Topics","t":"Apoptosis","m":16,"fa":"204","p":204},{"id":"v72","sub":"I. General Topics","t":"Necrosis","m":12,"fa":"205–206","p":205},{"id":"v73","sub":"I. General Topics","t":"Inflammation Principles","m":25,"fa":"209–211","p":209},{"id":"v74","sub":"I. General Topics","t":"Acute and Chronic Inflammation","m":17,"fa":"210–212","p":210},{"id":"v75","sub":"I. General Topics","t":"Granulomatous Inflammation","m":9,"fa":"213","p":213},{"id":"v76","sub":"I. General Topics","t":"Wound Healing and Scar","m":24,"fa":"212, 214","p":212},{"id":"v77","sub":"I. General Topics","t":"Pathologic Calcification","m":8,"fa":"207","p":207},{"id":"v78","sub":"I. General Topics","t":"Neoplasia","m":25,"fa":"215–224","p":215}]},{"id":"basic_pharmacology","name":"Basic Pharmacology","uw":45,"color":"#c084fc","faSpan":"FA 228–234","note":"Master PK/PD before hitting major organ pharm! Continue Repro/Path UW.","videos":[{"id":"v79","sub":"I. General Topics","t":"Enzymes","m":14,"fa":"228","p":228},{"id":"v80","sub":"I. General Topics","t":"Enzyme Inhibitors","m":8,"fa":"228","p":228},{"id":"v81","sub":"I. General Topics","t":"Dose-Response","m":21,"fa":"232–234","p":232},{"id":"v82","sub":"I. General Topics","t":"Drug Elimination","m":17,"fa":"230–231","p":230},{"id":"v83","sub":"I. General Topics","t":"Pharmacokinetics","m":27,"fa":"229–231, 251","p":229}]},{"id":"cardiology","name":"Cardiology","uw":410,"color":"#f43f5e","faSpan":"FA 284–328","note":"High-Yield Boss #1 (47 videos). Solve Path+Basic Pharm + start Cardio UW.","videos":[{"id":"v84","sub":"I. Anatomy and Physiology","t":"Cardiac Anatomy","m":16,"fa":"287","p":287},{"id":"v85","sub":"I. Anatomy and Physiology","t":"Cardiac Physiology","m":28,"fa":"288–289","p":288},{"id":"v86","sub":"I. Anatomy and Physiology","t":"CV Response to Exercise","m":12,"fa":"288–290, 688","p":288},{"id":"v87","sub":"I. Anatomy and Physiology","t":"Blood Flow Mechanics","m":32,"fa":"290, 299","p":290},{"id":"v88","sub":"I. Anatomy and Physiology","t":"Regulation of Blood Pressure","m":24,"fa":"298–299","p":298},{"id":"v89","sub":"I. Anatomy and Physiology","t":"PV Loops","m":20,"fa":"291–292","p":291},{"id":"v90","sub":"I. Anatomy and Physiology","t":"Wiggers’ Diagram","m":12,"fa":"291","p":291},{"id":"v91","sub":"I. Anatomy and Physiology","t":"Venous Pressure Tracings","m":10,"fa":"292","p":292},{"id":"v92","sub":"I. Anatomy and Physiology","t":"Starling Curve","m":19,"fa":"289–290","p":289},{"id":"v93","sub":"II. Cardiac Ischemia","t":"Cardiac Ischemia I","m":18,"fa":"306–307","p":306},{"id":"v94","sub":"II. Cardiac Ischemia","t":"Cardiac Ischemia II","m":20,"fa":"308–309, 313","p":308},{"id":"v95","sub":"II. Cardiac Ischemia","t":"Atherosclerosis","m":17,"fa":"303–304","p":303},{"id":"v96","sub":"II. Cardiac Ischemia","t":"STEMI","m":19,"fa":"306, 308–309, 314","p":309},{"id":"v97","sub":"II. Cardiac Ischemia","t":"Unstable Angina/NSTEMI","m":10,"fa":"306, 314","p":306},{"id":"v98","sub":"II. Cardiac Ischemia","t":"Stable Angina","m":25,"fa":"306, 322–324","p":323},{"id":"v99","sub":"III. EKGs","t":"EKG Basics","m":27,"fa":"297","p":297},{"id":"v100","sub":"III. EKGs","t":"High Yield EKGs","m":18,"fa":"297, 309–312","p":297},{"id":"v101","sub":"IV. Arrhythmias","t":"Cardiac Action Potentials","m":21,"fa":"296","p":296},{"id":"v102","sub":"IV. Arrhythmias","t":"AV and Bundle Branch Blocks","m":26,"fa":"312","p":312},{"id":"v103","sub":"IV. Arrhythmias","t":"Atrial Fibrillation and Flutter","m":29,"fa":"310","p":310},{"id":"v104","sub":"IV. Arrhythmias","t":"Paroxysmal supraventricular tachycardia","m":13,"fa":"310","p":310},{"id":"v105","sub":"IV. Arrhythmias","t":"WPW","m":10,"fa":"310","p":310},{"id":"v106","sub":"IV. Arrhythmias","t":"Antiarrhythmic Drugs I","m":22,"fa":"326–327","p":326},{"id":"v107","sub":"IV. Arrhythmias","t":"Antiarrhythmic Drugs II","m":17,"fa":"327–328","p":327},{"id":"v108","sub":"IV. Arrhythmias","t":"Antiarrhythmic Drugs III","m":18,"fa":"328","p":328},{"id":"v109","sub":"V. Cardiac Auscultation","t":"Heart Murmurs","m":29,"fa":"294–295","p":295},{"id":"v110","sub":"V. Cardiac Auscultation","t":"Heart Sounds","m":21,"fa":"293–294","p":293},{"id":"v111","sub":"VI. Heart Failure","t":"Heart Failure Basics","m":26,"fa":"316–317","p":316},{"id":"v112","sub":"VI. Heart Failure","t":"Systolic and Diastolic Heart Failure","m":21,"fa":"314–316","p":316},{"id":"v113","sub":"VI. Heart Failure","t":"Restrictive Cardiomyopathy","m":14,"fa":"314–315","p":314},{"id":"v114","sub":"VI. Heart Failure","t":"Acute Heart Failure","m":28,"fa":"316, 322–323","p":316},{"id":"v115","sub":"VI. Heart Failure","t":"Chronic Heart Failure","m":25,"fa":"316, 324, 326","p":316},{"id":"v116","sub":"VII. The Developing Heart","t":"Cardiac Embryology","m":20,"fa":"284–286","p":284},{"id":"v117","sub":"VII. The Developing Heart","t":"Shunts","m":24,"fa":"301","p":301},{"id":"v118","sub":"VII. The Developing Heart","t":"Cyanotic Congenital Heart Disease","m":24,"fa":"300","p":300},{"id":"v119","sub":"VII. The Developing Heart","t":"Coarctation of the Aorta","m":16,"fa":"302","p":302},{"id":"v120","sub":"VIII. Hypertension","t":"Hypertension","m":14,"fa":"302, 321","p":302},{"id":"v121","sub":"VIII. Hypertension","t":"Secondary Hypertension","m":23,"fa":"302, 354–355","p":302},{"id":"v122","sub":"VIII. Hypertension","t":"Antihypertensives I","m":26,"fa":"321–323","p":321},{"id":"v123","sub":"VIII. Hypertension","t":"Antihypertensives II","m":20,"fa":"323, 627–628","p":323},{"id":"v124","sub":"IX. Other Cardiovascular Topics","t":"Valve Disease","m":38,"fa":"292, 294–295, 319","p":295},{"id":"v125","sub":"IX. Other Cardiovascular Topics","t":"Shock","m":26,"fa":"317","p":317},{"id":"v126","sub":"IX. Other Cardiovascular Topics","t":"Pericardial Disease","m":37,"fa":"317, 319–320","p":319},{"id":"v127","sub":"IX. Other Cardiovascular Topics","t":"Aortic Disease","m":16,"fa":"304–305","p":304},{"id":"v128","sub":"IX. Other Cardiovascular Topics","t":"Cardiac Tumors","m":9,"fa":"320","p":320},{"id":"v129","sub":"IX. Other Cardiovascular Topics","t":"Hypertrophic Cardiomyopathy","m":23,"fa":"314","p":314},{"id":"v130","sub":"IX. Other Cardiovascular Topics","t":"Infective Endocarditis","m":24,"fa":"318","p":318}]},{"id":"pulmonary","name":"Pulmonary","uw":265,"color":"#38bdf8","faSpan":"FA 678–706","note":"Cardiopulmonary overlap! Solve Cardiology UWorld (1-System Lag).","videos":[{"id":"v131","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Embryology","m":28,"fa":"678–679","p":678},{"id":"v132","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Anatomy I","m":17,"fa":"680–681","p":680},{"id":"v133","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Anatomy II","m":23,"fa":"681","p":681},{"id":"v134","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Physiology I","m":19,"fa":"682","p":682},{"id":"v135","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Physiology II","m":18,"fa":"683","p":683},{"id":"v136","sub":"I. Embryology, Anatomy and Physiology","t":"Hemoglobin","m":25,"fa":"687–689","p":687},{"id":"v137","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Circulation","m":18,"fa":"684","p":684},{"id":"v138","sub":"I. Embryology, Anatomy and Physiology","t":"Pulmonary Hypertension","m":15,"fa":"698, 706","p":698},{"id":"v139","sub":"I. Embryology, Anatomy and Physiology","t":"Ventilation and Perfusion","m":22,"fa":"685","p":685},{"id":"v140","sub":"I. Embryology, Anatomy and Physiology","t":"Dead Space","m":23,"fa":"682–683","p":682},{"id":"v141","sub":"I. Embryology, Anatomy and Physiology","t":"Hypoxia","m":13,"fa":"686, 688–689","p":686},{"id":"v142","sub":"I. Embryology, Anatomy and Physiology","t":"Hypoxemia","m":34,"fa":"685–686","p":685},{"id":"v143","sub":"I. Embryology, Anatomy and Physiology","t":"Carbon Dioxide","m":27,"fa":"686","p":686},{"id":"v144","sub":"I. Embryology, Anatomy and Physiology","t":"Lug Physical Exam","m":14,"fa":"698–699","p":698},{"id":"v145","sub":"II. Obstructive and Restrictive Diseases","t":"Pulmonary Function Tests","m":24,"fa":"682, 692","p":692},{"id":"v146","sub":"II. Obstructive and Restrictive Diseases","t":"COPD","m":23,"fa":"692–693","p":692},{"id":"v147","sub":"II. Obstructive and Restrictive Diseases","t":"Asthma & Bronchiectasis","m":18,"fa":"693","p":693},{"id":"v148","sub":"II. Obstructive and Restrictive Diseases","t":"Restrictive Lung Disease","m":21,"fa":"694, 696–697","p":694},{"id":"v149","sub":"II. Obstructive and Restrictive Diseases","t":"Treatment of COPD and Asthma","m":24,"fa":"704–706","p":704},{"id":"v150","sub":"III. Other Pulmonary Topics","t":"Pneumonia I","m":21,"fa":"700–701, 175","p":700},{"id":"v151","sub":"III. Other Pulmonary Topics","t":"Pneumonia II","m":18,"fa":"701–702","p":701},{"id":"v152","sub":"III. Other Pulmonary Topics","t":"Pleural Disease","m":25,"fa":"699–700","p":699},{"id":"v153","sub":"III. Other Pulmonary Topics","t":"Lung Cancer","m":26,"fa":"702–703","p":703},{"id":"v154","sub":"III. Other Pulmonary Topics","t":"Sleep Apnea","m":13,"fa":"697","p":697},{"id":"v155","sub":"III. Other Pulmonary Topics","t":"Cystic Fibrosis","m":22,"fa":"58, 693","p":58},{"id":"v156","sub":"III. Other Pulmonary Topics","t":"Tuberculosis","m":22,"fa":"138, 192","p":138},{"id":"v157","sub":"III. Other Pulmonary Topics","t":"Sarcoidosis","m":11,"fa":"695","p":695},{"id":"v158","sub":"III. Other Pulmonary Topics","t":"Deep Vein Thrombosis & Pulmonary Embolism","m":32,"fa":"321, 691","p":691},{"id":"v159","sub":"III. Other Pulmonary Topics","t":"Chest X-rays","m":10,"fa":"699–703","p":699}]},{"id":"renal","name":"Renal","uw":227,"color":"#eab308","faSpan":"FA 596–628","note":"Completes Cardio-Pulm-Renal triad! Solve Pulmonary UWorld.","videos":[{"id":"v160","sub":"I. Embryology, Anatomy and Physiology","t":"Renal Embryology","m":15,"fa":"596–598","p":596},{"id":"v161","sub":"I. Embryology, Anatomy and Physiology","t":"Renal Anatomy","m":5,"fa":"598–599","p":598},{"id":"v162","sub":"I. Embryology, Anatomy and Physiology","t":"Renal Physiology I","m":26,"fa":"599–600","p":599},{"id":"v163","sub":"I. Embryology, Anatomy and Physiology","t":"Renal Physiology II","m":31,"fa":"601–602","p":601},{"id":"v164","sub":"I. Embryology, Anatomy and Physiology","t":"Nephron Physiology","m":38,"fa":"603–605","p":603},{"id":"v165","sub":"I. Embryology, Anatomy and Physiology","t":"Renal Endocrine Function","m":17,"fa":"606–608","p":606},{"id":"v166","sub":"II. Acid-Base","t":"Acid Excretion","m":9,"fa":"609","p":609},{"id":"v167","sub":"II. Acid-Base","t":"Acid-Base Principles","m":30,"fa":"609–610","p":609},{"id":"v168","sub":"II. Acid-Base","t":"Respiratory Disorders","m":11,"fa":"610","p":610},{"id":"v169","sub":"II. Acid-Base","t":"Metabolic Alkalosis","m":17,"fa":"610","p":610},{"id":"v170","sub":"II. Acid-Base","t":"Renal Tubular Acidosis","m":19,"fa":"611","p":611},{"id":"v171","sub":"II. Acid-Base","t":"Metabolic Acidosis","m":29,"fa":"610","p":610},{"id":"v172","sub":"II. Acid-Base","t":"Acid Base Problems","m":20,"fa":"609–611","p":610},{"id":"v173","sub":"III. Electrolytes","t":"Electrolyte Disorders","m":23,"fa":"608–609","p":608},{"id":"v174","sub":"III. Electrolytes","t":"Sodium and Water Balance","m":23,"fa":"599, 606, 608","p":608},{"id":"v175","sub":"III. Electrolytes","t":"Sodium Disorders","m":35,"fa":"608–609, 342","p":609},{"id":"v176","sub":"IV. Diseases of the Nephron","t":"Glomerulonephritis Principles","m":15,"fa":"612–613","p":612},{"id":"v177","sub":"IV. Diseases of the Nephron","t":"Nephritic Syndrome","m":21,"fa":"614–615","p":614},{"id":"v178","sub":"IV. Diseases of the Nephron","t":"Nephrotic Syndrome","m":18,"fa":"616","p":616},{"id":"v179","sub":"IV. Diseases of the Nephron","t":"MPGN","m":7,"fa":"615–616","p":615},{"id":"v180","sub":"IV. Diseases of the Nephron","t":"Tubulointerstitial Disease","m":14,"fa":"620–621","p":620},{"id":"v181","sub":"IV. Diseases of the Nephron","t":"Renal Failure","m":21,"fa":"620–622","p":620},{"id":"v182","sub":"V. Other Renal Topics","t":"Urinary Tract Infections","m":8,"fa":"619, 178","p":619},{"id":"v183","sub":"V. Other Renal Topics","t":"Cystic Kidney Disease","m":7,"fa":"622","p":622},{"id":"v184","sub":"V. Other Renal Topics","t":"Diuretics","m":22,"fa":"625–627","p":625},{"id":"v185","sub":"V. Other Renal Topics","t":"Kidney Stones","m":11,"fa":"617","p":617},{"id":"v186","sub":"V. Other Renal Topics","t":"Renal and Bladder Tumors","m":12,"fa":"623–624","p":623},{"id":"v187","sub":"V. Other Renal Topics","t":"Rhabdomyolysis","m":7,"fa":"621","p":621}]},{"id":"gastroenterology","name":"Gastroenterology","uw":305,"color":"#f97316","faSpan":"FA 364–408","note":"High visual anatomy/pathway payoff! Solve Renal UWorld.","videos":[{"id":"v188","sub":"I. Anatomy","t":"Gastrointestinal Embryology","m":28,"fa":"364–367","p":364},{"id":"v189","sub":"I. Anatomy","t":"Gastrointestinal Anatomy","m":11,"fa":"367–368, 373","p":367},{"id":"v190","sub":"I. Anatomy","t":"Gastrointestinal Blood Supply","m":18,"fa":"370–372","p":370},{"id":"v191","sub":"I. Anatomy","t":"Gastrointestinal Tract","m":19,"fa":"369","p":369},{"id":"v192","sub":"I. Anatomy","t":"Liver, Gallbladder, and Pancreas","m":12,"fa":"374–375","p":374},{"id":"v193","sub":"I. Anatomy","t":"Salivary Glands","m":14,"fa":"383","p":383},{"id":"v194","sub":"I. Anatomy","t":"Hernias","m":19,"fa":"375–377","p":376},{"id":"v195","sub":"II. GI Physiology","t":"Bile","m":17,"fa":"382","p":382},{"id":"v196","sub":"II. GI Physiology","t":"Bilirubin","m":29,"fa":"382, 400–401","p":382},{"id":"v197","sub":"II. GI Physiology","t":"Gastrointestinal Secretions","m":12,"fa":"379–380","p":379},{"id":"v198","sub":"II. GI Physiology","t":"Gastrointestinal Hormones","m":24,"fa":"378","p":378},{"id":"v199","sub":"II. GI Physiology","t":"Exocrine Pancreas","m":15,"fa":"380–381","p":380},{"id":"v200","sub":"III. Clinical Gastroenterology","t":"Esophageal Disorders","m":23,"fa":"383–385","p":383},{"id":"v201","sub":"III. Clinical Gastroenterology","t":"Liver Disease","m":22,"fa":"397–398, 400","p":397},{"id":"v202","sub":"III. Clinical Gastroenterology","t":"Cirrhosis","m":23,"fa":"396–397, 399","p":396},{"id":"v203","sub":"III. Clinical Gastroenterology","t":"Liver Tumors","m":10,"fa":"399","p":399},{"id":"v204","sub":"III. Clinical Gastroenterology","t":"Wilson’s Disease and Hemochromatosis","m":15,"fa":"402","p":402},{"id":"v205","sub":"III. Clinical Gastroenterology","t":"Gallstones","m":20,"fa":"403","p":403},{"id":"v206","sub":"III. Clinical Gastroenterology","t":"Biliary Disorders","m":14,"fa":"401–404","p":402},{"id":"v207","sub":"III. Clinical Gastroenterology","t":"Gastric Disorders","m":32,"fa":"386–387","p":386},{"id":"v208","sub":"III. Clinical Gastroenterology","t":"Malabsorption","m":28,"fa":"381, 388","p":388},{"id":"v209","sub":"III. Clinical Gastroenterology","t":"Acute Pancreatitis","m":22,"fa":"404","p":404},{"id":"v210","sub":"III. Clinical Gastroenterology","t":"Chronic Pancreatitis & Pancreatic Cancer","m":11,"fa":"404–405","p":405},{"id":"v211","sub":"III. Clinical Gastroenterology","t":"Intestinal Disorders","m":23,"fa":"390–393","p":390},{"id":"v212","sub":"III. Clinical Gastroenterology","t":"Inflammatory Bowel Disease","m":20,"fa":"389","p":389},{"id":"v213","sub":"III. Clinical Gastroenterology","t":"Colon Cancer","m":24,"fa":"394–395","p":394},{"id":"v214","sub":"III. Clinical Gastroenterology","t":"Carcinoid Tumors","m":7,"fa":"357","p":357},{"id":"v215","sub":"III. Clinical Gastroenterology","t":"Gastrointestinal Pharmacology","m":22,"fa":"405–408","p":405}]},{"id":"immunology","name":"Immunology","uw":110,"color":"#14b8a6","faSpan":"FA 94–119 (+472–497)","note":"Rosetta Stone before Heme, ID & MSK! Solve GI UWorld.","videos":[{"id":"v216","sub":"I. Basic Immunology","t":"Innate Immunity","m":36,"fa":"97, 106–107","p":97},{"id":"v217","sub":"I. Basic Immunology","t":"T-cells","m":30,"fa":"98–101, 108","p":98},{"id":"v218","sub":"I. Basic Immunology","t":"B-cells","m":31,"fa":"99, 101–103, 108–109","p":102},{"id":"v219","sub":"I. Basic Immunology","t":"The Complement System","m":21,"fa":"104–105","p":104},{"id":"v220","sub":"I. Basic Immunology","t":"Lymph Nodes and Spleen","m":16,"fa":"94–96","p":94},{"id":"v221","sub":"II. Clinical Immunology","t":"Hypersensitivity","m":21,"fa":"110–112","p":110},{"id":"v222","sub":"II. Clinical Immunology","t":"Transplants","m":16,"fa":"117","p":117},{"id":"v223","sub":"II. Clinical Immunology","t":"Immune Deficiency Syndromes","m":36,"fa":"114–116","p":114},{"id":"v224","sub":"III. Pharmacology","t":"Glucocorticoids and NSAIDs","m":15,"fa":"495–496","p":495},{"id":"v225","sub":"III. Pharmacology","t":"Immunosuppressive Drugs","m":20,"fa":"118–119, 498","p":118},{"id":"v226","sub":"IV. Autoimmune Disorders","t":"Systemic Lupus Erythematosus","m":15,"fa":"113, 476","p":476},{"id":"v227","sub":"IV. Autoimmune Disorders","t":"Rheumatoid Arthritis","m":17,"fa":"472","p":472},{"id":"v228","sub":"IV. Autoimmune Disorders","t":"Scleroderma","m":10,"fa":"481","p":481},{"id":"v229","sub":"IV. Autoimmune Disorders","t":"Sjogren’s Syndrome","m":10,"fa":"474","p":474},{"id":"v230","sub":"IV. Autoimmune Disorders","t":"Vasculitis","m":25,"fa":"478–479","p":478},{"id":"v231","sub":"IV. Autoimmune Disorders","t":"Seronegative Spondyloarthritis","m":15,"fa":"475","p":475},{"id":"v232","sub":"V. Inflammatory Disorders","t":"Gout","m":14,"fa":"473","p":473},{"id":"v233","sub":"V. Inflammatory Disorders","t":"Gout Drugs","m":9,"fa":"497","p":497},{"id":"v234","sub":"V. Inflammatory Disorders","t":"CPPD","m":7,"fa":"473","p":473}]},{"id":"hematology","name":"Hematology","uw":233,"color":"#e11d48","faSpan":"FA 410–448","note":"Visual smears, cascades & heme/onc! Solve Immunology + GI overflow UW.","videos":[{"id":"v235","sub":"I. Hemostasis","t":"Coagulation","m":29,"fa":"418–419","p":418},{"id":"v236","sub":"I. Hemostasis","t":"Platelet Activation","m":13,"fa":"413, 417","p":417},{"id":"v237","sub":"I. Hemostasis","t":"Hypercoagulable States","m":19,"fa":"433","p":433},{"id":"v238","sub":"I. Hemostasis","t":"Coagulopathies","m":14,"fa":"431, 433","p":431},{"id":"v239","sub":"I. Hemostasis","t":"Platelet Disorders","m":24,"fa":"432–433","p":432},{"id":"v240","sub":"I. Hemostasis","t":"Antiplatelet Drugs","m":12,"fa":"442","p":442},{"id":"v241","sub":"I. Hemostasis","t":"Anticoagulants","m":29,"fa":"440–442","p":440},{"id":"v242","sub":"II. Red Blood Cells","t":"Hemolysis Basics","m":19,"fa":"420–423, 427","p":427},{"id":"v243","sub":"II. Red Blood Cells","t":"Extrinsic Hemolysis","m":16,"fa":"429","p":429},{"id":"v244","sub":"II. Red Blood Cells","t":"Intrinsic Hemolysis","m":22,"fa":"428","p":428},{"id":"v245","sub":"II. Red Blood Cells","t":"Microcytic Anemias","m":33,"fa":"423–425","p":424},{"id":"v246","sub":"II. Red Blood Cells","t":"Thalassemias","m":21,"fa":"424–425","p":424},{"id":"v247","sub":"II. Red Blood Cells","t":"Sickle Cell Anemia","m":23,"fa":"416, 428","p":428},{"id":"v248","sub":"II. Red Blood Cells","t":"Other Anemias","m":16,"fa":"426–427","p":426},{"id":"v249","sub":"II. Red Blood Cells","t":"Blood Groups","m":17,"fa":"411, 416, 434","p":411},{"id":"v250","sub":"III. White Blood Cells","t":"Acute Leukemia","m":18,"fa":"434, 437","p":437},{"id":"v251","sub":"III. White Blood Cells","t":"Chronic Leukemia","m":15,"fa":"437, 439","p":437},{"id":"v252","sub":"III. White Blood Cells","t":"Hodgkin Lymphoma","m":9,"fa":"434","p":434},{"id":"v253","sub":"III. White Blood Cells","t":"Non-Hodgkin Lymphoma","m":22,"fa":"435","p":435},{"id":"v254","sub":"III. White Blood Cells","t":"Plasma Cell Disorders","m":14,"fa":"436","p":436},{"id":"v255","sub":"III. White Blood Cells","t":"Amyloidosis","m":15,"fa":"208","p":208},{"id":"v256","sub":"III. White Blood Cells","t":"Myeloproliferative Disorders","m":18,"fa":"438–439","p":438},{"id":"v257","sub":"IV. Cancer Drugs","t":"Antimetabolites","m":17,"fa":"443–444","p":444},{"id":"v258","sub":"IV. Cancer Drugs","t":"Alkylating Agents","m":10,"fa":"445","p":445},{"id":"v259","sub":"IV. Cancer Drugs","t":"Antitumor Antibiotics","m":7,"fa":"444","p":444},{"id":"v260","sub":"IV. Cancer Drugs","t":"Microtubule Inhibitors","m":7,"fa":"445","p":445},{"id":"v261","sub":"IV. Cancer Drugs","t":"DNA Drugs","m":4,"fa":"445","p":445},{"id":"v262","sub":"IV. Cancer Drugs","t":"Other Cancer Drugs","m":18,"fa":"446–448","p":446},{"id":"v263","sub":"V. Other Topics","t":"Porphyrias","m":14,"fa":"430","p":430}]},{"id":"infectious_disease","name":"Infectious Disease","uw":303,"color":"#10b981","faSpan":"FA 122–200","note":"Visual bugs & antimicrobials! Solve Hematology/Onc UWorld.","videos":[{"id":"v264","sub":"I. Basics of Microbiology","t":"Bacteria","m":22,"fa":"122","p":122},{"id":"v265","sub":"I. Basics of Microbiology","t":"Shapes and Stains","m":12,"fa":"123","p":123},{"id":"v266","sub":"I. Basics of Microbiology","t":"Bacterial Culture","m":15,"fa":"124","p":124},{"id":"v267","sub":"I. Basics of Microbiology","t":"Special Growth Requirements","m":10,"fa":"124–126","p":125},{"id":"v268","sub":"I. Basics of Microbiology","t":"Virulence","m":29,"fa":"127, 129–131","p":127},{"id":"v269","sub":"I. Basics of Microbiology","t":"Growth and Genetics","m":16,"fa":"128–129","p":128},{"id":"v270","sub":"I. Basics of Microbiology","t":"Bacterial Identification","m":17,"fa":"132, 139","p":132},{"id":"v271","sub":"II. Bacteria","t":"Staphylococci","m":18,"fa":"133","p":133},{"id":"v272","sub":"II. Bacteria","t":"Streptococci","m":21,"fa":"134–135","p":134},{"id":"v273","sub":"II. Bacteria","t":"Other Gram Positives","m":25,"fa":"135–137","p":135},{"id":"v274","sub":"II. Bacteria","t":"Gram Negative Rods","m":30,"fa":"140–144","p":141},{"id":"v275","sub":"II. Bacteria","t":"Other Gram Negatives","m":27,"fa":"140, 146–148","p":140},{"id":"v276","sub":"II. Bacteria","t":"Spirochetes","m":15,"fa":"144–146","p":144},{"id":"v277","sub":"II. Bacteria","t":"Zoonotic Infections","m":16,"fa":"147–148","p":147},{"id":"v278","sub":"II. Bacteria","t":"Mycobacteria","m":11,"fa":"138–139, 192–193","p":138},{"id":"v279","sub":"III. Antibiotics","t":"Penicillins","m":23,"fa":"183–184","p":183},{"id":"v280","sub":"III. Antibiotics","t":"Beta Lactams","m":17,"fa":"185–186","p":185},{"id":"v281","sub":"III. Antibiotics","t":"Sulfonamides","m":14,"fa":"190","p":190},{"id":"v282","sub":"III. Antibiotics","t":"Protein Synthesis Inhibitors","m":21,"fa":"187–189","p":187},{"id":"v283","sub":"III. Antibiotics","t":"Other Antibiotics","m":16,"fa":"186, 191, 193","p":191},{"id":"v284","sub":"IV. Fungi","t":"Fungal Pneumonias","m":16,"fa":"149","p":149},{"id":"v285","sub":"IV. Fungi","t":"Fungal Skin Infections","m":10,"fa":"151, 488","p":488},{"id":"v286","sub":"IV. Fungi","t":"Opportunistic Fungal Infections","m":24,"fa":"150–151","p":150},{"id":"v287","sub":"IV. Fungi","t":"Antifungal Drugs","m":14,"fa":"194–195","p":194},{"id":"v288","sub":"V. Parasites and Helminths","t":"Malaria","m":14,"fa":"154, 195","p":154},{"id":"v289","sub":"V. Parasites and Helminths","t":"Protozoa","m":29,"fa":"152–155, 195","p":152},{"id":"v290","sub":"V. Parasites and Helminths","t":"Helminths","m":29,"fa":"155–158, 196","p":155},{"id":"v291","sub":"VI. Viruses","t":"Virus Structures","m":18,"fa":"159–160","p":159},{"id":"v292","sub":"VI. Viruses","t":"DNA Viruses","m":18,"fa":"161","p":161},{"id":"v293","sub":"VI. Viruses","t":"Herpes Viruses","m":24,"fa":"162–163","p":162},{"id":"v294","sub":"VI. Viruses","t":"RNA Viruses","m":43,"fa":"164–169, 174","p":164},{"id":"v295","sub":"VI. Viruses","t":"Viral Hepatitis","m":26,"fa":"170–171, 200","p":170},{"id":"v296","sub":"VI. Viruses","t":"HIV","m":19,"fa":"172–173, 199","p":172},{"id":"v297","sub":"VI. Viruses","t":"HIV Drugs","m":16,"fa":"198–199","p":198},{"id":"v298","sub":"VI. Viruses","t":"Antiviral Drugs","m":15,"fa":"196–197, 200","p":196}]},{"id":"musculoskeletal","name":"Musculoskeletal","uw":171,"color":"#f59e0b","faSpan":"FA 450–480, 496–497","note":"Anatomy + bone pathology! Solve Infectious Disease UWorld.","videos":[{"id":"v299","sub":"I. Anatomy and Orthopedics","t":"Knee","m":24,"fa":"454, 464","p":454},{"id":"v300","sub":"I. Anatomy and Orthopedics","t":"Shoulder and Elbow","m":18,"fa":"451, 462–463","p":451},{"id":"v301","sub":"I. Anatomy and Orthopedics","t":"Brachial Plexus","m":19,"fa":"450, 452","p":452},{"id":"v302","sub":"I. Anatomy and Orthopedics","t":"Wrist","m":15,"fa":"453, 463","p":453},{"id":"v303","sub":"I. Anatomy and Orthopedics","t":"Hand","m":18,"fa":"453–454, 463","p":453},{"id":"v304","sub":"I. Anatomy and Orthopedics","t":"Lumbosacral Plexus","m":19,"fa":"456–457","p":456},{"id":"v305","sub":"I. Anatomy and Orthopedics","t":"Lumbar Radiculopathy","m":13,"fa":"458","p":458},{"id":"v306","sub":"I. Anatomy and Orthopedics","t":"Hip","m":15,"fa":"455, 466","p":455},{"id":"v307","sub":"II. Cell Biology","t":"Skeletal Muscle","m":27,"fa":"459–461","p":459},{"id":"v308","sub":"II. Cell Biology","t":"Cardiac Muscle","m":10,"fa":"296, 459","p":459},{"id":"v309","sub":"II. Cell Biology","t":"Smooth Muscle","m":21,"fa":"460","p":460},{"id":"v310","sub":"II. Cell Biology","t":"Bone","m":21,"fa":"461–462","p":461},{"id":"v311","sub":"III. Pathology","t":"Bone Disorders","m":24,"fa":"467–469","p":468},{"id":"v312","sub":"III. Pathology","t":"Osteoporosis","m":14,"fa":"467","p":467},{"id":"v313","sub":"III. Pathology","t":"Osteoporosis Drugs","m":12,"fa":"496–497","p":496},{"id":"v314","sub":"III. Pathology","t":"Benign Bone Tumors","m":21,"fa":"470–471","p":470},{"id":"v315","sub":"III. Pathology","t":"Malignent Bone Tumors","m":10,"fa":"470–471","p":471},{"id":"v316","sub":"III. Pathology","t":"Arthritis","m":16,"fa":"472, 474","p":472},{"id":"v317","sub":"III. Pathology","t":"Muscle Disorders","m":15,"fa":"477, 480","p":477},{"id":"v318","sub":"III. Pathology","t":"Common Musculoskeletal Conditions","m":15,"fa":"465–467","p":465}]},{"id":"dermatology","name":"Dermatology","uw":100,"color":"#fb923c","faSpan":"FA 481–494 (+539)","note":"High-speed visual lesions & rashes! Solve MSK + ID overflow UW.","videos":[{"id":"v319","sub":"I. General Topics","t":"Skin","m":14,"fa":"481, 483","p":481},{"id":"v320","sub":"I. General Topics","t":"Epithelial Cells","m":13,"fa":"482","p":482},{"id":"v321","sub":"I. General Topics","t":"Skin Disorders I","m":20,"fa":"485","p":485},{"id":"v322","sub":"I. General Topics","t":"Skin Disorders II","m":10,"fa":"491–493","p":492},{"id":"v323","sub":"I. General Topics","t":"Pigment Disorders","m":7,"fa":"484","p":484},{"id":"v324","sub":"I. General Topics","t":"Vascular Lesions","m":11,"fa":"486","p":486},{"id":"v325","sub":"I. General Topics","t":"Skin Infections","m":13,"fa":"487–488","p":487},{"id":"v326","sub":"I. General Topics","t":"Blistering Disorders","m":10,"fa":"489–490","p":489},{"id":"v327","sub":"I. General Topics","t":"Hypersensitivity Disorders","m":13,"fa":"485, 490, 492","p":490},{"id":"v328","sub":"I. General Topics","t":"Skin Cancer","m":18,"fa":"494","p":494},{"id":"v329","sub":"I. General Topics","t":"Neurocutaneous Disorders","m":21,"fa":"539","p":539}]},{"id":"neurology","name":"Neurology","uw":374,"color":"#6366f1","faSpan":"FA 500–549, 234–244","note":"High-Yield Boss #2! Note ANS pharm links to FA 234–244. Solve MSK/Derm UW.","videos":[{"id":"v330","sub":"I. Introduction to Neurology","t":"Cells of the Nervous System","m":14,"fa":"503","p":503},{"id":"v331","sub":"I. Introduction to Neurology","t":"Nerve Damage","m":11,"fa":"504–505","p":505},{"id":"v332","sub":"I. Introduction to Neurology","t":"Blood Brain Barrier","m":4,"fa":"506","p":506},{"id":"v333","sub":"I. Introduction to Neurology","t":"Neurotransmitters","m":10,"fa":"505","p":505},{"id":"v334","sub":"I. Introduction to Neurology","t":"Dermatomes and Reflexes","m":12,"fa":"523","p":523},{"id":"v335","sub":"II. Nervous System Structures","t":"Cerebral Cortex","m":12,"fa":"512–513, 524, 529","p":512},{"id":"v336","sub":"II. Nervous System Structures","t":"Spinal Cord","m":14,"fa":"520–522","p":521},{"id":"v337","sub":"II. Nervous System Structures","t":"Spinal Cord Syndromes","m":19,"fa":"543–545","p":544},{"id":"v338","sub":"II. Nervous System Structures","t":"Brainstem","m":26,"fa":"515–517","p":516},{"id":"v339","sub":"II. Nervous System Structures","t":"Cranial Nerves","m":18,"fa":"518–520, 546","p":519},{"id":"v340","sub":"II. Nervous System Structures","t":"Auditory System","m":10,"fa":"547–548","p":547},{"id":"v341","sub":"II. Nervous System Structures","t":"Vestibular System","m":13,"fa":"549","p":549},{"id":"v342","sub":"II. Nervous System Structures","t":"Thalamus, Hypothalamus, Limbic System","m":17,"fa":"508–509","p":508},{"id":"v343","sub":"II. Nervous System Structures","t":"Cerebellum","m":19,"fa":"510","p":510},{"id":"v344","sub":"II. Nervous System Structures","t":"Basal Ganglia","m":10,"fa":"511, 533","p":511},{"id":"v345","sub":"II. Nervous System Structures","t":"Ventricles and Sinuses","m":14,"fa":"514–515, 536","p":515},{"id":"v346","sub":"III. Neurovascular Disorders","t":"Cerebral and Lacunar Strokes","m":19,"fa":"513–514, 525–526","p":525},{"id":"v347","sub":"III. Neurovascular Disorders","t":"Vertebrobasilar Stroke Syndromes","m":10,"fa":"516–517, 526","p":526},{"id":"v348","sub":"III. Neurovascular Disorders","t":"CNS Aneurysms","m":8,"fa":"530","p":530},{"id":"v349","sub":"III. Neurovascular Disorders","t":"Intracranial Bleeding","m":20,"fa":"527–528","p":528},{"id":"v350","sub":"III. Neurovascular Disorders","t":"Management of TIA/Stroke","m":7,"fa":"525","p":525},{"id":"v351","sub":"IV. Autonomic Nervous System","t":"Autonomic Nervous System","m":39,"fa":"234–238","p":234},{"id":"v352","sub":"IV. Autonomic Nervous System","t":"ANS Drugs: Norepinephrine","m":24,"fa":"241–244","p":241},{"id":"v353","sub":"IV. Autonomic Nervous System","t":"ANS Drugs: Acetylcholine","m":25,"fa":"239–240","p":239},{"id":"v354","sub":"IV. Autonomic Nervous System","t":"Autonomic Receptors","m":20,"fa":"234–237","p":236},{"id":"v355","sub":"VI. Other Neurology Topics","t":"Meningitis","m":19,"fa":"176","p":176},{"id":"v356","sub":"VI. Other Neurology Topics","t":"Seizures","m":22,"fa":"531, 560–562","p":531},{"id":"v357","sub":"VI. Other Neurology Topics","t":"Neuroembryology","m":17,"fa":"500–502","p":500},{"id":"v358","sub":"VI. Other Neurology Topics","t":"Delirium and Dementia","m":22,"fa":"534–535, 564, 575","p":534},{"id":"v359","sub":"VI. Other Neurology Topics","t":"Demyelinating Disease","m":13,"fa":"537–538","p":537},{"id":"v360","sub":"VI. Other Neurology Topics","t":"Headaches","m":10,"fa":"532, 562","p":532},{"id":"v361","sub":"VI. Other Neurology Topics","t":"Brain Tumors","m":17,"fa":"540–542","p":540},{"id":"v362","sub":"VI. Other Neurology Topics","t":"Parkinson’s, Huntington’s, and Movement Disorders","m":20,"fa":"533–534, 563–564","p":534},{"id":"v363","sub":"VI. Other Neurology Topics","t":"HIV CNS Infections","m":4,"fa":"173, 535","p":173},{"id":"v364","sub":"VI. Other Neurology Topics","t":"Neuromuscular Disorders","m":12,"fa":"480, 538, 544","p":480}]},{"id":"ophthalmology","name":"Ophthalmology","uw":68,"color":"#818cf8","faSpan":"FA 549–559, 568","note":"Completes Special Senses right after Neuro! Solve Neurology UW.","videos":[{"id":"v365","sub":"I. General Topics","t":"Eye Anatomy","m":26,"fa":"549, 554","p":549},{"id":"v366","sub":"I. General Topics","t":"Eye Disorders","m":23,"fa":"549, 553, 559","p":549},{"id":"v367","sub":"I. General Topics","t":"Lens","m":20,"fa":"550","p":550},{"id":"v368","sub":"I. General Topics","t":"Glaucoma","m":19,"fa":"550–551, 568","p":551},{"id":"v369","sub":"I. General Topics","t":"The Retina","m":14,"fa":"552","p":552},{"id":"v370","sub":"I. General Topics","t":"Retinal Disorders I","m":13,"fa":"552","p":552},{"id":"v371","sub":"I. General Topics","t":"Retinal Disorders II","m":18,"fa":"552–553","p":552},{"id":"v372","sub":"I. General Topics","t":"Optic Nerve","m":18,"fa":"553–555","p":554},{"id":"v373","sub":"I. General Topics","t":"Gaze Disorders","m":26,"fa":"555–556, 558","p":556},{"id":"v374","sub":"I. General Topics","t":"Visual Field Defects","m":13,"fa":"557","p":557}]},{"id":"anesthesia","name":"Anesthesia","uw":20,"color":"#a78bfa","faSpan":"FA 565–567","note":"4 fast high-yield Neuro-Pharm videos! Continue Neurology UW.","videos":[{"id":"v375","sub":"I. General Topics","t":"Inhaled Anesthetics","m":25,"fa":"565","p":565},{"id":"v376","sub":"I. General Topics","t":"Intravenous Anesthetics","m":16,"fa":"561–562, 565","p":565},{"id":"v377","sub":"I. General Topics","t":"Local Anesthetics","m":13,"fa":"565","p":565},{"id":"v378","sub":"I. General Topics","t":"Neuromuscular Blockers","m":19,"fa":"566–567","p":566}]},{"id":"psychiatry","name":"Psychiatry","uw":180,"color":"#8b5cf6","faSpan":"FA 570–594","note":"CNS neurotransmitter synergy! Solve Neuro + Ophtho/Anesth UW.","videos":[{"id":"v379","sub":"I. Psychology","t":"Conditioning and Transference","m":12,"fa":"570","p":570},{"id":"v380","sub":"I. Psychology","t":"Ego Defenses","m":12,"fa":"570–571","p":570},{"id":"v381","sub":"II. Pathology","t":"Child Abuse and Neglect","m":9,"fa":"573","p":573},{"id":"v382","sub":"II. Pathology","t":"Childhood Disorders","m":13,"fa":"572, 574","p":574},{"id":"v383","sub":"II. Pathology","t":"ADHD and Autism","m":13,"fa":"574, 590","p":574},{"id":"v384","sub":"II. Pathology","t":"Cognitive Disorders","m":12,"fa":"575","p":575},{"id":"v385","sub":"II. Pathology","t":"Psychosis","m":6,"fa":"576","p":576},{"id":"v386","sub":"II. Pathology","t":"Psychotic Disorders","m":13,"fa":"577","p":577},{"id":"v387","sub":"II. Pathology","t":"Dissociative Disorders","m":8,"fa":"575","p":575},{"id":"v388","sub":"II. Pathology","t":"Somatic and Factitious Disorders","m":9,"fa":"583","p":583},{"id":"v389","sub":"II. Pathology","t":"Personality Disorders","m":14,"fa":"582","p":582},{"id":"v390","sub":"II. Pathology","t":"Mood Disorders","m":21,"fa":"577–579","p":578},{"id":"v391","sub":"II. Pathology","t":"Anxiety Disorders","m":15,"fa":"579–581","p":580},{"id":"v392","sub":"II. Pathology","t":"Eating Disorders","m":11,"fa":"584","p":584},{"id":"v393","sub":"II. Pathology","t":"Sleep Disorders","m":15,"fa":"507, 562, 585","p":585},{"id":"v394","sub":"III. Substance Use Disorders","t":"Alcohol and CNS Depressants","m":17,"fa":"588–590","p":590},{"id":"v395","sub":"III. Substance Use Disorders","t":"Opioids","m":13,"fa":"567–568, 588, 594","p":588},{"id":"v396","sub":"III. Substance Use Disorders","t":"Stimulants","m":13,"fa":"588–590","p":588},{"id":"v397","sub":"III. Substance Use Disorders","t":"Other Drugs","m":9,"fa":"588–589, 594","p":589},{"id":"v398","sub":"IV. Pharmacology","t":"Antidepressants","m":20,"fa":"592–594","p":593},{"id":"v399","sub":"IV. Pharmacology","t":"Lithium","m":9,"fa":"592","p":592},{"id":"v400","sub":"IV. Pharmacology","t":"Antipsychotics","m":22,"fa":"591","p":591}]},{"id":"behavioral_science","name":"Behavioral Science","uw":117,"color":"#d946ef","faSpan":"FA 268–278","note":"High-ROI easy Ethics & Quality points! Solve Psychiatry UW.","videos":[{"id":"v401","sub":"I. General Topics","t":"Ethics Principles","m":11,"fa":"268, 274–275","p":268},{"id":"v402","sub":"I. General Topics","t":"Informed Consent","m":17,"fa":"269","p":269},{"id":"v403","sub":"I. General Topics","t":"Confidentiality","m":11,"fa":"270","p":270},{"id":"v404","sub":"I. General Topics","t":"Decision-Making Capacity","m":8,"fa":"268–270","p":268},{"id":"v405","sub":"I. General Topics","t":"Public Health","m":10,"fa":"276–277","p":276},{"id":"v406","sub":"I. General Topics","t":"Quality and Safety","m":30,"fa":"278","p":278},{"id":"v407","sub":"I. General Topics","t":"The Healthy Patient","m":13,"fa":"271–273, 276","p":271},{"id":"v408","sub":"I. General Topics","t":"Geriatrics","m":9,"fa":"225, 229","p":225},{"id":"v409","sub":"I. General Topics","t":"Pediatrics","m":22,"fa":"572, 654","p":572}]},{"id":"cell_biology","name":"Cell Biology","uw":40,"color":"#06b6d4","faSpan":"FA 35–54","note":"Molecular bio & lab techniques stay fresh late! Solve Psych/Ethics UW.","videos":[{"id":"v410","sub":"I. Molecular Biology","t":"DNA Replication","m":17,"fa":"35–36","p":36},{"id":"v411","sub":"I. Molecular Biology","t":"DNA Mutations","m":15,"fa":"38","p":38},{"id":"v412","sub":"I. Molecular Biology","t":"DNA Repair","m":17,"fa":"37","p":37},{"id":"v413","sub":"I. Molecular Biology","t":"Transcription","m":23,"fa":"39–41","p":40},{"id":"v414","sub":"I. Molecular Biology","t":"Translation","m":20,"fa":"42–43","p":42},{"id":"v415","sub":"II. Laboratory Techniques","t":"PCR","m":5,"fa":"50–51","p":50},{"id":"v416","sub":"II. Laboratory Techniques","t":"Blotting","m":8,"fa":"51","p":51},{"id":"v417","sub":"II. Laboratory Techniques","t":"Flow Cytometry","m":6,"fa":"52","p":52},{"id":"v418","sub":"II. Laboratory Techniques","t":"ELISA","m":9,"fa":"52","p":52},{"id":"v419","sub":"II. Laboratory Techniques","t":"Microarrays and FISH","m":5,"fa":"52–54","p":52},{"id":"v420","sub":"III. Cellular Biology","t":"Cell Cycle","m":14,"fa":"44","p":44},{"id":"v421","sub":"III. Cellular Biology","t":"Cell Structure","m":21,"fa":"45–47","p":45},{"id":"v422","sub":"III. Cellular Biology","t":"Cytoskeleton","m":15,"fa":"46–47","p":46},{"id":"v423","sub":"III. Cellular Biology","t":"Connective Tissue","m":25,"fa":"48–50","p":48}]},{"id":"genetics","name":"Genetics","uw":62,"color":"#0ea5e9","faSpan":"FA 54–63 (+655)","note":"Fast high-yield inheritance & syndromes! Solve Cell Bio + Genetics UW.","videos":[{"id":"v424","sub":"I. Genetic Concepts","t":"Genetic Principles","m":24,"fa":"54–55","p":54},{"id":"v425","sub":"I. Genetic Concepts","t":"Gene Mapping","m":12,"fa":"55","p":55},{"id":"v426","sub":"I. Genetic Concepts","t":"Meiosis","m":16,"fa":"55, 647, 649","p":55},{"id":"v427","sub":"I. Genetic Concepts","t":"Hardy-Weinberg Law","m":12,"fa":"56","p":56},{"id":"v428","sub":"I. Genetic Concepts","t":"Pedigrees","m":18,"fa":"57–60","p":57},{"id":"v429","sub":"I. Genetic Concepts","t":"Imprinting","m":6,"fa":"56","p":56},{"id":"v430","sub":"II. Genetic Disorders","t":"Down Syndrome","m":14,"fa":"61–62","p":61},{"id":"v431","sub":"II. Genetic Disorders","t":"Trisomies","m":7,"fa":"61","p":61},{"id":"v432","sub":"II. Genetic Disorders","t":"Muscular Dystrophy","m":9,"fa":"59","p":59},{"id":"v433","sub":"II. Genetic Disorders","t":"Trinucleotide Repeat Disorders","m":10,"fa":"60","p":60},{"id":"v434","sub":"II. Genetic Disorders","t":"Deletion Syndromes","m":5,"fa":"62–63","p":62},{"id":"v435","sub":"II. Genetic Disorders","t":"Turner and Klinefelter Syndromes","m":13,"fa":"655","p":655}]},{"id":"biochemistry","name":"Biochemistry","uw":48,"color":"#0284c7","faSpan":"FA 32–35, 63–92","note":"Memorization-heavy — kept late so pathways stay razor-fresh for exam!","videos":[{"id":"v436","sub":"I. Molecular Biochemistry","t":"DNA Structure","m":13,"fa":"32–33","p":32},{"id":"v437","sub":"I. Molecular Biochemistry","t":"Purine Metabolism","m":19,"fa":"34–35","p":34},{"id":"v438","sub":"I. Molecular Biochemistry","t":"Pyrimidine Metabolism","m":22,"fa":"34","p":34},{"id":"v439","sub":"II. Metabolism","t":"Glucose","m":8,"fa":"71–73","p":73},{"id":"v440","sub":"II. Metabolism","t":"Glycolysis","m":31,"fa":"73–74","p":74},{"id":"v441","sub":"II. Metabolism","t":"Gluconeogenesis","m":17,"fa":"76","p":76},{"id":"v442","sub":"II. Metabolism","t":"Glycogen","m":21,"fa":"84–85","p":84},{"id":"v443","sub":"II. Metabolism","t":"HMP Shunt","m":14,"fa":"77","p":77},{"id":"v444","sub":"II. Metabolism","t":"Fructose and Galactose","m":12,"fa":"78–79","p":78},{"id":"v445","sub":"II. Metabolism","t":"Pyruvate Dehydrogenase","m":18,"fa":"74–75","p":74},{"id":"v446","sub":"II. Metabolism","t":"TCA Cycle","m":14,"fa":"75","p":75},{"id":"v447","sub":"II. Metabolism","t":"Electron Transport Chain","m":21,"fa":"76","p":76},{"id":"v448","sub":"II. Metabolism","t":"Fatty Acids","m":27,"fa":"87","p":87},{"id":"v449","sub":"II. Metabolism","t":"Ketone Bodies","m":8,"fa":"88","p":88},{"id":"v450","sub":"II. Metabolism","t":"Ethanol Metabolism","m":19,"fa":"70","p":70},{"id":"v451","sub":"II. Metabolism","t":"Exercise and Starvation","m":22,"fa":"88–89","p":88},{"id":"v452","sub":"II. Metabolism","t":"Inborn Errors of Metabolism","m":21,"fa":"81–83, 85–86","p":82},{"id":"v453","sub":"III. Amino Acids","t":"Amino Acids","m":18,"fa":"79, 81","p":79},{"id":"v454","sub":"III. Amino Acids","t":"Phenylalanine and Tyrosine","m":25,"fa":"81–82","p":81},{"id":"v455","sub":"III. Amino Acids","t":"Other Amino Acids","m":19,"fa":"82–83","p":83},{"id":"v456","sub":"III. Amino Acids","t":"Ammonia","m":18,"fa":"80–81","p":80},{"id":"v457","sub":"IV. Vitamins","t":"B Vitamins","m":23,"fa":"64–66","p":64},{"id":"v458","sub":"IV. Vitamins","t":"B12 and Folate","m":20,"fa":"66–67","p":67},{"id":"v459","sub":"IV. Vitamins","t":"Other Vitamins","m":33,"fa":"63–64, 67–69","p":68},{"id":"v460","sub":"V. Lipids","t":"Lipid Metabolism","m":20,"fa":"90–91","p":90},{"id":"v461","sub":"V. Lipids","t":"Hyperlipidemia","m":10,"fa":"92, 303","p":92},{"id":"v462","sub":"V. Lipids","t":"Lipid Drugs","m":23,"fa":"324–325","p":324},{"id":"v463","sub":"VI. Other Topics","t":"Lysosomal Storage Diseases","m":31,"fa":"86","p":86}]},{"id":"biostats_epi","name":"Biostats/Epi","uw":116,"color":"#84cc16","faSpan":"FA 256–268","note":"Fast formula sprint right before Dedicated NBMEs!","videos":[{"id":"v464","sub":"I. Biostatistics","t":"Statistics","m":18,"fa":"265","p":265},{"id":"v465","sub":"I. Biostatistics","t":"Hypothesis Testing","m":22,"fa":"265–267","p":265},{"id":"v466","sub":"I. Biostatistics","t":"Tests of Significance","m":15,"fa":"267","p":267},{"id":"v467","sub":"I. Biostatistics","t":"Correlations","m":8,"fa":"268","p":268},{"id":"v468","sub":"II. Epidemiology","t":"Study Designs","m":19,"fa":"256–257","p":256},{"id":"v469","sub":"II. Epidemiology","t":"Risk Quantification","m":20,"fa":"258–260","p":258},{"id":"v470","sub":"II. Epidemiology","t":"Sensitivity and Specificity","m":21,"fa":"260–261","p":260},{"id":"v471","sub":"II. Epidemiology","t":"Predictive Value","m":13,"fa":"260, 262","p":260},{"id":"v472","sub":"II. Epidemiology","t":"Diagnostic Tests","m":17,"fa":"260–261","p":261},{"id":"v473","sub":"II. Epidemiology","t":"Bias","m":23,"fa":"263–264","p":263},{"id":"v474","sub":"II. Epidemiology","t":"Clinical Trials","m":32,"fa":"257","p":257},{"id":"v475","sub":"II. Epidemiology","t":"Evidence-based Medicine","m":10,"fa":"257, 267","p":257}]}];
+    const FA_CHAPTER_MAP = [
+      [31,  92,  'FA_2026_Chapters/Biochemistry.pdf'],
+      [93,  120, 'FA_2026_Chapters/Immunology.pdf'],
+      [121, 158, 'FA_2026_Chapters/Microbiology_1_Bact_Myco_Para.pdf'],
+      [159, 200, 'FA_2026_Chapters/Microbiology_2_Viro_Systems_Drugs.pdf'],
+      [201, 226, 'FA_2026_Chapters/Pathology.pdf'],
+      [227, 254, 'FA_2026_Chapters/Pharmacology.pdf'],
+      [255, 278, 'FA_2026_Chapters/Public_Health.pdf'],
+      [283, 328, 'FA_2026_Chapters/Cardiovascular.pdf'],
+      [329, 362, 'FA_2026_Chapters/Endocrine.pdf'],
+      [363, 408, 'FA_2026_Chapters/Gastrointestinal.pdf'],
+      [409, 448, 'FA_2026_Chapters/Heme_Onc.pdf'],
+      [449, 480, 'FA_2026_Chapters/MSK_Anatomy_Path.pdf'],
+      [481, 498, 'FA_2026_Chapters/Dermatology_MSK_Pharm.pdf'],
+      [499, 534, 'FA_2026_Chapters/Neurology_1_Neuroanat_Path.pdf'],
+      [535, 568, 'FA_2026_Chapters/Neurology_2_Path_Ophtho_Pharm.pdf'],
+      [569, 594, 'FA_2026_Chapters/Psychiatry.pdf'],
+      [595, 628, 'FA_2026_Chapters/Renal.pdf'],
+      [629, 676, 'FA_2026_Chapters/Reproductive.pdf'],
+      [677, 706, 'FA_2026_Chapters/Respiratory.pdf'],
+      [707, 746, 'FA_2026_Chapters/Rapid_Review.pdf']
+    ];
+    const ANNOTATED_PAGE_MAP = {
+      328: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=1',
+      330: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=2',
+      331: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=1',
+      335: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=3',
+      337: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=4',
+      339: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=2',
+      340: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=3',
+      344: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=5',
+      345: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=6',
+      346: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=7',
+      347: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=8',
+      352: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=4',
+      353: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=5',
+      354: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=6',
+      355: 'notes/Endocrine/02_Adrenals_FA2026_Annotated.pdf#page=7',
+      360: 'notes/Endocrine/01_Thyroid_FA2026_Annotated.pdf#page=9'
+    };
+    const ANNOTATED_PAGES = new Set([328, 330, 331, 335, 337, 339, 340, 344, 345, 346, 347, 352, 353, 354, 355, 360]);
+    const TOPIC_PDF_MAPS = {"01_Thyroid_FA2026_Annotated.pdf": {"328": 1, "330": 2, "335": 3, "337": 4, "344": 5, "345": 6, "346": 7, "347": 8, "360": 9}, "02_Adrenals_FA2026_Annotated.pdf": {"331": 1, "339": 2, "340": 3, "352": 4, "353": 5, "354": 6, "355": 7, "360": 8}};
+    const FA_OFFSET = 22;
+    const STORAGE_KEY = 'step1_2026_precision_v4';
+    const CLOUD_CFG_KEY = 'step1_cloud_vault_v1';
+
+    const NBMES = [
+      { id:'nbme26', name:'NBME Form 26', when:'Start Dedicated (Wk 10)' },
+      { id:'nbme27', name:'NBME Form 27', when:'Dedicated Week 1' },
+      { id:'nbme28', name:'NBME Form 28', when:'Dedicated Week 2' },
+      { id:'nbme29', name:'NBME Form 29', when:'Dedicated Week 3' },
+      { id:'nbme30', name:'NBME Form 30', when:'Final Polish (Early)' },
+      { id:'nbme31', name:'NBME Form 31', when:'Final Polish (Late)' },
+      { id:'free120', name:'USMLE Free 120', when:'3–5 Days Pre-Exam' }
+    ];
+
+    function onePassMin(rawM) {
+      const mult = (typeof state !== 'undefined' && state && state.pace === 'fast') ? 1.5 : 2.0;
+      return Math.max(10, Math.round((rawM * mult) / 5) * 5);
+    }
+
+    const PACES = {
+      sweetspot: { name:'Sweet Spot (~13 Wks • 2.0×)', endoFull:170, endoWork:96,  full:142, work:80,  fri:110, uwP1F:40, uwP1W:40, uwP1Fri:40, uwP2F:40, uwP2W:40, uwP2Fri:40, uwP3F:80, uwP3W:40 },
+      fast:      { name:'Fast Track (~10 Wks • 1.5×)', endoFull:244, endoWork:121, full:185, work:105, fri:145, uwP1F:80, uwP1W:60, uwP1Fri:40, uwP2F:60, uwP2W:60, uwP2Fri:40, uwP3F:80, uwP3W:60 },
+      steady:    { name:'Steady (~14 Wks • 2.0×)',     endoFull:140, endoWork:75,  full:105, work:55,  fri:85,  uwP1F:40, uwP1W:20, uwP1Fri:40, uwP2F:40, uwP2W:40, uwP2Fri:40, uwP3F:60, uwP3W:40 }
+    };
+
+    const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function parseISO(s) { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+    function addISO(s, n) { const [y,m,d] = s.split('-').map(Number); const dt = new Date(y, m-1, d+n); return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; }
+    function fmtShort(s) { const dt = parseISO(s); return `${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}`; }
+    function fmtHM(mins) { const h = Math.floor(mins/60), m = Math.round(mins%60); return h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m`; }
+    function fmtClock(minOfDay) { const h24 = Math.floor(minOfDay / 60) % 24, m = minOfDay % 60; return `${h24 % 12 || 12}:${String(m).padStart(2,'0')} ${h24 >= 12 ? 'PM' : 'AM'}`; }
+    function fmtRange(s, e) {
+      const hs = Math.floor(s/60)%24, he = Math.floor(e/60)%24;
+      const aps = hs >= 12 ? 'PM' : 'AM', ape = he >= 12 ? 'PM' : 'AM';
+      const s12 = `${hs%12||12}:${String(s%60).padStart(2,'0')}`, e12 = `${he%12||12}:${String(e%60).padStart(2,'0')}`;
+      return aps === ape ? `${s12}–${e12} ${ape}` : `${s12} ${aps}–${e12} ${ape}`;
+    }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2300); }
+
+    function getAmmanPrayers(iso) {
+      const d = parseISO(iso), dec14 = new Date(2026, 11, 14);
+      const diff = Math.max(0, Math.min(20, Math.round((d - dec14) / 86400000))), shift = Math.floor(diff / 2);
+      const f = 361 + Math.min(6, shift), dh = 751 + Math.min(8, shift), as = 915 + Math.min(10, shift), mg = 1060 + Math.min(10, shift), is = 1141 + Math.min(10, shift);
+      return [
+        { id:'fajr', name:'Fajr', time:fmtClock(f), min:f },
+        { id:'dhuhr', name:'Dhuhr', time:fmtClock(dh), min:dh },
+        { id:'asr', name:'Asr', time:fmtClock(as), min:as },
+        { id:'maghrib', name:'Maghrib', time:fmtClock(mg), min:mg },
+        { id:'isha', name:'Isha', time:fmtClock(is), min:is }
+      ];
+    }
+
+    function getDayProfile(iso, dow) {
+      const prayers = getAmmanPrayers(iso);
+      const pDhuhr = prayers[1].time, pAsr = prayers[2].time, pMagh = prayers[3].time, pIsha = prayers[4].time;
+      let out;
+      if (iso === '2026-12-14') {
+        out = {
+          tag: 'Errand Day • 8 AM Start',
+          windows: [ { s:480, e:750, gap:null }, { s:795, e:900, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1185, e:1275, gap:`Shopping (2h) + Clean Car (2h) • 3–7 PM • Asr / Maghrib / Isha` } ],
+          life: [ { id:'l_shop', label:'Shopping (2h)', time:'3:00–5:00 PM' }, { id:'l_car', label:'Clean Car (2h)', time:'5:00–7:00 PM' }, { id:'l_send', label:'Send 3. Pancreas folder for annotation', time:'2:55 PM' }, { id:'l_rest1', label:'Gym Rest Day #1 • Bed 10 PM', time:'Recovery' } ]
+        };
+      } else if (iso === '2026-12-15') {
+        out = {
+          tag: 'Scrubs Run • 7 AM Start',
+          windows: [ { s:420, e:750, gap:null }, { s:1200, e:1300, gap:`Dhuhr ${pDhuhr} • Scrubs (1–5 PM) • Maghrib ${pMagh} • Gym #1 (5:55–7:35) • Isha` } ],
+          life: [ { id:'l_scrubs', label:'Shopping + Buying Scrubs (~4h)', time:'1:00–5:00 PM' }, { id:'l_gym1', label:'Gym #1 (1h 40m door-to-door)', time:'5:55–7:35 PM' }, { id:'l_prep', label:'Send 4. Repro folder • Bed 10 PM', time:'9:40 PM' } ]
+        };
+      } else if (iso === '2026-12-16') {
+        out = {
+          tag: '24-Hr Shift • Tablet Study',
+          windows: [ { s:600, e:715, gap:'Hospital Shift — Free Window 1 (~1h 45m)' }, { s:870, e:985, gap:'Hospital Shift — Free Window 2 (~1h 50m)' } ],
+          life: [ { id:'l_shift', label:'24-Hr Hospital Shift (Tablet study + C-shift sleep)', time:'7:30 AM → Thu 11 AM' }, { id:'l_rest2', label:'Gym Rest Day #2', time:'Recovery' } ]
+        };
+      } else if (iso === '2026-12-17') {
+        out = {
+          tag: 'Post-Shift • PC Shop + Gym #2',
+          windows: [ { s:1100, e:1145, gap:`Home 11 AM • PC Shop (12–3:45) • Gym #2 (4–5:35) • Maghrib ${pMagh}` }, { s:1155, e:1290, gap:`Isha ${pIsha} (10m)` } ],
+          life: [ { id:'l_pc', label:'Clean PC & Laptop at Shop', time:'12:00–3:45 PM' }, { id:'l_gym2', label:'Gym #2 (1h 35m)', time:'4:00–5:35 PM' }, { id:'l_send5', label:'Send 5. Other Endocrine • Bed 10 PM', time:'9:20 PM' } ]
+        };
+      } else if (iso === '2026-12-18' || dow === 5) {
+        out = {
+          tag: "Friday • Jumu'ah + Eve OFF",
+          windows: [ { s:420, e:iso==='2026-12-18'?700:675, gap:null }, { s:800, e:915, gap:"Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
+          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'Gym (1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
+        };
+      } else if (dow === 3) {
+        out = {
+          tag: '24-Hr Shift • Tablet Study',
+          windows: [ { s:540, e:720, gap:'Shift Free Burst 1 (3h)' }, { s:810, e:960, gap:`Dhuhr ${pDhuhr} • Shift Burst 2 (2.5h)` }, { s:1080, e:1200, gap:`Maghrib ${pMagh} / Isha ${pIsha} • Shift Burst 3 (2h)` } ],
+          life: [ { id:'l_shw', label:'24-Hr Hospital Shift (8h free w/ Co-Doctor)', time:'7:30 AM → Thu 11 AM' }, { id:'l_cslp', label:'Gym Rest Day • C-Shift Sleep', time:'Recovery' } ]
+        };
+      } else {
+        out = {
+          tag: 'Open Day • 7 AM Start',
+          windows: [ { s:420, e:745, gap:null }, { s:800, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1095, e:1140, gap:`Asr ${pAsr} → Gym (3:35–5:15 PM) • Maghrib ${pMagh}` } ],
+          life: [ { id:'l_gym', label:'Gym (10m drive each way, 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
+        };
+      }
+      out.prayers = prayers;
+      return out;
+    }
+
+    function buildStudyTimeline(day, vids, extras) {
+      const prof = getDayProfile(day.iso, day.dow), wins = prof.windows, items = [];
+      let w = 0, cur = wins[0].s, sinceBreak = 0;
+      if (wins[0].gap) items.push({ kind:'gap', label:wins[0].gap });
+      function advanceWindow() {
+        if (w + 1 < wins.length) { w++; if (wins[w].gap) items.push({ kind:'gap', label:wins[w].gap }); cur = wins[w].s; sinceBreak = 0; return true; }
+        return false;
+      }
+      vids.forEach((v, idx) => {
+        const dur = onePassMin(v.m);
+        if (sinceBreak >= 75 && cur + 10 + dur <= wins[w].e + 5) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
+        if (cur + dur > wins[w].e + 8) advanceWindow();
+        items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
+        cur += dur; sinceBreak += dur;
+      });
+      extras.forEach(e => {
+        const dur = e.dur || (e.uwVal ? Math.max(45, Math.round(e.uwVal * 2.85 / 5) * 5) : 15);
+        if (cur + dur > wins[w].e + 10) advanceWindow();
+        items.push({ kind:'extra', e, s:cur, eTime:cur+dur, dur });
+        cur += dur;
+      });
+      return { profile: prof, items };
+    }
+
+    // =========================================================================
+    // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
+    // =========================================================================
+    let state = (() => {
+      const def = { theme:'dark', startDate:'2026-12-14', pace:'sweetspot', selDay:0, vidDone:{}, vidShaky:{}, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      try {
+        const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
+        if (r) return { ...def, ...JSON.parse(r) };
+      } catch (e) {}
+      return def;
+    })();
+
+    function touchKey(k) {
+      if (!state.tsMap) state.tsMap = {};
+      const now = Date.now();
+      state.tsMap[k] = now;
+      state.updatedAt = now;
+    }
+
+    function save(skipCloud) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (!skipCloud) scheduleCloudPush();
+    }
+
+    function mergeRemoteState(rem) {
+      if (!rem || typeof rem !== 'object') return false;
+      const rTs = rem.tsMap || {};
+      const lTs = state.tsMap || {};
+      let changed = false;
+
+      function mergeBoolMap(field, prefix) {
+        const lMap = state[field] || {}, rMap = rem[field] || {};
+        const keys = new Set([...Object.keys(lMap), ...Object.keys(rMap)]);
+        keys.forEach(k => {
+          const tk = prefix + ':' + k;
+          const lt = lTs[tk] || 0, rt = rTs[tk] || 0;
+          if (rt > lt) { lMap[k] = !!rMap[k]; lTs[tk] = rt; changed = true; }
+          else if (lt === 0 && rt === 0 && rMap[k] && !lMap[k]) { lMap[k] = true; changed = true; }
+        });
+        state[field] = lMap;
+      }
+
+      mergeBoolMap('vidDone', 'vd');
+      mergeBoolMap('vidShaky', 'vs');
+      mergeBoolMap('extraDone', 'ed');
+      mergeBoolMap('lifeDone', 'ld');
+      mergeBoolMap('prayerDone', 'pd');
+      mergeBoolMap('bDays', 'bd');
+
+      Object.entries(rem.notes || {}).forEach(([k, val]) => {
+        const tk = 'nt:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) { state.notes[k] = val; lTs[tk] = rTs[tk] || 1; changed = true; }
+      });
+      Object.entries(rem.uwOverrides || {}).forEach(([k, val]) => {
+        const tk = 'uw:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) { state.uwOverrides[k] = val; lTs[tk] = rTs[tk] || 1; changed = true; }
+      });
+      Object.entries(rem.nbmes || {}).forEach(([k, val]) => {
+        const tk = 'nb:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) { state.nbmes[k] = val; lTs[tk] = rTs[tk] || 1; changed = true; }
+      });
+      Object.entries(rem.customLife || {}).forEach(([iso, arr]) => {
+        const cur = state.customLife[iso] || [], ids = new Set(cur.map(x => x.id));
+        (arr || []).forEach(it => { if (!ids.has(it.id)) { cur.push(it); changed = true; } });
+        state.customLife[iso] = cur;
+      });
+      if ((rTs['cfg'] || 0) > (lTs['cfg'] || 0)) {
+        if (rem.startDate) state.startDate = rem.startDate;
+        if (rem.pace) state.pace = rem.pace;
+        lTs['cfg'] = rTs['cfg']; changed = true;
+      }
+      state.tsMap = lTs;
+      if (changed) save(true);
+      return changed;
+    }
+
+    // =========================================================================
+    // LIVE GITHUB PRIVATE VAULT AUTO-SYNC (Phone • Tablet • PC • Antigravity)
+    // =========================================================================
+    let cloudCfg = (() => {
+      try { const r = localStorage.getItem(CLOUD_CFG_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; }
+    })();
+    let cloudSha = null, cloudPushTimer = null, cloudBusy = false;
+    let cloudPagesManifest = null;
+
+    function parseConnectCode(str) {
+      const m = String(str || '').match(/connect=([A-Za-z0-9_\-]+)/) || [null, String(str || '').trim()];
+      if (!m[1]) return null;
+      try {
+        let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const obj = JSON.parse(atob(b64));
+        if (obj.o && obj.r && obj.t) return { owner:obj.o, repo:obj.r, token:obj.t, apiBase:obj.api || 'https://api.github.com' };
+      } catch (e) {}
+      return null;
+    }
+
+    // Auto-pair via Magic QR / URL hash `#connect=...` and immediately scrub URL!
+    if (location.hash && location.hash.includes('connect=')) {
+      const parsed = parseConnectCode(location.hash);
+      if (parsed) {
+        cloudCfg = parsed;
+        try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (e) {}
+        history.replaceState(null, '', location.pathname + location.search);
+        setTimeout(() => showToast('Device paired with Private Cloud Vault!'), 300);
+      }
+    }
+
+    function setCloudBadge(status, txt) {
+      const pill = document.getElementById('cloudPill'), lbl = document.getElementById('cloudPillTxt');
+      if (!pill || !lbl) return;
+      pill.className = 'sync-pill ' + (status || '');
+      lbl.textContent = txt;
+    }
+
+    async function ghVaultFetch(path, method, bodyObj) {
+      if (!cloudCfg) throw new Error('Not connected');
+      const base = cloudCfg.apiBase || 'https://api.github.com';
+      const res = await fetch(`${base}/repos/${cloudCfg.owner}/${cloudCfg.repo}/contents/${path}`, {
+        method: method || 'GET',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${cloudCfg.token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(bodyObj ? { 'Content-Type': 'application/json' } : {})
+        },
+        ...(bodyObj ? { body: JSON.stringify(bodyObj) } : {})
+      });
+      if (!res.ok) {
+        const err = new Error('HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function b64ToUtf8(b64) {
+      const clean = String(b64 || '').replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    function b64ToBlob(b64, mime) {
+      const clean = String(b64 || '').replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime || 'image/png' });
+    }
+
+    async function cloudPull(quiet) {
+      if (!cloudCfg || cloudBusy) return;
+      cloudBusy = true;
+      setCloudBadge('busy', 'Syncing');
+      try {
+        const file = await ghVaultFetch('sync/progress.json', 'GET');
+        cloudSha = file.sha;
+        const rem = JSON.parse(b64ToUtf8(file.content));
+        const changed = mergeRemoteState(rem);
+        if (changed) {
+          document.getElementById('startDate').value = state.startDate;
+          document.getElementById('paceSelect').value = state.pace;
+          generateSchedule(); renderAll();
+        }
+        // Also refresh annotated pages manifest quietly
+        try {
+          const mf = await ghVaultFetch('pages/manifest.json', 'GET');
+          cloudPagesManifest = JSON.parse(b64ToUtf8(mf.content));
+          (cloudPagesManifest.annotatedPages || []).forEach(p => ANNOTATED_PAGES.add(Number(p)));
+          renderAnnotatedJumps();
+        } catch (e) {}
+        setCloudBadge('ok', 'Synced');
+        if (!quiet) showToast('Synced with Cloud Vault!');
+      } catch (err) {
+        if (err.status === 404) { cloudBusy = false; await cloudPush(); return; }
+        setCloudBadge('err', 'Offline');
+      } finally {
+        cloudBusy = false;
+      }
+    }
+
+    async function cloudPush() {
+      if (!cloudCfg) return;
+      if (cloudBusy) { scheduleCloudPush(); return; }
+      cloudBusy = true;
+      setCloudBadge('busy', 'Saving');
+      try {
+        try {
+          const cur = await ghVaultFetch('sync/progress.json', 'GET');
+          cloudSha = cur.sha;
+          mergeRemoteState(JSON.parse(b64ToUtf8(cur.content)));
+        } catch (e) { if (e.status !== 404) throw e; }
+
+        const exportObj = {
+          v: 5, updatedAt: Date.now(),
+          startDate: state.startDate, pace: state.pace,
+          vidDone: state.vidDone, vidShaky: state.vidShaky, extraDone: state.extraDone,
+          lifeDone: state.lifeDone, prayerDone: state.prayerDone, customLife: state.customLife,
+          bDays: state.bDays, notes: state.notes, uwOverrides: state.uwOverrides,
+          nbmes: state.nbmes, tsMap: state.tsMap
+        };
+        const res = await ghVaultFetch('sync/progress.json', 'PUT', {
+          message: 'Auto-sync progress',
+          content: utf8ToB64(JSON.stringify(exportObj, null, 2)),
+          ...(cloudSha ? { sha: cloudSha } : {})
+        });
+        if (res && res.content) cloudSha = res.content.sha;
+        setCloudBadge('ok', 'Synced');
+      } catch (err) {
+        setCloudBadge('err', 'Pending');
+      } finally {
+        cloudBusy = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!cloudCfg) return;
+      setCloudBadge('busy', 'Saving...');
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(cloudPush, 1100);
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloudModal').classList.add('open');
+      const box = document.getElementById('cloudStatusBox');
+      box.innerHTML = cloudCfg
+        ? `<strong style="color:var(--green);">● Connected:</strong> <code>${cloudCfg.owner}/${cloudCfg.repo}</code> — every checkbox &amp; annotated FA page syncs automatically across Phone, Tablet, PC &amp; Antigravity.`
+        : `Not paired yet. Once I generate your Magic Connect Link / QR code after 1-time GitHub login, scan or paste it once on Phone &amp; Tablet — zero manual sync codes ever again.`;
+    }
+    function closeCloudModal() { document.getElementById('cloudModal').classList.remove('open'); }
+    function saveCloudConnection() {
+      const val = document.getElementById('cloudInput').value.trim();
+      const parsed = parseConnectCode(val);
+      if (!parsed) { showToast('Paste your #connect=... link'); return; }
+      cloudCfg = parsed;
+      try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (e) {}
+      document.getElementById('cloudInput').value = '';
+      openCloudModal();
+      cloudPull(false);
+    }
+    function cloudSyncNow() { if (!cloudCfg) { showToast('Pair Cloud Vault first'); return; } cloudPull(false).then(() => cloudPush()); }
+    function disconnectCloud() { cloudCfg = null; cloudSha = null; localStorage.removeItem(CLOUD_CFG_KEY); setCloudBadge('', 'Cloud'); openCloudModal(); }
+
+    // Compact Offline Sync Code Fallback (100% compatible with notes/sync_progress.py)
+    function bytesToB64Url(bytes) { let b=''; for (let i=0;i<bytes.length;i++) b+=String.fromCharCode(bytes[i]); return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+    function b64UrlToBytes(str) { let b64=str.replace(/-/g,'+').replace(/_/g,'/'); while(b64.length%4) b64+='='; const bin=atob(b64), out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out; }
+    function buildCompactPayload() {
+      const vd = Object.keys(state.vidDone||{}).filter(k=>state.vidDone[k]).map(k=>Number(k.replace(/^v/,''))||k);
+      const vs = Object.keys(state.vidShaky||{}).filter(k=>state.vidShaky[k]).map(k=>Number(k.replace(/^v/,''))||k);
+      const ed = Object.keys(state.extraDone||{}).filter(k=>state.extraDone[k]);
+      const ld = Object.keys(state.lifeDone||{}).filter(k=>state.lifeDone[k]);
+      const pd = Object.keys(state.prayerDone||{}).filter(k=>state.prayerDone[k]);
+      const bd = Object.keys(state.bDays||{}).filter(k=>state.bDays[k]).map(Number);
+      const nt = {}; Object.entries(state.notes||{}).forEach(([k,v])=>{ if(v&&v.trim()) nt[k]=v; });
+      const nb = {}; Object.entries(state.nbmes||{}).forEach(([k,v])=>{ if(v&&(v.done||(v.score&&v.score.trim()))) nb[k]=v; });
+      return { v:5, ts:new Date().toISOString().slice(0,16), sd:state.startDate, pc:state.pace, vd, vs, ed, ld, pd, bd, cl:state.customLife||{}, nt, uw:state.uwOverrides||{}, nb };
+    }
+    async function encodeSyncCode() {
+      const raw = new TextEncoder().encode(JSON.stringify(buildCompactPayload()));
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const cs = new CompressionStream('deflate-raw'), w = cs.writable.getWriter(); w.write(raw); w.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return 'STEP1SYNC1:' + bytesToB64Url(new Uint8Array(buf));
+        } catch(e) {}
+      }
+      return 'STEP1SYNC0:' + bytesToB64Url(raw);
+    }
+    async function decodeSyncCode(text) {
+      const m = String(text||'').match(/STEP1SYNC([01]):([A-Za-z0-9_\-]+)/);
+      if (!m) throw new Error('No STEP1SYNC code');
+      const bytes = b64UrlToBytes(m[2]);
+      if (m[1] === '1') {
+        const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(bytes); w.close();
+        return JSON.parse(new TextDecoder().decode(await new Response(ds.readable).arrayBuffer()));
+      }
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    function applySyncPayload(p, merge) {
+      if (!merge) { state.vidDone={}; state.vidShaky={}; state.extraDone={}; state.lifeDone={}; state.prayerDone={}; state.bDays={}; state.notes={}; state.nbmes={}; }
+      (p.vd||[]).forEach(id => { const k = typeof id==='number'?'v'+id:id; state.vidDone[k]=true; touchKey('vd:'+k); });
+      (p.vs||[]).forEach(id => { const k = typeof id==='number'?'v'+id:id; state.vidShaky[k]=true; touchKey('vs:'+k); });
+      (p.ed||[]).forEach(k => { state.extraDone[k]=true; touchKey('ed:'+k); });
+      (p.ld||[]).forEach(k => { state.lifeDone[k]=true; touchKey('ld:'+k); });
+      (p.pd||[]).forEach(k => { state.prayerDone[k]=true; touchKey('pd:'+k); });
+      (p.bd||[]).forEach(k => { state.bDays[k]=true; touchKey('bd:'+k); });
+      Object.entries(p.nt||{}).forEach(([k,v])=>{ state.notes[k]=v; touchKey('nt:'+k); });
+      Object.entries(p.uw||{}).forEach(([k,v])=>{ state.uwOverrides[k]=v; touchKey('uw:'+k); });
+      Object.entries(p.nb||{}).forEach(([k,v])=>{ state.nbmes[k]=v; touchKey('nb:'+k); });
+      save(); generateSchedule(); renderAll();
+    }
+    async function copySyncCodeOnly() { const c = await encodeSyncCode(); navigator.clipboard?.writeText(c).then(()=>showToast('Sync Code copied!')).catch(()=>prompt('Sync Code:',c)); }
+    async function applyPastedSync(m) { try { const p = await decodeSyncCode(document.getElementById('syncCodeInput').value); applySyncPayload(p,m); closeCloudModal(); showToast('Progress merged!'); } catch(e) { showToast('Invalid code'); } }
+    function exportBackupJson() { const b = new Blob([JSON.stringify(state,null,2)],{type:'application/json'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `step1-backup-${todayISO()}.json`; a.click(); }
+
+    // =========================================================================
+    // SCHEDULE GENERATOR
+    // =========================================================================
+    let scheduleDays = [], hideDoneDays = false, vidFilter = 'all', prevTab = 'today';
+    function getSecUw(sec) { return (state.uwOverrides && state.uwOverrides[sec.id] !== undefined) ? Number(state.uwOverrides[sec.id]) : sec.uw; }
+
+    function generateSchedule() {
+      const cfg = PACES[state.pace] || PACES.sweetspot, isSweet = (state.pace === 'sweetspot' || !PACES[state.pace]), isFast = (state.pace === 'fast');
+      const queues = CURRICULUM.map(s => ({ id:s.id, name:s.name, uw:getSecUw(s), vids:s.videos.map(v => ({ ...v, secName:s.name, secColor:s.color })) }));
+      let sIdx = 0, uwQ = [], uwRemTotal = queues.reduce((sum, q) => sum + q.uw, 0), uwStartDay = null, dayNum = 0;
+      const days = [];
+      function pullUw(n) {
+        if (n <= 0 || uwRemTotal <= 0) return [];
+        const takeTot = Math.min(n, uwRemTotal); let left = takeTot; const out = [];
+        while (left > 0 && uwQ.length > 0) { const h = uwQ[0], t = Math.min(left, h.rem); out.push({ name:h.name, count:t }); h.rem -= t; left -= t; if (h.rem <= 0) uwQ.shift(); }
+        if (left > 0) out.push({ name: sIdx < queues.length ? 'Mixed Completed Systems' : 'Mixed Random Timed', count:left });
+        uwRemTotal -= takeTot; return out;
+      }
+      while (sIdx < queues.length && dayNum < 300) {
+        const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
+        let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
+        if (isSweet) {
+          if (iso === '2026-12-14') targetMin = 167; else if (iso === '2026-12-15') targetMin = 187; else if (iso === '2026-12-16') targetMin = 96; else if (iso === '2026-12-17') targetMin = 65; else if (iso === '2026-12-18') targetMin = 165;
+        } else if (isFast) {
+          if (iso === '2026-12-14') targetMin = 244; else if (iso === '2026-12-15') targetMin = 244; else if (iso === '2026-12-16') targetMin = 121; else if (iso === '2026-12-17') targetMin = 70;
+        }
+        const picked = []; let pickedMin = 0, finishedEndoToday = false;
+        while (sIdx < queues.length) {
+          const sec = queues[sIdx];
+          if (sec.vids.length === 0) { uwQ.push({ name:sec.name, rem:sec.uw }); sIdx++; if (sec.name === 'Endocrinology') { finishedEndoToday = true; break; } continue; }
+          const nxt = sec.vids[0];
+          if (picked.length > 0 && pickedMin + nxt.m > targetMin + 10) break;
+          picked.push(sec.vids.shift()); pickedMin += nxt.m;
+          if (sec.vids.length === 0) { uwQ.push({ name:sec.name, rem:sec.uw }); sIdx++; if (sec.name === 'Endocrinology') { finishedEndoToday = true; break; } }
+        }
+        let phase = 'Phase 2', uwT = 0;
+        if (isEndo && !(isFast && finishedEndoToday && iso === '2026-12-17')) { phase = 'Phase 0'; uwT = 0; }
+        else if (isEndo && isFast && finishedEndoToday && iso === '2026-12-17') { phase = 'Phase 1'; uwStartDay = dayNum; uwT = 40; }
+        else {
+          if (uwStartDay === null) uwStartDay = dayNum;
+          if (dayNum - uwStartDay < 14) { phase = 'Phase 1'; uwT = isWork ? cfg.uwP1W : (isFri ? cfg.uwP1Fri : cfg.uwP1F); }
+          else { phase = 'Phase 2'; uwT = isWork ? cfg.uwP2W : (isFri ? cfg.uwP2Fri : cfg.uwP2F); }
+        }
+        const uwPulls = pullUw(uwT), uwTot = uwPulls.reduce((s, x) => s + x.count, 0), type = isWork ? 'work' : (isFri ? 'flex' : 'full'), extras = [];
+        const uwLabel = uwPulls.map(u => `${u.name} (${u.count})`).join(' + ');
+        if (uwTot > 0) {
+          if (uwTot > 40) {
+            extras.push({ id:'uw1', uwVal:40, dur:115, label:`UWorld Block 1 (40 Qs) — ${uwLabel}`, meta:'60m timed + 55m FA error review' });
+            extras.push({ id:'uw2', uwVal:uwTot-40, dur:Math.max(55, Math.round((uwTot-40)*2.85/5)*5), label:`UWorld Block 2 (${uwTot-40} Qs) + Review`, meta:'Timed solve + Margin 2 traps' });
+          } else {
+            extras.push({ id:'uw1', uwVal:uwTot, dur:115, label:`UWorld Block (${uwTot} Qs) — ${uwLabel}`, meta:'60m timed + 55m deep FA review' });
+            if (!isFri && !isWork) extras.push({ id:'uwrev', uwVal:0, dur:40, label:'Wrap-Up Missed UWorld Pearls', meta:'Lock traps into FA — free after Isha!' });
+          }
+        }
+        if (isEndo && uwTot === 0) {
+          extras.push({ id:'recall', uwVal:0, dur:finishedEndoToday?30:20, label:finishedEndoToday?'30m Full Endocrine Visual Map Scan':'20m Blank-Page Visual Recall', meta:finishedEndoToday?'30/30 Endo done! Scan FA pp. 330–361':'Close FA & sketch pathways from memory' });
+        }
+        days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type, phase, vids:picked, mins:pickedMin, uwPulls, uwTot, extras });
+        dayNum++;
+      }
+      const nbList = ['NBME Form 26','NBME Form 27','NBME Form 28','NBME Form 29','NBME Form 30','NBME Form 31']; let nbIdx = 0;
+      while (uwRemTotal > 0 && dayNum < 300) {
+        const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5);
+        if (isFri && nbIdx < nbList.length) {
+          const ex = nbList[nbIdx++];
+          days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:'nbme', phase:'Phase 3', vids:[], mins:0, uwPulls:[], uwTot:0, extras:[ { id:'n1', uwVal:0, dur:240, label:`Simulate ${ex} (200 Qs)`, meta:'Full exam simulation' }, { id:'n2', uwVal:0, dur:90, label:`Review ${ex} Weaknesses`, meta:'Log top 10 fixes in FA' } ] });
+        } else {
+          const uwPulls = pullUw(isWork ? cfg.uwP3W : cfg.uwP3F), uwTot = uwPulls.reduce((s,x)=>s+x.count, 0);
+          const extras = [{ id:'ub1', uwVal:Math.min(40, uwTot), dur:115, label:`UWorld Random Block 1 (${Math.min(40, uwTot)} Qs)`, meta:'60m timed + 55m review' }];
+          if (uwTot > 40) extras.push({ id:'ub2', uwVal:uwTot-40, dur:115, label:`UWorld Random Block 2 (${uwTot-40} Qs)`, meta:'60m timed + 55m review' });
+          extras.push({ id:'fa_w', uwVal:0, dur:60, label:'Targeted Weak-System FA Review', meta:'Lowest NBME sections' });
+          days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:isWork?'work':'full', phase:'Phase 3', vids:[], mins:0, uwPulls, uwTot, extras });
+        }
+        dayNum++;
+      }
+      const polish = [
+        { lbl:'UWorld Incorrects + FA Rapid Review', fa:'707–714', p:707, meta:'Pathophysiology Pt 1', dur:180 },
+        { lbl:'UWorld Incorrects + FA Rapid Review', fa:'715–722', p:715, meta:'Classic Presentations', dur:180 },
+        { lbl:'NBME Form 31 + Error Review', fa:'723–725', p:723, meta:'Final full simulation', dur:240 },
+        { lbl:'FA Rapid Review: Classic Labs', fa:'726–734', p:726, meta:'Pattern recognition', dur:150 },
+        { lbl:'USMLE Free 120 + Review', fa:'735–739', p:735, meta:'Official exam simulation', dur:210 },
+        { lbl:'FA Equations & Confused Drugs', fa:'740–746', p:740, meta:'Formula check', dur:120 },
+        { lbl:'Light 30m Visual Glance + Rest', fa:'707', p:707, meta:'Step 1 Ready!', dur:30 }
+      ];
+      polish.forEach((p, idx) => {
+        const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay();
+        days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:(idx===2||idx===4)?'nbme':'flex', phase:'Phase 4', vids:[], mins:0, uwPulls:[], uwTot:0, extras:[ { id:'p1', uwVal:0, dur:p.dur, label:p.lbl, fa:p.fa, p:p.p, meta:p.meta }, { id:'p2', uwVal:0, dur:30, label:'Skim Visual Error Pearls (30m)', meta:'High-yield reinforcement' } ] });
+        dayNum++;
+      });
+      scheduleDays = days;
+    }
+
+    function getActiveDayVids(day) {
+      if (!state.bDays[day.dayNum]) return day.vids;
+      const out = []; let m = 0;
+      for (const v of day.vids) { if (out.length > 0 && m + v.m > 65) break; out.push(v); m += v.m; }
+      return out;
+    }
+    function getActiveDayExtras(day) {
+      if (!state.bDays[day.dayNum]) return day.extras;
+      return [day.uwTot > 0 ? { id:'b_uw', uwVal:20, dur:55, label:'B-Day Floor: 20 UWorld Qs', meta:'Streak safe!' } : { id:'b_rec', uwVal:0, dur:15, label:'B-Day Floor: 15m Recall', meta:'Streak safe!' }];
+    }
+    function isDayComplete(day) {
+      const vs = getActiveDayVids(day), es = getActiveDayExtras(day);
+      return (vs.length + es.length) > 0 && vs.every(v => !!state.vidDone[v.id]) && es.every(e => !!state.extraDone[`${day.dayNum}:${e.id}`]);
+    }
+    function parseFaPages(faStr, fallbackP) {
+      const out = [];
+      String(faStr || '').split(',').forEach(part => {
+        const rng = part.match(/(\d+)\s*[–\-]\s*(\d+)/);
+        if (rng) { const a = Number(rng[1]), b = Number(rng[2]); if (b >= a && b - a <= 15) for (let x=a;x<=b;x++) out.push(x); else out.push(a); }
+        else { const m = part.match(/(\d+)/); if (m) out.push(Number(m[1])); }
+      });
+      if (!out.length && fallbackP) out.push(Number(fallbackP));
+      return [...new Set(out)];
+    }
+
+    // =========================================================================
+    // ZERO-DOWNLOAD 3-COLUMN FIRST AID READER (Cloud PNG + Local PNG + PDF.js)
+    // =========================================================================
+    const PAGE_DB = 'step1_fa_cache_v1';
+    let _pageDbP = null;
+    let readerFaPage = 330, readerChips = [330], readerZoom = 'fa', readerMult = 1.0;
+    let activeImgUrl = null, localPdfDoc = null;
+
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.js';
+    }
+
+    function openCacheDb() {
+      if (_pageDbP) return _pageDbP;
+      _pageDbP = new Promise((res, rej) => {
+        const r = indexedDB.open(PAGE_DB, 1);
+        r.onupgradeneeded = () => {
+          const db = r.result;
+          if (!db.objectStoreNames.contains('pages')) db.createObjectStore('pages', { keyPath:'page' });
+          if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath:'key' });
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => { _pageDbP = null; rej(r.error); };
+      });
+      return _pageDbP;
+    }
+    async function idbGetStore(store, key) {
+      try { const db = await openCacheDb(); return await new Promise((res, rej) => { const r = db.transaction(store,'readonly').objectStore(store).get(key); r.onsuccess=()=>res(r.result||null); r.onerror=()=>rej(r.error); }); } catch(e) { return null; }
+    }
+    async function idbPutStore(store, val) {
+      try { const db = await openCacheDb(); return await new Promise((res, rej) => { const tx = db.transaction(store,'readwrite'); tx.objectStore(store).put(val); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); } catch(e) {}
+    }
+
+    function desktopPdfUrl(bookPage) {
+      if (ANNOTATED_PAGE_MAP[bookPage]) return ANNOTATED_PAGE_MAP[bookPage];
+      for (const [s, e, file] of FA_CHAPTER_MAP) { if (bookPage >= s && bookPage <= e) return `${file}#page=${bookPage - s + 1}`; }
+      return `FA 2026.pdf#page=${bookPage + FA_OFFSET}`;
+    }
+
+    function switchTab(name, skipReaderAuto) {
+      const cur = document.querySelector('.panel.active');
+      if (cur && cur.id !== 'tab-reader' && name === 'reader') prevTab = cur.id.replace('tab-', '');
+      document.querySelectorAll('.t-btn, .d-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+      if (name === 'reader' && !skipReaderAuto && !document.getElementById('faPageImg').getAttribute('src') && !localPdfDoc) {
+        openFaPage(readerFaPage, readerChips);
+      }
+    }
+    function backFromReader() { switchTab(prevTab || 'today'); }
+
+    function applyImageZoom() {
+      const img = document.getElementById('faPageImg');
+      const stage = document.getElementById('readerStage');
+      if (!img || img.style.display === 'none' || !img.naturalWidth) return;
+      const viewW = Math.max(280, stage.clientWidth - 16);
+      const isThreeCol = (img.naturalWidth / img.naturalHeight) > 1.15;
+      let cssW = viewW, scrollFracX = 0;
+      // On wide Tablet/PC (>740px), 'full' is super readable; 'fa'/'bnb'/'uw' zoom straight into that column!
+      if (!isThreeCol || readerZoom === 'full') { cssW = viewW * readerMult; scrollFracX = 0; }
+      else if (readerZoom === 'fa') { cssW = (viewW / 0.59) * readerMult; scrollFracX = 0; }
+      else if (readerZoom === 'bnb') { cssW = (viewW / 0.245) * readerMult; scrollFracX = 0.576; }
+      else if (readerZoom === 'uw') { cssW = (viewW / 0.225) * readerMult; scrollFracX = 0.788; }
+      img.style.width = `${Math.round(cssW)}px`;
+      img.style.height = 'auto';
+      stage.scrollTop = 0;
+      stage.scrollLeft = Math.round(cssW * scrollFracX);
+    }
+
+    async function renderPdfFallbackPage(faPage) {
+      if (!localPdfDoc) {
+        const rec = await idbGetStore('pdfs', 'local');
+        if (!rec || !rec.blob || typeof pdfjsLib === 'undefined') return false;
+        const blob = rec.blob;
+        if (blob.size > 15 * 1024 * 1024 && typeof pdfjsLib.PDFDataRangeTransport === 'function') {
+          class BRT extends pdfjsLib.PDFDataRangeTransport {
+            constructor(b) { super(b.size, null); this._b = b; }
+            requestDataRange(begin, end) { this._b.slice(begin, end).arrayBuffer().then(buf => this.onDataRange(begin, new Uint8Array(buf))); }
+          }
+          localPdfDoc = await pdfjsLib.getDocument({ length:blob.size, range:new BRT(blob), rangeChunkSize:65536, disableAutoFetch:true, disableStream:true }).promise;
+        } else {
+          localPdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+        }
+      }
+      const pdfPage = localPdfDoc.numPages > 200 ? Math.min(localPdfDoc.numPages, faPage + FA_OFFSET) : 1;
+      const page = await localPdfDoc.getPage(pdfPage);
+      const baseVp = page.getViewport({ scale:1.0 });
+      const stage = document.getElementById('readerStage');
+      const viewW = Math.max(280, stage.clientWidth - 16);
+      const isThreeCol = (baseVp.width / baseVp.height) > 1.15;
+      let cssW = viewW, scrollFracX = 0;
+      if (!isThreeCol || readerZoom === 'full') cssW = viewW * readerMult;
+      else if (readerZoom === 'fa') cssW = (viewW / 0.59) * readerMult;
+      else if (readerZoom === 'bnb') { cssW = (viewW / 0.245) * readerMult; scrollFracX = 0.576; }
+      else if (readerZoom === 'uw') { cssW = (viewW / 0.225) * readerMult; scrollFracX = 0.788; }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.2);
+      let scale = Math.min(3400 / baseVp.width, (cssW / baseVp.width) * dpr);
+      const vp = page.getViewport({ scale });
+      const canvas = document.getElementById('pdfCanvas');
+      canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+      canvas.style.width = `${Math.round(cssW)}px`; canvas.style.height = `${Math.round(cssW * (baseVp.height / baseVp.width))}px`;
+      canvas.style.display = 'block';
+      await page.render({ canvasContext: canvas.getContext('2d', { alpha:false }), viewport: vp }).promise;
+      stage.scrollTop = 0; stage.scrollLeft = Math.round(cssW * scrollFracX);
+      return true;
+    }
+
+    async function openFaPage(faPage, chips) {
+      readerFaPage = Math.max(1, Math.min(847, Number(faPage) || 330));
+      readerChips = (chips && chips.length) ? chips : [readerFaPage];
+      // Default to 'full' on wide Tablet/PC screens (>= 760px) so all 3 columns show side-by-side!
+      if (window.innerWidth >= 760 && readerZoom === 'fa' && !window.__userPickedZoom) {
+        readerZoom = 'full';
+        ['zFull','zFa','zBnb','zUw'].forEach(id => document.getElementById(id).classList.toggle('active', id === 'zFull'));
+      }
+      switchTab('reader', true);
+
+      document.getElementById('readerTitle').textContent = `${ANNOTATED_PAGES.has(readerFaPage)?'⭐ ':''}FA p.${readerFaPage}`;
+      document.getElementById('faPageInput').value = readerFaPage;
+      const dl = document.getElementById('desktopPdfLink');
+      if (dl) dl.href = desktopPdfUrl(readerFaPage);
+
+      const chipBar = document.getElementById('readerChips');
+      if (readerChips.length > 1) {
+        chipBar.classList.add('show');
+        chipBar.innerHTML = '<span class="small muted">Pages:</span>';
+        readerChips.forEach(p => {
+          const b = document.createElement('button');
+          b.className = 'z-btn' + (p === readerFaPage ? ' active' : '');
+          b.textContent = (ANNOTATED_PAGES.has(p) ? '⭐ ' : 'p.') + p;
+          b.onclick = () => openFaPage(p, readerChips);
+          chipBar.appendChild(b);
+        });
+      } else chipBar.classList.remove('show');
+
+      const img = document.getElementById('faPageImg'), canvas = document.getElementById('pdfCanvas'), msg = document.getElementById('readerMsg');
+      img.style.display = 'none'; canvas.style.display = 'none';
+      msg.style.display = 'block'; msg.textContent = `Loading FA p.${readerFaPage}...`;
+
+      function showBlob(blob) {
+        return new Promise(resolve => {
+          if (activeImgUrl) URL.revokeObjectURL(activeImgUrl);
+          activeImgUrl = URL.createObjectURL(blob);
+          img.onload = () => { msg.style.display = 'none'; img.style.display = 'block'; applyImageZoom(); resolve(); };
+          img.onerror = () => resolve();
+          img.src = activeImgUrl;
+        });
+      }
+
+      // 1) On Desktop local file tracker: load directly from local `notes/cloud_pages/p<NNN>.png` in 0.01s!
+      if (APP_MODE === 'desktop') {
+        const probeOk = await new Promise(resolve => {
+          img.onload = () => { msg.style.display = 'none'; img.style.display = 'block'; applyImageZoom(); resolve(true); };
+          img.onerror = () => resolve(false);
+          img.src = `notes/cloud_pages/p${readerFaPage}.png`;
+        });
+        if (probeOk) return;
+      }
+
+      // 2) Check IndexedDB cached page PNG (instant offline on Phone & Tablet!)
+      const wantRev = cloudPagesManifest && cloudPagesManifest.pages && cloudPagesManifest.pages[String(readerFaPage)]
+        ? cloudPagesManifest.pages[String(readerFaPage)].rev : null;
+      const cached = await idbGetStore('pages', readerFaPage);
+      if (cached && cached.blob && (!wantRev || cached.rev === wantRev)) {
+        await showBlob(cached.blob);
+        return;
+      }
+
+      // 3) Auto-fetch ~450 KB Retina PNG from Private GitHub Vault & cache offline!
+      if (cloudCfg) {
+        try {
+          const file = await ghVaultFetch(`pages/p${readerFaPage}.png`, 'GET');
+          const blob = b64ToBlob(file.content, 'image/png');
+          await idbPutStore('pages', { page:readerFaPage, rev:wantRev || file.sha, blob });
+          await showBlob(blob);
+          return;
+        } catch (e) {
+          if (cached && cached.blob) { await showBlob(cached.blob); return; }
+        }
+      }
+
+      // 4) Offline local PDF backup if user loaded a PDF manually
+      if (await renderPdfFallbackPage(readerFaPage)) {
+        msg.style.display = 'none';
+        return;
+      }
+
+      msg.innerHTML = APP_MODE === 'desktop'
+        ? `Page image not pre-rendered yet — click <strong>↗ Full PDF</strong> top-right to open <strong>FA p.${readerFaPage}</strong> directly!`
+        : `Connect your <strong>Private Cloud Vault</strong> (top bar <em>Cloud</em> pill) so <strong>FA p.${readerFaPage}</strong> streams &amp; caches offline automatically on Phone &amp; Tablet — zero 342 MB PDF downloads!`;
+    }
+
+    function setReaderZoom(z) {
+      window.__userPickedZoom = true;
+      readerZoom = z; readerMult = 1.0;
+      ['zFull','zFa','zBnb','zUw'].forEach(id => document.getElementById(id).classList.toggle('active', id === ({full:'zFull',fa:'zFa',bnb:'zBnb',uw:'zUw'})[z]));
+      if (document.getElementById('faPageImg').style.display === 'block') applyImageZoom();
+      else if (localPdfDoc) renderPdfFallbackPage(readerFaPage);
+    }
+    function nudgeReaderZoom(d) {
+      readerMult = Math.max(0.5, Math.min(3.0, readerMult + d));
+      if (document.getElementById('faPageImg').style.display === 'block') applyImageZoom();
+      else if (localPdfDoc) renderPdfFallbackPage(readerFaPage);
+    }
+    function stepReaderPage(d) { openFaPage(readerFaPage + d, []); }
+    function jumpInputFaPage() { const v = Number(document.getElementById('faPageInput').value); if (v >= 1 && v <= 847) openFaPage(v, [v]); }
+
+    const localPdfInp = document.getElementById('localPdfInput');
+    if (localPdfInp) {
+      localPdfInp.addEventListener('change', async e => {
+        const f = e.target.files[0]; if (!f) return;
+        localPdfDoc = null;
+        await idbPutStore('pdfs', { key:'local', blob:f, name:f.name });
+        showToast('Saved PDF offline!');
+        openFaPage(readerFaPage, readerChips);
+      });
+    }
+
+    function renderAnnotatedJumps() {
+      const wrap = document.getElementById('annotatedJumpGrid');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      [...ANNOTATED_PAGES].sort((a,b)=>a-b).forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'fa-pill star';
+        b.textContent = `⭐ p.${p}`;
+        b.onclick = () => openFaPage(p, [p]);
+        wrap.appendChild(b);
+      });
+    }
+
+    // =========================================================================
+    // UI RENDERING (MINIMALIST v5 + FULL PARITY)
+    // =========================================================================
+    function makeFaPill(v) {
+      const pages = parseFaPages(v.fa, v.p);
+      const star = pages.some(p => ANNOTATED_PAGES.has(p));
+      const b = document.createElement('button');
+      b.className = 'fa-pill' + (star ? ' star' : '');
+      b.textContent = `${star ? '⭐' : '📖'} FA ${v.fa}`;
+      b.onclick = ev => { ev.stopPropagation(); openFaPage(v.p || pages[0], pages); };
+      return b;
+    }
+
+    function makeShakyBtn(vidId) {
+      const on = !!(state.vidShaky && state.vidShaky[vidId]);
+      const b = document.createElement('button');
+      b.className = 'shaky-btn' + (on ? ' on' : '');
+      b.title = 'Flag Shaky for quick Friday FA review (prevents perfectionist rewatching!)';
+      b.textContent = '🟡';
+      b.onclick = ev => {
+        ev.stopPropagation();
+        if (!state.vidShaky) state.vidShaky = {};
+        state.vidShaky[vidId] = !state.vidShaky[vidId];
+        touchKey('vs:' + vidId); save(); renderAll();
+      };
+      return b;
+    }
+
+    function renderStats() {
+      const allV = CURRICULUM.flatMap(s => s.videos), doneV = allV.filter(v => !!state.vidDone[v.id]);
+      const shakyCount = allV.filter(v => !!(state.vidShaky && state.vidShaky[v.id])).length;
+      const sfBtn = document.getElementById('shakyFilterBtn');
+      if (sfBtn) sfBtn.textContent = `🟡 Shaky (${shakyCount})`;
+
+      const dMin = doneV.reduce((s,v)=>s+v.m,0), tMin = allV.reduce((s,v)=>s+v.m,0);
+      const secDone = CURRICULUM.filter(s => s.videos.every(v => !!state.vidDone[v.id])).length;
+      const totalUw = CURRICULUM.reduce((s,x)=>s+getSecUw(x),0);
+      let uwDone = 0, dDone = 0;
+      scheduleDays.forEach(d => {
+        if (isDayComplete(d)) dDone++;
+        getActiveDayExtras(d).forEach(e => { if (state.extraDone[`${d.dayNum}:${e.id}`] && e.uwVal) uwDone += e.uwVal; });
+      });
+      uwDone = Math.min(totalUw, uwDone);
+      const vp = Math.round(doneV.length/allV.length*100), sp = Math.round(secDone/CURRICULUM.length*100), up = Math.round(uwDone/Math.max(1,totalUw)*100), dp = Math.round(dDone/Math.max(1,scheduleDays.length)*100);
+
+      document.getElementById('bnbVal').textContent = `${doneV.length} / ${allV.length}`;
+      document.getElementById('bnbPct').textContent = `${vp}%`;
+      document.getElementById('bnbSub').textContent = `${fmtHM(dMin)} / ${fmtHM(tMin)} raw • ${shakyCount} shaky`;
+      document.getElementById('bnbBar').style.width = `${vp}%`;
+
+      document.getElementById('faVal').textContent = `${secDone} / ${CURRICULUM.length}`;
+      document.getElementById('faPct').textContent = `${sp}%`;
+      document.getElementById('faBar').style.width = `${sp}%`;
+
+      document.getElementById('uwVal').textContent = `${uwDone.toLocaleString()} / ${totalUw.toLocaleString()}`;
+      document.getElementById('uwPct').textContent = `${up}%`;
+      document.getElementById('uwBar').style.width = `${up}%`;
+      document.getElementById('uwSub').textContent = uwDone === 0 ? 'Unlocks after Endo' : `${(totalUw-uwDone).toLocaleString()} Qs left`;
+
+      document.getElementById('daysVal').textContent = `${dDone} / ${scheduleDays.length} Days`;
+      document.getElementById('daysPct').textContent = `${dp}%`;
+      document.getElementById('daysBar').style.width = `${dp}%`;
+      const last = scheduleDays[scheduleDays.length - 1];
+      if (last) document.getElementById('finishLabel').textContent = `Ready: ${fmtShort(last.iso)} (${(scheduleDays.length/7).toFixed(1)} wks)`;
+      const ov = (vp + up) / 2;
+      document.getElementById('rankLabel').textContent = 'Rank: ' + (ov>=95?'Step 1 Ready':ov>=75?'Dedicated Beast':ov>=50?'Organ Commander':ov>=25?'Momentum Builder':secDone>=1?'UWorld Unlocked':'Endo Initiator');
+    }
+
+    function renderMission() {
+      const idx = Math.max(0, Math.min(state.selDay, scheduleDays.length - 1));
+      state.selDay = idx;
+      const day = scheduleDays[idx]; if (!day) return;
+      const isB = !!state.bDays[day.dayNum], vids = getActiveDayVids(day), extras = getActiveDayExtras(day);
+      const { profile, items } = buildStudyTimeline(day, vids, extras);
+      const studyMins = items.reduce((s, it) => s + (it.dur || 0), 0);
+      const totI = vids.length + extras.length;
+      const doneI = vids.filter(v => !!state.vidDone[v.id]).length + extras.filter(e => !!state.extraDone[`${day.dayNum}:${e.id}`]).length;
+      const pct = Math.round(doneI / Math.max(1, totI) * 100);
+
+      document.getElementById('missionTitle').textContent = `Day ${day.dayNum + 1} · ${fmtShort(day.iso)}`;
+      document.getElementById('missionMeta').textContent = `Week ${day.week} · ${profile.tag} · ${day.phase}${isB ? ' · B-Day Floor' : ''} · ${fmtHM(studyMins)}`;
+      document.getElementById('missionCount').textContent = `${doneI} / ${totI} done (${pct}%)`;
+      document.getElementById('missionBar').style.width = `${pct}%`;
+      document.getElementById('missionBar').style.background = pct === 100 ? 'var(--green)' : 'var(--primary)';
+      document.getElementById('bDayBtn').textContent = isB ? 'A-Day' : 'B-Day';
+      document.getElementById('lifeTag').textContent = `${fmtShort(day.iso)} · Amman`;
+
+      // UP NEXT Spotlight Card: shows ONLY the first unfinished study task!
+      const nextIt = items.find(it => (it.kind === 'video' && !state.vidDone[it.v.id]) || (it.kind === 'extra' && !state.extraDone[`${day.dayNum}:${it.e.id}`]));
+      const spot = document.getElementById('upNextCard');
+      spot.innerHTML = '';
+      if (!nextIt) {
+        spot.innerHTML = `<div><div class="spot-kicker" style="color:var(--green);">DAY COMPLETE</div><div class="spot-title">All ${totI} tasks finished — enjoy your free evening!</div></div>`;
+      } else if (nextIt.kind === 'video') {
+        const v = nextIt.v;
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="spot-kicker">UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div>`;
+        const right = document.createElement('div'); right.className = 'spot-actions';
+        const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${nextIt.dur}m`;
+        startB.onclick = () => { setTimer(nextIt.dur, v.t); if (!timerInterval) toggleTimer(); };
+        const doneB = document.createElement('button'); doneB.className = 'green'; doneB.textContent = '✓ Done';
+        doneB.onclick = () => { state.vidDone[v.id] = true; touchKey('vd:' + v.id); save(); renderAll(); };
+        right.appendChild(startB); right.appendChild(makeFaPill(v)); right.appendChild(doneB);
+        spot.appendChild(left); spot.appendChild(right);
+      } else {
+        const e = nextIt.e, key = `${day.dayNum}:${e.id}`;
+        const left = document.createElement('div');
+        left.innerHTML = `<div class="spot-kicker">UP NEXT · ${fmtRange(nextIt.s, nextIt.eTime)}</div><div class="spot-title">${e.label}</div><div class="spot-sub">${e.meta}</div>`;
+        const right = document.createElement('div'); right.className = 'spot-actions';
+        const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${e.uwVal ? 60 : nextIt.dur}m`;
+        startB.onclick = () => { setTimer(e.uwVal ? 60 : nextIt.dur, e.label); if (!timerInterval) toggleTimer(); };
+        const doneB = document.createElement('button'); doneB.className = 'green'; doneB.textContent = '✓ Done';
+        doneB.onclick = () => { state.extraDone[key] = true; touchKey('ed:' + key); save(); renderAll(); };
+        right.appendChild(startB);
+        if (e.p) right.appendChild(makeFaPill({ t:e.label, fa:e.fa, p:e.p }));
+        right.appendChild(doneB);
+        spot.appendChild(left); spot.appendChild(right);
+      }
+
+      // Clean Minimalist Clock Rail
+      const now = new Date(), isToday = day.iso === todayISO(), nowMin = now.getHours() * 60 + now.getMinutes();
+      const tl = document.getElementById('studyTimeline'); tl.innerHTML = '';
+      items.forEach(it => {
+        if (it.kind === 'gap') {
+          const d = document.createElement('div'); d.className = 'rail-gap'; d.textContent = it.label; tl.appendChild(d);
+        } else if (it.kind === 'break') {
+          const d = document.createElement('div'); d.className = 'rail-break'; d.textContent = `${fmtRange(it.s, it.e)} · ${it.label}`; tl.appendChild(d);
+        } else if (it.kind === 'video') {
+          const v = it.v, ck = !!state.vidDone[v.id], isNow = (nextIt && nextIt.v && nextIt.v.id === v.id) || (isToday && !ck && nowMin >= it.s && nowMin < it.e);
+          const row = document.createElement('div');
+          row.className = `rail-row ${ck?'done':''} ${isNow&&!ck?'now':''}`;
+          row.innerHTML = `<div class="r-time">${fmtRange(it.s, it.e)}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${it.idx}. ${v.t}</div><div class="r-sub">${v.sub} · ${v.m}m → ${it.dur}m</div></div><div class="r-right"></div>`;
+          const rr = row.querySelector('.r-right');
+          rr.appendChild(makeShakyBtn(v.id));
+          rr.appendChild(makeFaPill(v));
+          const cb = row.querySelector('input');
+          cb.onchange = ev => { state.vidDone[v.id] = ev.target.checked; touchKey('vd:' + v.id); save(); renderAll(); };
+          row.querySelector('.r-info').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
+          tl.appendChild(row);
+        } else if (it.kind === 'extra') {
+          const e = it.e, key = `${day.dayNum}:${e.id}`, ck = !!state.extraDone[key];
+          const row = document.createElement('div');
+          row.className = `rail-row ${e.uwVal?'uw':'rec'} ${ck?'done':''}`;
+          row.innerHTML = `<div class="r-time">${fmtRange(it.s, it.eTime)}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${e.label}</div><div class="r-sub">${e.meta}</div></div><div class="r-right"></div>`;
+          const rr = row.querySelector('.r-right');
+          if (e.p) rr.appendChild(makeFaPill({ t:e.label, fa:e.fa, p:e.p }));
+          else { const sp = document.createElement('span'); sp.className = 'small muted'; sp.textContent = `${it.dur}m`; rr.appendChild(sp); }
+          const cb = row.querySelector('input');
+          cb.onchange = ev => { state.extraDone[key] = ev.target.checked; touchKey('ed:' + key); save(); renderAll(); };
+          row.querySelector('.r-info').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
+          tl.appendChild(row);
+        }
+      });
+
+      // Isolated Prayers & Life Tab
+      const pWrap = document.getElementById('prayerStrip'); pWrap.innerHTML = '';
+      profile.prayers.forEach(pr => {
+        const pKey = `${day.iso}:${pr.id}`, pCk = !!state.prayerDone[pKey];
+        const chip = document.createElement('div');
+        chip.className = `p-chip ${pCk?'done':''}`;
+        chip.innerHTML = `<strong>${pr.name}</strong><span>${pr.time.replace(' AM','').replace(' PM','')}</span>`;
+        chip.onclick = () => { state.prayerDone[pKey] = !state.prayerDone[pKey]; touchKey('pd:' + pKey); save(); renderMission(); };
+        pWrap.appendChild(chip);
+      });
+
+      const lWrap = document.getElementById('lifeList'); lWrap.innerHTML = '';
+      const custom = state.customLife[day.iso] || [];
+      [...profile.life.map(x=>({...x,custom:false})), ...custom.map(x=>({...x,custom:true}))].forEach(item => {
+        const lKey = `${day.iso}:${item.id}`, lCk = !!state.lifeDone[lKey];
+        const el = document.createElement('div'); el.className = `life-row ${lCk?'done':''}`;
+        el.innerHTML = `<input type="checkbox" ${lCk?'checked':''} /><span class="l-txt">${item.label}</span><span class="small muted">${item.time||''}</span>${item.custom?'<button class="ghost" style="padding:2px 6px;min-height:24px;">✕</button>':''}`;
+        const cb = el.querySelector('input');
+        cb.onchange = ev => { state.lifeDone[lKey] = ev.target.checked; touchKey('ld:' + lKey); save(); renderMission(); };
+        el.querySelector('.l-txt').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
+        if (item.custom) el.querySelector('button').onclick = () => { state.customLife[day.iso] = (state.customLife[day.iso]||[]).filter(x=>x.id!==item.id); save(); renderMission(); };
+        lWrap.appendChild(el);
+      });
+
+      const note = document.getElementById('dayNote'); note.value = state.notes[day.dayNum] || '';
+      note.oninput = () => { state.notes[day.dayNum] = note.value; touchKey('nt:' + day.dayNum); save(); };
+    }
+
+    function toggleDrawer(id) { const el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+
+    function addCustomLifeTask() {
+      const inp = document.getElementById('newLifeInput'), txt = inp.value.trim(); if (!txt) return;
+      const day = scheduleDays[state.selDay]; if (!day) return;
+      if (!state.customLife[day.iso]) state.customLife[day.iso] = [];
+      state.customLife[day.iso].push({ id:'c_' + Date.now(), label:txt, time:'' });
+      inp.value = ''; save(); renderMission(); showToast('Added to Life tab');
+    }
+    document.getElementById('addLifeBtn').onclick = addCustomLifeTask;
+    document.getElementById('newLifeInput').onkeydown = e => { if (e.key === 'Enter') addCustomLifeTask(); };
+
+    function openRescue() {
+      const day = scheduleDays[state.selDay]; if (!day) return;
+      const un = day.vids.filter(v => !state.vidDone[v.id]).sort((a,b)=>a.m-b.m);
+      const box = document.getElementById('rescueBox'), tgt = document.getElementById('rescueTarget');
+      box.classList.add('show'); tgt.innerHTML = '';
+      if (un.length) {
+        const v = un[0], row = document.createElement('div');
+        row.className = 'v-item'; row.style.borderColor = 'var(--rose)';
+        row.innerHTML = `<input type="checkbox" /><div style="flex:1;"><strong class="small">${v.t}</strong><div class="small muted">${v.m}m raw → ${onePassMin(v.m)}m</div></div>`;
+        row.appendChild(makeFaPill(v));
+        row.querySelector('input').onchange = e => { state.vidDone[v.id] = e.target.checked; touchKey('vd:' + v.id); save(); closeRescue(); renderAll(); };
+        tgt.appendChild(row);
+      } else tgt.innerHTML = `<div class="small">All videos done! Solve 5 UWorld questions now.</div>`;
+      setTimer(5, '5m Unstick'); if (!timerInterval) toggleTimer();
+    }
+    function closeRescue() { document.getElementById('rescueBox').classList.remove('show'); }
+
+    document.getElementById('copyCheckinBtn').onclick = async () => {
+      const day = scheduleDays[state.selDay]; if (!day) return;
+      const vs = getActiveDayVids(day), es = getActiveDayExtras(day);
+      const dv = vs.filter(v=>!!state.vidDone[v.id]), rv = vs.filter(v=>!state.vidDone[v.id]);
+      const shaky = vs.filter(v=>!!(state.vidShaky&&state.vidShaky[v.id]));
+      const uwD = es.filter(e=>state.extraDone[`${day.dayNum}:${e.id}`]&&e.uwVal).reduce((s,e)=>s+e.uwVal,0);
+      const code = await encodeSyncCode();
+      const lines = [
+        `STEP 1 CHECK-IN — Day ${day.dayNum+1} (${fmtShort(day.iso)} | ${day.phase})`,
+        `• BnB: ${dv.length}/${vs.length} vids`,
+        rv.length ? `  Left: ${rv.map(v=>v.t).join(', ')}` : `  ALL VIDEOS CLEARED!`,
+        shaky.length ? `• 🟡 Shaky topics: ${shaky.map(v=>v.t).join(', ')}` : null,
+        `• UWorld: ${uwD}/${day.uwTot} Qs`,
+        (state.notes[day.dayNum]||'').trim() ? `• Anchor: ${state.notes[day.dayNum].trim()}` : `• Ready for my 3-Q visual quiz!`,
+        cloudCfg ? `(Cloud Auto-Synced ✓)` : code
+      ].filter(Boolean).join('\n');
+      navigator.clipboard?.writeText(lines).then(()=>showToast('Check-In copied!')).catch(()=>prompt('Check-In:',lines));
+    };
+
+    function setVidFilter(f) {
+      vidFilter = f;
+      document.querySelectorAll('.f-pill').forEach(b => b.classList.toggle('active', b.dataset.vf === f));
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      const q = (document.getElementById('videoSearch').value || '').trim().toLowerCase();
+      const wrap = document.getElementById('sectionsContainer'); wrap.innerHTML = '';
+      CURRICULUM.forEach((sec, i) => {
+        const matched = sec.videos.filter(v => {
+          if (vidFilter === 'todo' && state.vidDone[v.id]) return false;
+          if (vidFilter === 'shaky' && !(state.vidShaky && state.vidShaky[v.id])) return false;
+          if (vidFilter === 'star' && !parseFaPages(v.fa, v.p).some(p => ANNOTATED_PAGES.has(p))) return false;
+          if (!q) return true;
+          return v.t.toLowerCase().includes(q) || v.sub.toLowerCase().includes(q) || sec.name.toLowerCase().includes(q) || v.fa.includes(q);
+        });
+        if ((q || vidFilter !== 'all') && !matched.length) return;
+        const doneCount = sec.videos.filter(v => !!state.vidDone[v.id]).length;
+        const totMin = sec.videos.reduce((s,v)=>s+v.m,0), pct = Math.round(doneCount/sec.videos.length*100), uwNum = getSecUw(sec);
+        const card = document.createElement('div');
+        card.className = 'sec-card' + ((q || vidFilter !== 'all' || i === 0) ? ' open' : '');
+        card.style.borderLeft = `3px solid ${sec.color}`;
+        card.innerHTML = `
+          <div class="sec-head">
+            <div>
+              <strong style="font-size:0.86rem;">${i+1}. ${sec.name}</strong>
+              <span class="small muted" style="margin-left:6px;">${sec.videos.length} vids · ${fmtHM(totMin)} · ${sec.faSpan}</span>
+              <div class="small muted">${sec.note}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px;" onclick="event.stopPropagation()">
+              <label class="small muted">UW: <input type="number" min="0" max="1000" value="${uwNum}" style="width:58px; padding:3px 6px;" /></label>
+              <span class="sec-pct badge b-full">${doneCount}/${sec.videos.length} (${pct}%)</span>
+            </div>
+          </div>
+          <div class="sec-body"></div>
+        `;
+        card.querySelector('.sec-head').onclick = () => card.classList.toggle('open');
+        card.querySelector('input[type="number"]').onchange = e => { state.uwOverrides[sec.id] = Math.max(0, Number(e.target.value)||0); touchKey('uw:' + sec.id); save(); generateSchedule(); renderAll(); };
+        const body = card.querySelector('.sec-body');
+        matched.forEach((v, idx) => {
+          const ck = !!state.vidDone[v.id];
+          const row = document.createElement('div'); row.className = `v-item ${ck?'done':''}`;
+          row.innerHTML = `<input type="checkbox" ${ck?'checked':''} /><div class="v-inf" style="flex:1;min-width:0;cursor:pointer;"><div class="v-ttl" style="font-size:0.81rem;font-weight:700;">${idx+1}. ${v.t}</div><div class="small muted">${v.sub} · ${v.m}m → ${onePassMin(v.m)}m</div></div>`;
+          row.appendChild(makeShakyBtn(v.id));
+          row.appendChild(makeFaPill(v));
+          const cb = row.querySelector('input');
+          cb.onchange = e => {
+            state.vidDone[v.id] = e.target.checked; touchKey('vd:' + v.id); save();
+            renderStats(); renderMission(); renderCalendar();
+            row.classList.toggle('done', e.target.checked);
+            const dCnt = sec.videos.filter(x => !!state.vidDone[x.id]).length;
+            card.querySelector('.sec-pct').textContent = `${dCnt}/${sec.videos.length} (${Math.round(dCnt/sec.videos.length*100)}%)`;
+          };
+          row.querySelector('.v-inf').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
+          body.appendChild(row);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderCalendar() {
+      const pf = document.getElementById('phaseFilter').value, tISO = todayISO();
+      const fl = scheduleDays.filter(d => (pf==='all' || d.phase===pf) && (!hideDoneDays || !isDayComplete(d)));
+      document.getElementById('calSummary').textContent = `${fl.length} / ${scheduleDays.length} days`;
+      const byW = new Map(); fl.forEach(d => { if (!byW.has(d.week)) byW.set(d.week, []); byW.get(d.week).push(d); });
+      const wrap = document.getElementById('calendarContainer'); wrap.innerHTML = '';
+      byW.forEach((wDays, w) => {
+        const wM = wDays.reduce((s,d)=>s+d.mins,0), wU = wDays.reduce((s,d)=>s+d.uwTot,0), wD = wDays.filter(isDayComplete).length;
+        const wb = document.createElement('div'); wb.className = 'wk-card';
+        wb.innerHTML = `<div class="wk-head"><span>Week ${w} · ${wDays[0].phase}</span><span class="small muted">${fmtHM(wM)} BnB · ${wU} UW · ${wD}/${wDays.length} done</span></div><div class="wk-grid"></div>`;
+        const grid = wb.querySelector('.wk-grid');
+        wDays.forEach(d => {
+          const done = isDayComplete(d), { items } = buildStudyTimeline(d, d.vids, d.extras);
+          const box = document.createElement('div'); box.className = `d-box ${d.iso===tISO?'today':''} ${done?'done':''}`;
+          box.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div>`;
+          items.filter(x=>x.kind==='video').forEach(it => {
+            const v = it.v, ck = !!state.vidDone[v.id];
+            const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:5px;padding:2px 0;';
+            r.innerHTML = `<label style="display:flex;gap:5px;cursor:pointer;flex:1;${ck?'text-decoration:line-through;color:var(--muted);':''}"><input type="checkbox" ${ck?'checked':''} style="accent-color:var(--green);" /><span><strong style="color:var(--accent);font-family:ui-monospace,monospace;">${fmtRange(it.s,it.e).replace(' AM','').replace(' PM','')}</strong> ${v.t}</span></label>`;
+            const fp = makeFaPill(v); fp.style.padding = '1px 5px'; fp.style.fontSize = '0.66rem'; fp.style.minHeight = '21px';
+            r.appendChild(fp);
+            r.querySelector('input').onchange = e => { state.vidDone[v.id] = e.target.checked; touchKey('vd:' + v.id); save(); renderAll(); };
+            box.appendChild(r);
+          });
+          if (d.uwTot > 0) { const u = document.createElement('div'); u.style.cssText = 'color:var(--green);font-weight:700;margin-top:4px;font-size:0.72rem;'; u.textContent = `UW (${d.uwTot}): ${d.uwPulls.map(x=>x.name+' '+x.count).join(', ')}`; box.appendChild(u); }
+          else if (!d.vids.length) {
+            d.extras.forEach(e => {
+              const k = `${d.dayNum}:${e.id}`, ck = !!state.extraDone[k];
+              const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:5px;cursor:pointer;padding:2px 0;';
+              r.innerHTML = `<input type="checkbox" ${ck?'checked':''} style="accent-color:var(--green);" /><span style="${ck?'text-decoration:line-through;color:var(--muted);':''}">${e.label}</span>`;
+              r.querySelector('input').onchange = ev => { state.extraDone[k] = ev.target.checked; touchKey('ed:' + k); save(); renderAll(); };
+              box.appendChild(r);
+            });
+          }
+          grid.appendChild(box);
+        });
+        wrap.appendChild(wb);
+      });
+    }
+    function jumpToDay(n) { state.selDay = n; save(true); switchTab('today'); renderMission(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+    function renderNbmes() {
+      const grid = document.getElementById('nbmeGrid'); grid.innerHTML = '';
+      let doneN = 0;
+      NBMES.forEach(n => {
+        const s = state.nbmes[n.id] || { done:false, score:'' };
+        if (s.done) doneN++;
+        const el = document.createElement('div');
+        el.style.cssText = `background:var(--surface-2);border:1px solid ${s.done?'var(--green)':'var(--border)'};border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;`;
+        el.innerHTML = `<label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:0.81rem;cursor:pointer;"><input type="checkbox" ${s.done?'checked':''} style="accent-color:var(--green);" /><span>${n.name}</span></label><div class="small muted">${n.when}</div><input type="text" placeholder="Score / EPC %" value="${s.score||''}" />`;
+        el.querySelector('input[type="checkbox"]').onchange = e => { state.nbmes[n.id] = { ...(state.nbmes[n.id]||{}), done:e.target.checked }; touchKey('nb:' + n.id); save(); renderNbmes(); };
+        el.querySelector('input[type="text"]').oninput = e => { state.nbmes[n.id] = { ...(state.nbmes[n.id]||{}), score:e.target.value }; touchKey('nb:' + n.id); save(); };
+        grid.appendChild(el);
+      });
+      document.getElementById('nbmeCount').textContent = `${doneN} / ${NBMES.length} done`;
+    }
+
+    function renderAll() { renderStats(); renderMission(); renderCalendar(); renderChecklist(); renderNbmes(); renderAnnotatedJumps(); }
+
+    // =========================================================================
+    // FLOATING FOCUS TIMER + WAKE LOCK + VIBRATE
+    // =========================================================================
+    let timerSeconds = 300, timerPreset = 300, timerInterval = null, timerLabel = '5m Just Start', wakeLock = null;
+    async function lockWake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {} }
+    function freeWake() { try { if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch(e) {} }
+    function beep() {
+      try { if (navigator.vibrate) navigator.vibrate([180, 90, 180]); } catch(e) {}
+      try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = 0.1; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();}, 320); } catch(e) {}
+    }
+    function paintTimer() {
+      const txt = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`;
+      document.getElementById('timerDisplay').textContent = txt;
+      document.getElementById('timerPillTxt').textContent = txt;
+      document.getElementById('timerPillIco').textContent = timerInterval ? '⏸' : '▶';
+      document.getElementById('timerPill').classList.toggle('running', !!timerInterval);
+      document.getElementById('timerStatus').textContent = timerLabel;
+      document.getElementById('timerToggleBtn').textContent = timerInterval ? '⏸ Pause' : '▶ Start';
+    }
+    function toggleTimerPop() { document.getElementById('timerPop').classList.toggle('open'); }
+    function setTimer(m, lbl) { clearInterval(timerInterval); timerInterval = null; freeWake(); timerPreset = m*60; timerSeconds = timerPreset; timerLabel = lbl; paintTimer(); }
+    function toggleTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; freeWake(); paintTimer(); return; }
+      lockWake();
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) { timerSeconds--; paintTimer(); }
+        else { clearInterval(timerInterval); timerInterval = null; freeWake(); timerLabel = 'Done! Tick box!'; beep(); paintTimer(); showToast('Timer complete!'); }
+      }, 1000);
+      paintTimer();
+    }
+    function resetTimer() { clearInterval(timerInterval); timerInterval = null; freeWake(); timerSeconds = timerPreset; paintTimer(); }
+
+    // Controls & Boot
+    document.querySelectorAll('.t-btn, .d-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.getElementById('startDate').value = state.startDate;
+    document.getElementById('startDate').onchange = e => { if (e.target.value) { state.startDate = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); } };
+    document.getElementById('paceSelect').value = state.pace;
+    document.getElementById('paceSelect').onchange = e => { state.pace = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); };
+    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+    document.getElementById('themeBtn').onclick = () => { state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', state.theme); save(true); };
+
+    document.getElementById('prevDayBtn').onclick = () => { if (state.selDay > 0) { state.selDay--; save(true); closeRescue(); renderMission(); } };
+    document.getElementById('nextDayBtn').onclick = () => { if (state.selDay < scheduleDays.length-1) { state.selDay++; save(true); closeRescue(); renderMission(); } };
+    document.getElementById('jumpTodayBtn').onclick = () => { const i = scheduleDays.findIndex(d=>d.iso===todayISO()); state.selDay = i>=0?i:0; save(true); closeRescue(); renderMission(); };
+    document.getElementById('bDayBtn').onclick = () => { const d = scheduleDays[state.selDay]; if (!d) return; state.bDays[d.dayNum] = !state.bDays[d.dayNum]; touchKey('bd:' + d.dayNum); save(); renderAll(); };
+    document.getElementById('rescueBtn').onclick = openRescue;
+    document.getElementById('phaseFilter').onchange = renderCalendar;
+    document.getElementById('hideDoneBtn').onclick = e => { hideDoneDays = !hideDoneDays; e.target.textContent = hideDoneDays ? 'Show All' : 'Hide Completed'; renderCalendar(); };
+    document.getElementById('videoSearch').oninput = renderChecklist;
+
+    document.getElementById('importFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (data.vd) applySyncPayload(data, true);
+          else { mergeRemoteState(data); state = { ...state, ...data }; save(); generateSchedule(); renderAll(); }
+          showToast('Backup restored!');
+        } catch (err) { showToast('Invalid JSON'); }
+      };
+      r.readAsText(f); e.target.value = '';
+    };
+
+    let resetArm = null;
+    function resetAllProgress() {
+      const btn = document.getElementById('resetAllBtn');
+      if (!resetArm) { btn.textContent = 'Tap again to confirm'; resetArm = setTimeout(()=>{resetArm=null;btn.textContent='Reset Progress';}, 4000); return; }
+      clearTimeout(resetArm); resetArm = null; btn.textContent = 'Reset Progress';
+      state.vidDone={}; state.vidShaky={}; state.extraDone={}; state.lifeDone={}; state.prayerDone={}; state.customLife={}; state.bDays={}; state.notes={}; state.nbmes={}; state.tsMap={};
+      save(); renderAll(); showToast('Progress reset');
+    }
+
+    if (APP_MODE === 'pwa') {
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; const ib = document.getElementById('installBar'); if (ib) ib.style.display = 'flex'; });
+      const instB = document.getElementById('installBtn');
+      if (instB) instB.onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('installBar').style.display = 'none'; };
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+      }
+    }
+
+    // Auto-pull when unlocking Phone or Tablet screen!
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cloudCfg) cloudPull(true); });
+    window.addEventListener('focus', () => { if (cloudCfg) cloudPull(true); });
+
+    generateSchedule();
+    const ti = scheduleDays.findIndex(d => d.iso === todayISO());
+    if (ti >= 0) state.selDay = ti;
+    renderAll();
+    paintTimer();
+    if (cloudCfg) { setCloudBadge('busy', 'Syncing'); cloudPull(true); }
+    setInterval(() => {
+      if (document.getElementById('tab-today').classList.contains('active')) renderMission();
+      if (cloudCfg && document.visibilityState === 'visible') cloudPull(true);
+    }, 75000);
+  </script>
+</body>
+</html>
