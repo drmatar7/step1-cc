@@ -174,6 +174,25 @@
     .thin-bar { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
     .thin-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
 
+    /* Weekly Motivation Dawn Banner (Compact & Dismissible) */
+    .vibe-card {
+      position: relative; border-radius: 13px; overflow: hidden; margin-bottom: 11px;
+      border: 1px solid var(--border); min-height: 112px;
+      background-image: linear-gradient(96deg, rgba(10,14,23,0.93) 0%, rgba(10,14,23,0.78) 54%, rgba(10,14,23,0.22) 100%), url('./assets/week_vibe.jpg');
+      background-size: cover; background-position: right center;
+      padding: 13px 15px; display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    }
+    .vibe-card.hidden { display: none; }
+    .vibe-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .vibe-tag { font-size: 0.64rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #38bdf8; }
+    .vibe-hide { background: rgba(15,23,42,0.55); border: 1px solid rgba(255,255,255,0.16); color: #cbd5e1; font-size: 0.66rem; padding: 2px 7px; min-height: 22px; border-radius: 999px; }
+    .vibe-quote { font-size: 0.86rem; font-weight: 700; color: #f8fafc; max-width: 68%; line-height: 1.38; text-shadow: 0 1px 8px rgba(0,0,0,0.55); }
+    .vibe-focus { font-size: 0.72rem; color: #cbd5e1; max-width: 68%; }
+    @media (max-width: 560px) {
+      .vibe-quote, .vibe-focus { max-width: 86%; }
+      .vibe-card { background-image: linear-gradient(96deg, rgba(10,14,23,0.94) 0%, rgba(10,14,23,0.82) 66%, rgba(10,14,23,0.42) 100%), url('./assets/week_vibe.jpg'); }
+    }
+
     /* UP NEXT Spotlight Card */
     .spotlight {
       background: linear-gradient(135deg, var(--surface), var(--surface-2));
@@ -390,6 +409,16 @@
         <div id="rescueTarget" style="margin-top:8px;"></div>
       </div>
 
+      <!-- Morning Motivation Vibe Card (Weekly Dawn Poster + 7-Day Rotating Quotes) -->
+      <div id="vibeCard" class="vibe-card">
+        <div class="vibe-top">
+          <span id="vibeTag" class="vibe-tag">WEEK 1 VIBE · DAY 1</span>
+          <button class="vibe-hide" onclick="toggleVibeCard()">Hide</button>
+        </div>
+        <div id="vibeQuote" class="vibe-quote"></div>
+        <div id="vibeFocus" class="vibe-focus"></div>
+      </div>
+
       <!-- UP NEXT Spotlight Card -->
       <div id="upNextCard" class="spotlight"></div>
 
@@ -403,6 +432,7 @@
           <button id="bDayBtn" class="amber">B-Day</button>
           <button onclick="toggleDrawer('anchorBox')" class="ghost">+ Visual Anchor</button>
           <button onclick="toggleDrawer('formulaBox')" class="ghost">2.0× Rule</button>
+          <button id="showVibeBtn" onclick="toggleVibeCard()" class="ghost" style="display:none;">Dawn Vibe</button>
         </div>
         <button id="copyCheckinBtn" class="green">Copy Check-In</button>
       </div>
@@ -755,45 +785,82 @@
       ];
     }
 
+    const WEEK_QUOTES = [
+      { tag:'WEEK 1 · DAY 1 · DAWN LAUNCH', q:'"Discipline is choosing between what you want now and what you want most — win the 7:00 AM hour, and the entire day follows."', f:'Today: Conquer 100% of Thyroid before 3 PM, hit Gym #1, and nap before Shift C.' },
+      { tag:'WEEK 1 · DAY 2 · SHIFT DISCIPLINE', q:'"Night shifts forge rare doctors. Two sharp mornings, zero videos on B-shift — let your annotated First Aid margins do the heavy lifting."', f:'Today: Finish all Adrenals + silent First Aid review & Pancreas pre-read on Tablet.' },
+      { tag:'WEEK 1 · DAY 3 · MOMENTUM', q:'"Momentum beats perfection every single day. One 30-minute video done cleanly beats three hours of overthinking."', f:'Today: Sweep all 6 Pancreas videos around your PC shop run — zero guilt, clean finish.' },
+      { tag:'WEEK 1 · DAY 4 · FRIDAY BARAKAH', q:'"Work hard in the barakah of Friday morning, pray Jumu\x27ah with a full heart, and take your evening off guilt-free."', f:'Today: 6 Reproductive Endo videos → Jumu\x27ah → Gym #3 → Friday evening 100% OFF.' },
+      { tag:'WEEK 1 · DAY 5 · FIRST SYSTEM CONQUERED', q:'"Today you finish your first complete Step 1 system. 30/30 Endocrinology — tomorrow UWorld unlocks."', f:'Today: Master Pituitary, Parathyroid & MEN → full Endocrine visual scan!' },
+      { tag:'WEEK 1 · DAY 6 · UWORLD UNLOCKED', q:'"Every UWorld question you miss today is a point you never miss on exam day. Treat wrongs like gold."', f:'Today: First 40 Endocrine UWorld Qs + launch Cardiology at calm 2.0× pace.' },
+      { tag:'WEEK 1 · DAY 7 · WEEK 1 LOCKED', q:'"Seven days of showing up beats a hundred days of waiting for the perfect mood. Lock in your streak."', f:'Today: Cardiology momentum + 40 UWorld Qs + free evening after Isha.' }
+    ];
+
     function getDayProfile(iso, dow) {
       const prayers = getAmmanPrayers(iso);
       const pDhuhr = prayers[1].time, pAsr = prayers[2].time, pMagh = prayers[3].time, pIsha = prayers[4].time;
       let out;
-      if (iso === '2026-12-14') {
+      if (iso === '2026-12-15') {
         out = {
-          tag: 'Errand Day • 8 AM Start',
-          windows: [ { s:480, e:750, gap:null }, { s:795, e:900, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1185, e:1275, gap:`Shopping (2h) + Clean Car (2h) • 3–7 PM • Asr / Maghrib / Isha` } ],
-          life: [ { id:'l_shop', label:'Shopping (2h)', time:'3:00–5:00 PM' }, { id:'l_car', label:'Clean Car (2h)', time:'5:00–7:00 PM' }, { id:'l_send', label:'Send 3. Pancreas folder for annotation', time:'2:55 PM' }, { id:'l_rest1', label:'Gym Rest Day #1 • Bed 10 PM', time:'Recovery' } ]
-        };
-      } else if (iso === '2026-12-15') {
-        out = {
-          tag: 'Scrubs Run • 7 AM Start',
-          windows: [ { s:420, e:750, gap:null }, { s:1200, e:1300, gap:`Dhuhr ${pDhuhr} • Scrubs (1–5 PM) • Maghrib ${pMagh} • Gym #1 (5:55–7:35) • Isha` } ],
-          life: [ { id:'l_scrubs', label:'Shopping + Buying Scrubs (~4h)', time:'1:00–5:00 PM' }, { id:'l_gym1', label:'Gym #1 (1h 40m door-to-door)', time:'5:55–7:35 PM' }, { id:'l_prep', label:'Send 4. Repro folder • Bed 10 PM', time:'9:40 PM' } ]
+          tag: '7–10 AM • Shop 10–1 • Shift C 9:30 PM',
+          windows: [
+            { s:420,  e:600,  gap:null },
+            { s:810,  e:915,  gap:`Shopping (10:00 AM–1:00 PM max) • Dhuhr ${pDhuhr} • Lunch` },
+            { s:1090, e:1165, gap:`Asr ${pAsr} → Gym #1 (3:35–5:15 PM) • Maghrib ${pMagh} + Dinner` }
+          ],
+          life: [
+            { id:'l_shop15', label:'Shopping (max 3h)', time:'10:00 AM–1:00 PM' },
+            { id:'l_gym1',   label:'Gym #1 (1h 40m door-to-door)', time:'3:35–5:15 PM' },
+            { id:'l_napc',   label:'Pre-Shift C Power Nap & Prep', time:'7:20–9:00 PM' },
+            { id:'l_shiftc', label:'Work Shift C (Night Shift)', time:'9:30 PM+' }
+          ]
         };
       } else if (iso === '2026-12-16') {
         out = {
-          tag: '24-Hr Shift • Tablet Study',
-          windows: [ { s:600, e:715, gap:'Hospital Shift — Free Window 1 (~1h 45m)' }, { s:870, e:985, gap:'Hospital Shift — Free Window 2 (~1h 50m)' } ],
-          life: [ { id:'l_shift', label:'24-Hr Hospital Shift (Tablet study + C-shift sleep)', time:'7:30 AM → Thu 11 AM' }, { id:'l_rest2', label:'Gym Rest Day #2', time:'Recovery' } ]
+          tag: 'Post-Shift C • 7–8:30 AM & 1:30–4 PM • B-Shift Silent FA',
+          windows: [
+            { s:420,  e:510,  gap:null },
+            { s:810,  e:960,  gap:`Post-Shift C Sleep & Recovery (8:30 AM–1:30 PM) • Dhuhr ${pDhuhr}` },
+            { s:1020, e:1145, gap:`Asr ${pAsr} → Work Shift B (No Videos — Silent FA Reading on Tablet)` }
+          ],
+          life: [
+            { id:'l_sleepc', label:'Post-Shift C Sleep & Recovery', time:'8:30 AM–1:30 PM' },
+            { id:'l_shiftb', label:'Work Shift B (Silent FA Reading on Tablet — No Videos)', time:'Evening Shift' },
+            { id:'l_rest2',  label:'Gym Rest Day (shift recovery)', time:'Recovery' }
+          ]
         };
       } else if (iso === '2026-12-17') {
         out = {
-          tag: 'Post-Shift • PC Shop + Gym #2',
-          windows: [ { s:1100, e:1145, gap:`Home 11 AM • PC Shop (12–3:45) • Gym #2 (4–5:35) • Maghrib ${pMagh}` }, { s:1155, e:1290, gap:`Isha ${pIsha} (10m)` } ],
-          life: [ { id:'l_pc', label:'Clean PC & Laptop at Shop', time:'12:00–3:45 PM' }, { id:'l_gym2', label:'Gym #2 (1h 35m)', time:'4:00–5:35 PM' }, { id:'l_send5', label:'Send 5. Other Endocrine • Bed 10 PM', time:'9:20 PM' } ]
+          tag: '7–8 AM • Home 10–12 • PC Shop 12–3:30 • Free 3:30+',
+          windows: [
+            { s:420,  e:480,  gap:null },
+            { s:600,  e:720,  gap:'Commute & Reach Home (8:00–10:00 AM)' },
+            { s:945,  e:1035, gap:`Dhuhr ${pDhuhr} • Clean PC & Laptop at Shop (12:00–3:30 PM) • Asr ${pAsr}` },
+            { s:1070, e:1140, gap:`Short Rest • Maghrib ${pMagh} + Light Meal` }
+          ],
+          life: [
+            { id:'l_home17', label:'Reach Home from Work', time:'10:00 AM' },
+            { id:'l_pc17',   label:'Clean PC & Laptop at Shop', time:'12:00–3:30 PM' },
+            { id:'l_gym2',   label:'Gym #2 (after Isha 7:15–8:45 PM, or swap to 3:45 PM)', time:'7:15–8:45 PM' },
+            { id:'l_send4',  label:'Send 3. Pancreas / 4. Repro folder • Bed 10 PM', time:'9:30 PM' }
+          ]
         };
       } else if (iso === '2026-12-18' || dow === 5) {
         out = {
           tag: "Friday • Jumu'ah + Eve OFF",
-          windows: [ { s:420, e:iso==='2026-12-18'?700:675, gap:null }, { s:800, e:915, gap:"Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
+          windows: [ { s:420, e:675, gap:null }, { s:800, e:915, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
           life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'Gym (1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
+        };
+      } else if (iso === '2026-12-19') {
+        out = {
+          tag: 'Finish All 30/30 Endocrinology! • 7 AM Start',
+          windows: [ { s:420, e:745, gap:null }, { s:810, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
+          life: [ { id:'l_gym4', label:'Gym #4 (1h 40m door-to-door)', time:'3:35–5:15 PM' }, { id:'l_endo30', label:'Celebrate 30/30 Endocrinology! Evening FREE', time:'5:45 PM+' } ]
         };
       } else if (dow === 3) {
         out = {
-          tag: '24-Hr Shift • Tablet Study',
-          windows: [ { s:540, e:720, gap:'Shift Free Burst 1 (3h)' }, { s:810, e:960, gap:`Dhuhr ${pDhuhr} • Shift Burst 2 (2.5h)` }, { s:1080, e:1200, gap:`Maghrib ${pMagh} / Isha ${pIsha} • Shift Burst 3 (2h)` } ],
-          life: [ { id:'l_shw', label:'24-Hr Hospital Shift (8h free w/ Co-Doctor)', time:'7:30 AM → Thu 11 AM' }, { id:'l_cslp', label:'Gym Rest Day • C-Shift Sleep', time:'Recovery' } ]
+          tag: 'Shift Day • Tablet FA + Short Bursts',
+          windows: [ { s:420, e:510, gap:null }, { s:810, e:960, gap:`Dhuhr ${pDhuhr} • Afternoon Study Window` }, { s:1080, e:1200, gap:`Maghrib ${pMagh} / Isha ${pIsha} • Tablet Window` } ],
+          life: [ { id:'l_shw', label:'Hospital Shift (Tablet Study + Silent FA Reading)', time:'Shift' }, { id:'l_cslp', label:'Gym Rest Day • Shift Sleep', time:'Recovery' } ]
         };
       } else {
         out = {
@@ -834,7 +901,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'dark', startDate:'2026-12-14', pace:'sweetspot', selDay:0, vidDone:{}, vidShaky:{}, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'dark', startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidShaky:{}, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -999,7 +1066,10 @@
         if (changed) {
           document.getElementById('startDate').value = state.startDate;
           document.getElementById('paceSelect').value = state.pace;
-          generateSchedule(); renderAll();
+          generateSchedule();
+          const newTi = scheduleDays.findIndex(d => d.iso === todayISO());
+          if (newTi >= 0) state.selDay = newTi;
+          renderAll();
         }
         // Also refresh annotated pages manifest quietly
         try {
@@ -1168,9 +1238,16 @@
         const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
         let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
         if (isSweet) {
-          if (iso === '2026-12-14') targetMin = 167; else if (iso === '2026-12-15') targetMin = 187; else if (iso === '2026-12-16') targetMin = 96; else if (iso === '2026-12-17') targetMin = 65; else if (iso === '2026-12-18') targetMin = 165;
+          if (iso === '2026-12-15') targetMin = 142;
+          else if (iso === '2026-12-16') targetMin = 102;
+          else if (iso === '2026-12-17') targetMin = 139;
+          else if (iso === '2026-12-18') targetMin = 132;
+          else if (iso === '2026-12-19') targetMin = 155;
         } else if (isFast) {
-          if (iso === '2026-12-14') targetMin = 244; else if (iso === '2026-12-15') targetMin = 244; else if (iso === '2026-12-16') targetMin = 121; else if (iso === '2026-12-17') targetMin = 70;
+          if (iso === '2026-12-15') targetMin = 220;
+          else if (iso === '2026-12-16') targetMin = 130;
+          else if (iso === '2026-12-17') targetMin = 165;
+          else if (iso === '2026-12-18') targetMin = 160;
         }
         const picked = []; let pickedMin = 0, finishedEndoToday = false;
         while (sIdx < queues.length) {
@@ -1201,7 +1278,16 @@
           }
         }
         if (isEndo && uwTot === 0) {
-          extras.push({ id:'recall', uwVal:0, dur:finishedEndoToday?30:20, label:finishedEndoToday?'30m Full Endocrine Visual Map Scan':'20m Blank-Page Visual Recall', meta:finishedEndoToday?'30/30 Endo done! Scan FA pp. 330–361':'Close FA & sketch pathways from memory' });
+          if (iso === '2026-12-16') {
+            extras.push({ id:'bshift_fa1', uwVal:0, dur:45, fa:'330, 335, 344–347, 352–355, 360', p:330, label:'B-Shift Silent FA Task 1: Review ⭐ Thyroid & Adrenals Margins', meta:'No videos! Read orange BnB + purple Board Pearls silently on Tablet' });
+            extras.push({ id:'bshift_fa2', uwVal:0, dur:35, fa:'331, 337–338, 350–351, 357–359', p:331, label:'B-Shift Silent FA Task 2: Pre-Read Pancreas & Diabetes FA', meta:'No videos! Skim tomorrow\x27s Pancreas FA pages on Tablet (halves video effort!)' });
+          } else if (iso === '2026-12-15') {
+            extras.push({ id:'recall', uwVal:0, dur:15, fa:'330, 344–347', p:330, label:'15m Blank-Page Thyroid Recall (Before Shift C Nap)', meta:'Close FA & sketch Thyroid axis + Hyper/Hypo traps — then nap 7:20–9:00 PM!' });
+          } else if (finishedEndoToday) {
+            extras.push({ id:'recall', uwVal:0, dur:30, fa:'330–361', p:330, label:'30m Full Endocrinology Visual Map Scan', meta:'🏆 30/30 Endo done! Rapid scan of FA pp. 330–361 — UWorld unlocks tomorrow!' });
+          } else {
+            extras.push({ id:'recall', uwVal:0, dur:15, label:'15m Blank-Page Visual Recall', meta:'Close FA & sketch today\x27s key pathways from memory' });
+          }
         }
         days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type, phase, vids:picked, mins:pickedMin, uwPulls, uwTot, extras });
         dayNum++;
@@ -1580,6 +1666,14 @@
       document.getElementById('bDayBtn').textContent = isB ? 'A-Day' : 'B-Day';
       document.getElementById('lifeTag').textContent = `${fmtShort(day.iso)} · Amman`;
 
+      // Morning Motivation Banner (rotates daily across the Weekly 7-Day Pack)
+      const vq = WEEK_QUOTES[day.dayNum % WEEK_QUOTES.length];
+      document.getElementById('vibeTag').textContent = vq.tag;
+      document.getElementById('vibeQuote').textContent = vq.q;
+      document.getElementById('vibeFocus').textContent = vq.f;
+      document.getElementById('vibeCard').classList.toggle('hidden', !!state.hideVibe);
+      document.getElementById('showVibeBtn').style.display = state.hideVibe ? 'inline-block' : 'none';
+
       // UP NEXT Spotlight Card: shows ONLY the first unfinished study task!
       const nextIt = items.find(it => (it.kind === 'video' && !state.vidDone[it.v.id]) || (it.kind === 'extra' && !state.extraDone[`${day.dayNum}:${it.e.id}`]));
       const spot = document.getElementById('upNextCard');
@@ -1676,6 +1770,7 @@
     }
 
     function toggleDrawer(id) { const el = document.getElementById(id); el.style.display = el.style.display === 'none' ? 'block' : 'none'; }
+    function toggleVibeCard() { state.hideVibe = !state.hideVibe; save(true); renderMission(); }
 
     function addCustomLifeTask() {
       const inp = document.getElementById('newLifeInput'), txt = inp.value.trim(); if (!txt) return;
