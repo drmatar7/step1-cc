@@ -1,0 +1,53 @@
+{
+  "name": "Step 1 Command Center (FA 2026 + BnB + UWorld)",
+  "short_name": "Step 1 CC",
+  "description": "Amman Real-Clock 2.0x Mastery Timeline, 475 BnB Videos, Offline 3-Column Annotated FA 2026 PDF Reader, UWorld 3,644 & NBMEs.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "categories": [
+    "education",
+    "medical",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Today's Timeline",
+      "short_name": "Today",
+      "url": "./index.html#today"
+    },
+    {
+      "name": "First Aid PDF Reader",
+      "short_name": "FA PDF",
+      "url": "./index.html#pdf"
+    },
+    {
+      "name": "All 475 Videos",
+      "short_name": "475 Vids",
+      "url": "./index.html#checklist"
+    }
+  ]
+}
