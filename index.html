@@ -691,8 +691,9 @@
     <section id="tab-today" class="panel active">
       <div class="study-strip">
         <span id="missionMeta">Week 1 · Open Day</span>
-        <div style="display:flex; align-items:center; gap:7px;">
-          <span class="badge b-flex" id="liveSyncTag" title="Schedule stays locked to your exact last completed video — zero skipped topics!">● Live Schedule</span>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <button id="fromNowBtn" class="mini-pill-btn" style="display:none;" onclick="toggleFromNow()" title="Reflow remaining unfinished blocks starting right now (includes 20m prayer blocks)">⏱ Start NOW</button>
+          <span class="badge b-flex" id="liveSyncTag" title="Schedule stays locked to your exact last completed video — zero skipped topics!">● Live</span>
           <span id="missionCount" style="font-weight:700; color:var(--text);">0 / 0 done</span>
         </div>
       </div>
@@ -1281,10 +1282,11 @@
       return out;
     }
 
-    // Live Schedule stays anchored cleanly to the real Amman clock windows (no artificial Start NOW shift!)
+    let fromNowMode = false;
+    function toggleFromNow() { fromNowMode = !fromNowMode; renderMission(); showToast(fromNowMode ? 'Re-anchored unfinished blocks from RIGHT NOW (+ 20m prayers)!' : 'Restored planned clock'); }
 
     const PRAYER_BUF_MIN = 20; // Always reserve ~20m per Amman prayer inside every daily/weekly timeline!
-    function buildStudyTimeline(day, vids, extras) {
+    function buildStudyTimeline(day, vids, extras, useNow) {
       const prof = getDayProfile(day.iso, day.dow), wins = prof.windows, items = [];
       const emittedPrayers = new Set();
 
@@ -1310,6 +1312,33 @@
           }
         }
         return cur;
+      }
+
+      if (useNow && day.iso === todayISO()) {
+        const now = new Date();
+        let cur = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+        let sinceBreak = 0;
+        prof.prayers.forEach(pr => { if (pr.min + PRAYER_BUF_MIN <= cur) emittedPrayers.add(pr.id); });
+        items.push({ kind:'gap', label:`⚡ Re-anchored from NOW (${fmtClock(cur)}) · includes 20m Amman prayer blocks` });
+        vids.forEach((v, idx) => {
+          const dur = onePassMin(v.m);
+          if (state.vidDone[v.id]) { items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur, dur, doneSnap:true }); return; }
+          const afterP = maybeInsertPrayer(cur, dur, null);
+          if (afterP !== cur) { cur = afterP; sinceBreak = 0; }
+          if (sinceBreak >= 75) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
+          items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
+          cur += dur; sinceBreak += dur;
+          const postP = maybeInsertPrayer(cur, 15, null);
+          if (postP !== cur) { cur = postP; sinceBreak = 0; }
+        });
+        extras.forEach(e => {
+          const dur = e.dur || (e.uwVal ? Math.max(45, Math.round(e.uwVal * 2.85 / 5) * 5) : 10);
+          if (state.extraDone[`${day.dayNum}:${e.id}`]) { items.push({ kind:'extra', e, s:cur, eTime:cur, dur, doneSnap:true }); return; }
+          cur = maybeInsertPrayer(cur, dur, null);
+          items.push({ kind:'extra', e, s:cur, eTime:cur+dur, dur });
+          cur += dur;
+        });
+        return { profile: prof, items };
       }
 
       let w = 0, cur = wins[0].s, sinceBreak = 0;
@@ -2637,7 +2666,7 @@
       const day = scheduleDays[idx]; if (!day) return;
       const isB = !!state.bDays[day.dayNum], vids = getActiveDayVids(day), extras = getActiveDayExtras(day);
       const isToday = day.iso === todayISO();
-      const { profile, items } = buildStudyTimeline(day, vids, extras);
+      const { profile, items } = buildStudyTimeline(day, vids, extras, isToday && fromNowMode);
       const studyMins = items.reduce((s, it) => s + (it.dur || 0), 0);
       const totI = vids.length + extras.length;
       const doneI = vids.filter(v => !!state.vidDone[v.id]).length + extras.filter(e => !!state.extraDone[`${day.dayNum}:${e.id}`]).length;
@@ -2666,7 +2695,14 @@
       // UP NEXT Spotlight Card: shows ONLY the first unfinished study task!
       const nextIt = items.find(it => (it.kind === 'video' && !state.vidDone[it.v.id]) || (it.kind === 'extra' && !state.extraDone[`${day.dayNum}:${it.e.id}`]));
 
-      // Live schedule always adapts to real progress on the planned Amman clock!
+      // Always show 'Start NOW' when viewing Today with any unfinished task (reflows from real time + 20m prayers!)
+      const fnBtn = document.getElementById('fromNowBtn');
+      if (fnBtn) {
+        const showFn = isToday && !!nextIt;
+        fnBtn.style.display = showFn ? 'inline-block' : 'none';
+        fnBtn.classList.toggle('active', fromNowMode);
+        fnBtn.textContent = fromNowMode ? '↺ Planned Clock' : '⏱ Start NOW';
+      }
 
       // Zero-Missing Guard: Unfinished videos from earlier days
       const carried = getCarriedOverVideos(day.dayNum);
