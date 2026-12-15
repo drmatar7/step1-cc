@@ -1,13 +1,13 @@
 {
   "name": "Step 1 Command Center (FA 2026 + BnB + UWorld)",
   "short_name": "Step 1 CC",
-  "description": "Amman Real-Clock 2.0x Mastery Timeline, 475 BnB Videos, Offline 3-Column Annotated FA 2026 PDF Reader, UWorld 3,644 & NBMEs.",
+  "description": "Amman Real-Clock 2.0x Mastery Timeline (20m Prayer Buffers), 475 BnB Videos, Full 847-Page FA 2026 Atlas & 3-Column Reader, UWorld 3,644 & NBMEs.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19",
+  "background_color": "#eceff4",
+  "theme_color": "#eceff4",
   "categories": [
     "education",
     "medical",
@@ -35,14 +35,19 @@
   ],
   "shortcuts": [
     {
-      "name": "Today's Timeline",
-      "short_name": "Today",
+      "name": "Today's Study Timeline",
+      "short_name": "Study",
       "url": "./index.html#today"
     },
     {
-      "name": "First Aid PDF Reader",
-      "short_name": "FA PDF",
-      "url": "./index.html#pdf"
+      "name": "FA Book Reader",
+      "short_name": "FA Book",
+      "url": "./index.html#reader"
+    },
+    {
+      "name": "FA Atlas Bookmarks",
+      "short_name": "FA Atlas",
+      "url": "./index.html#atlas"
     },
     {
       "name": "All 475 Videos",
