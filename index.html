@@ -1,62 +1,70 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="daylight">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Step 1 Command Center — v6 (1-3-7-21 Spaced Review • MCQ Drill • Sync)</title>
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#eceff4" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
-    :root {
-      --bg: #0a0e17;
-      --surface: #111827;
-      --surface-2: #172033;
-      --border: #1f2b42;
-      --text: #eef2ff;
-      --muted: #8b9bb8;
-      --primary: #6366f1;
-      --primary-soft: rgba(99, 102, 241, 0.14);
-      --accent: #22d3ee;
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.14);
-      --purple: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.14);
+    :root, [data-theme="daylight"] {
+      /* MAIN THEME: CALM DAYLIGHT PAPER — Wide-awake, zero black sleepiness, zero harsh white glare! */
+      --bg: #eceff4;
+      --surface: #f9fafc;
+      --surface-2: #e4eaf2;
+      --border: #d0dae6;
+      --text: #0f172a;
+      --muted: #3e4e68;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.10);
+      --accent: #0369a1;
+      --green: #047857;
+      --green-soft: rgba(4, 120, 87, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.11);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.09);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.10);
+      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --stage-bg: #d7e0eb;
       --radius: 12px;
       --nav-h: 60px;
     }
-    [data-theme="light"] {
-      --bg: #f6f8fc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #4f46e5;
-      --primary-soft: rgba(79, 70, 229, 0.1);
-      --accent: #0284c7;
-      --green: #059669;
-      --green-soft: rgba(5, 150, 105, 0.11);
-      --amber: #d97706;
-      --amber-soft: rgba(217, 119, 6, 0.12);
-      --rose: #e11d48;
-      --rose-soft: rgba(225, 29, 72, 0.1);
-      --purple: #7c3aed;
-      --purple-soft: rgba(124, 58, 237, 0.11);
+    [data-theme="night"], [data-theme="dark"] {
+      /* SECOND CHOICE: SLATE NIGHT — Crisp high-contrast twilight slate for dim rooms */
+      --bg: #0e1420;
+      --surface: #151e2e;
+      --surface-2: #1c273c;
+      --border: #283650;
+      --text: #f1f5f9;
+      --muted: #a6b7cf;
+      --primary: #6366f1;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --accent: #38bdf8;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.15);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --stage-bg: #070a12;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
       font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.45;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
     }
     .shell {
       max-width: 960px; margin: 0 auto;
@@ -157,7 +165,7 @@
     .panel.active { display: block; }
 
     /* Minimalist Cards & Helpers */
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 11px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 11px; box-shadow: var(--card-shadow); }
     .muted { color: var(--muted); }
     .small { font-size: 0.74rem; }
     .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
@@ -224,6 +232,21 @@
     .rail-row.now { border-color: var(--accent); }
     .rail-row.uw { border-left: 3px solid var(--green); }
     .rail-row.rec { border-left: 3px solid var(--purple); }
+    .rail-row.prayer {
+      border-left: 3px solid var(--green);
+      background: var(--green-soft);
+      border-color: rgba(4, 120, 87, 0.25);
+      padding: 7px 11px;
+    }
+    .rail-row.prayer .r-time { color: var(--green); }
+    .rail-row.prayer .r-title { font-size: 0.81rem; color: var(--green); }
+    .theme-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text); min-height: 30px;
+      box-shadow: var(--card-shadow);
+    }
+    .theme-pill:hover { border-color: var(--primary); }
     .r-time { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .rail-row.now .r-time { color: var(--accent); }
     .rail-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; margin: 0; }
@@ -244,7 +267,7 @@
       padding: 4px 8px; min-height: 27px; border-radius: 7px;
       background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); white-space: nowrap;
     }
-    .fa-pill.star { background: rgba(245,158,11,0.13); color: #fbbf24; border-color: rgba(251,191,36,0.38); }
+    .fa-pill.star { background: var(--amber-soft); color: var(--amber); border-color: rgba(180,83,9,0.34); }
 
     @media (max-width: 560px) {
       .rail-row { grid-template-columns: 20px minmax(0, 1fr) auto; row-gap: 3px; }
@@ -280,7 +303,7 @@
     .chip-strip.show { display: flex; }
     .reader-stage {
       height: calc(100vh - 205px); min-height: 430px; overflow: auto; -webkit-overflow-scrolling: touch;
-      touch-action: pan-x pan-y pinch-zoom; background: #070a12; padding: 8px;
+      touch-action: pan-x pan-y pinch-zoom; background: var(--stage-bg); padding: 8px;
       display: flex; align-items: flex-start; justify-content: flex-start;
     }
     #faPageImg, #pdfCanvas {
@@ -460,156 +483,168 @@
     .drill-ex-row { color: var(--muted); margin-top: 3px; font-size: 0.73rem; }
     .drill-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 
-    /* TAB: MINIMALIST FA 2026 BOOKMARKS TREE & ATLAS SURFER */
-    .atlas-search-row { display: flex; gap: 6px; align-items: center; margin-bottom: 7px; }
+    /* TAB: MINIMALIST FA 2026 BOOKMARKS TREE & ATLAS SURFER (RAZOR-CLEAR TYPOGRAPHY) */
+    .atlas-search-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
     .atlas-search-wrap { position: relative; flex: 1; display: flex; align-items: center; }
     .atlas-search-wrap input {
-      width: 100%; padding: 6px 30px 6px 10px; background: var(--surface);
-      border-color: var(--border); min-height: 34px; font-size: 0.8rem; border-radius: 9px;
+      width: 100%; padding: 7px 32px 7px 11px; background: var(--surface);
+      border-color: var(--border); min-height: 36px; font-size: 0.84rem; border-radius: 10px;
+      box-shadow: var(--card-shadow);
     }
-    .atlas-search-wrap input:focus { outline: none; border-color: var(--primary); }
+    .atlas-search-wrap input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
     .atlas-clear {
-      position: absolute; right: 4px; min-height: 24px; padding: 1px 6px;
-      font-size: 0.7rem; border-radius: 6px; display: none;
+      position: absolute; right: 5px; min-height: 24px; padding: 1px 6px;
+      font-size: 0.72rem; border-radius: 6px; display: none;
     }
     .atlas-clear.show { display: inline-flex; align-items: center; }
     .atlas-meta-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      font-size: 0.71rem; color: var(--muted); margin: 0 2px 7px;
+      font-size: 0.74rem; color: var(--muted); margin: 1px 2px 8px; font-weight: 500;
     }
 
-    /* Compact 1-Screen Chapter Grid (Zero vertical bloat!) */
+    /* Compact 1-Screen Chapter Grid */
     .at-grp {
-      font-size: 0.64rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
-      color: var(--muted); margin: 8px 2px 5px; display: flex; align-items: center; gap: 8px;
+      font-size: 0.67rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); margin: 10px 2px 6px; display: flex; align-items: center; gap: 8px;
     }
     .at-grp:first-child { margin-top: 2px; }
-    .at-grp::after { content: ""; flex: 1; height: 1px; background: var(--border); opacity: 0.7; }
+    .at-grp::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .at-ch-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
     }
-    @media (max-width: 600px) { .at-ch-grid { grid-template-columns: 1fr; gap: 4px; } }
+    @media (max-width: 600px) { .at-ch-grid { grid-template-columns: 1fr; gap: 5px; } }
     .at-ch-tile {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 7px 10px; border-radius: 9px; background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; border-radius: 10px; background: var(--surface);
       border: 1px solid var(--border); cursor: pointer; transition: 0.12s ease; min-width: 0;
+      box-shadow: var(--card-shadow);
     }
-    .at-ch-tile:hover { border-color: rgba(99, 102, 241, 0.55); background: var(--surface-2); }
+    .at-ch-tile:hover { border-color: var(--primary); background: var(--surface-2); transform: translateY(-1px); }
     .at-ch-tile.active { border-color: var(--accent); background: var(--primary-soft); }
     .at-ch-name {
-      font-size: 0.8rem; font-weight: 700; color: var(--text);
+      font-size: 0.85rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .at-ch-meta { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 0.68rem; color: var(--muted); }
-    .at-ch-span { font-family: ui-monospace, Consolas, monospace; font-size: 0.67rem; opacity: 0.85; }
+    .at-ch-meta { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 0.72rem; color: var(--muted); }
+    .at-ch-span { font-family: ui-monospace, Consolas, monospace; font-size: 0.71rem; font-weight: 600; color: var(--muted); }
 
     /* Minimalist Hairline Bookmark Tree Container */
     .at-tree {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 11px; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      overflow: hidden; box-shadow: var(--card-shadow);
     }
     .at-tree-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 8px 11px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border);
     }
-    .at-tree-title { display: flex; align-items: center; gap: 7px; font-size: 0.84rem; font-weight: 800; min-width: 0; }
-    .at-tree-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .at-tree-title { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 800; min-width: 0; color: var(--text); }
+    .at-tree-acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    /* Level 2: Collapsible Subsection Row (34px slim) */
+    /* Level 2: Collapsible Subsection Row */
     .at-sub-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 11px; cursor: pointer; user-select: none;
+      padding: 8px 12px; cursor: pointer; user-select: none;
       border-bottom: 1px solid var(--border); background: transparent; transition: background 0.1s ease;
     }
-    .at-sub-row:hover { background: rgba(99, 102, 241, 0.06); }
-    .at-sub-row.open { background: rgba(99, 102, 241, 0.08); }
-    .at-sub-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+    .at-sub-row:hover { background: var(--primary-soft); }
+    .at-sub-row.open { background: var(--primary-soft); }
+    .at-sub-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
     .at-caret {
-      display: inline-block; width: 12px; font-size: 0.68rem; color: var(--muted);
+      display: inline-block; width: 13px; font-size: 0.72rem; color: var(--muted);
       text-align: center; transition: transform 0.14s ease; flex-shrink: 0;
     }
-    .open > .at-sub-left .at-caret, .at-bm.open .at-caret { transform: rotate(90deg); color: var(--accent); }
-    .at-sub-name { font-size: 0.79rem; font-weight: 700; color: var(--text); }
-    .at-sub-cnt { font-size: 0.68rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
-    .at-sub-body { display: none; background: var(--bg); border-bottom: 1px solid var(--border); }
+    .open > .at-sub-left .at-caret, .at-bm.open .at-caret { transform: rotate(90deg); color: var(--primary); }
+    .at-sub-name { font-size: 0.85rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .at-sub-cnt { font-size: 0.72rem; font-weight: 600; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+    .at-sub-body { display: none; background: var(--surface); border-bottom: 1px solid var(--border); }
     .at-sub-body.open { display: block; }
 
-    /* Level 3: Razor-Slim 1-Line Bookmark Row (~31px tall, zero box bloat!) */
-    .at-bm { border-bottom: 1px solid rgba(148, 163, 184, 0.11); }
+    /* Level 3: Razor-Slim 1-Line Bookmark Row (~34px tall, zero box bloat!) */
+    .at-bm { border-bottom: 1px solid var(--border); }
     .at-bm:last-child { border-bottom: none; }
     .at-bm-line {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 5px 10px 5px 18px; min-height: 31px; transition: background 0.1s ease;
+      display: flex; align-items: center; justify-content: space-between; gap: 7px;
+      padding: 6px 11px 6px 20px; min-height: 34px; transition: background 0.1s ease;
     }
-    .at-bm-line:hover { background: rgba(99, 102, 241, 0.06); }
+    .at-bm-line:hover { background: var(--surface-2); }
+    .at-bm.open > .at-bm-line { background: var(--primary-soft); }
     .at-bm-left {
-      display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; cursor: pointer;
+      display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; cursor: pointer;
     }
-    .at-bm-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); flex-shrink: 0; margin: 0 3px; }
+    .at-bm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); flex-shrink: 0; margin: 0 3px; }
     .at-bm-dot.bnb { background: var(--amber); }
     .at-bm-dot.uw { background: var(--green); }
-    .at-bm-dot.both { background: var(--accent); }
+    .at-bm-dot.both { background: var(--primary); }
     .at-bm-ttl {
-      font-size: 0.78rem; font-weight: 600; color: var(--text);
+      font-size: 0.84rem; font-weight: 600; color: var(--text); letter-spacing: -0.005em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .at-bm.open .at-bm-ttl { white-space: normal; color: var(--accent); font-weight: 700; }
-    .at-bm-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .at-bm.open .at-bm-ttl { white-space: normal; color: var(--primary); font-weight: 700; }
+    .at-bm-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
-    /* Quiet Micro-Indicators (Inline on the 31px row) */
+    /* Quiet Micro-Indicators */
     .at-m {
-      font-family: ui-monospace, Consolas, monospace; font-size: 0.65rem; font-weight: 700;
-      padding: 1px 5px; border-radius: 5px; line-height: 1.3;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.69rem; font-weight: 700;
+      padding: 2px 6px; border-radius: 6px; line-height: 1.3;
     }
-    .at-m-bnb { color: #fbbf24; background: rgba(245, 158, 11, 0.12); }
+    .at-m-bnb { color: var(--amber); background: var(--amber-soft); }
     .at-m-uw { color: var(--green); background: var(--green-soft); }
     .at-m-uw.flag { color: var(--rose); background: var(--rose-soft); }
     .at-m-vid { color: var(--accent); background: var(--primary-soft); }
     .at-m-vid.done { color: var(--green); background: var(--green-soft); }
     .at-m-vid.shaky { color: var(--amber); background: var(--amber-soft); }
-    [data-theme="light"] .at-m-bnb { color: #b45309; }
 
     .at-pg-btn {
-      font-family: ui-monospace, Consolas, monospace; font-size: 0.69rem; font-weight: 700;
-      padding: 2px 7px; min-height: 23px; border-radius: 6px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.73rem; font-weight: 700;
+      padding: 3px 8px; min-height: 25px; border-radius: 7px;
       background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); white-space: nowrap;
     }
-    .at-pg-btn.star { background: rgba(245, 158, 11, 0.12); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
-    .at-pg-btn.uw { background: var(--green-soft); color: var(--green); border-color: rgba(16, 185, 129, 0.35); }
-    [data-theme="light"] .at-pg-btn.star { color: #b45309; }
+    .at-pg-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .at-pg-btn.star { background: var(--amber-soft); color: var(--amber); border-color: rgba(180, 83, 9, 0.34); }
+    .at-pg-btn.uw { background: var(--green-soft); color: var(--green); border-color: rgba(4, 120, 87, 0.34); }
 
     .pin-btn {
-      padding: 1px 4px; min-height: 23px; border-radius: 6px; font-size: 0.68rem;
-      background: transparent; border: 1px solid transparent; color: var(--muted); opacity: 0.35;
+      padding: 2px 5px; min-height: 25px; border-radius: 6px; font-size: 0.72rem;
+      background: transparent; border: 1px solid transparent; color: var(--muted); opacity: 0.42;
     }
     .at-bm-line:hover .pin-btn, .pin-btn.on { opacity: 1; }
-    .pin-btn.on { color: var(--accent); background: var(--primary-soft); border-color: rgba(34, 211, 238, 0.35); }
+    .pin-btn.on { color: var(--primary); background: var(--primary-soft); border-color: rgba(37, 99, 235, 0.35); }
 
-    /* Smart Inline Detail Drawer (Only visible when row is expanded or search hits inside!) */
+    /* CRYSTAL-CLEAR EXPANDED SUBTOPIC & PEARL DRAWER (High-Contrast Primary Ink!) */
     .at-detail {
-      display: none; margin: 0 10px 7px 31px; padding: 5px 0 3px 10px;
-      border-left: 2px solid var(--border); font-size: 0.72rem; line-height: 1.48;
+      display: none; margin: 2px 11px 9px 28px; padding: 9px 12px;
+      background: var(--bg); border-left: 3px solid var(--primary);
+      border-radius: 0 9px 9px 0; font-size: 0.83rem; line-height: 1.58; color: var(--text);
     }
-    .at-bm.open .at-detail { display: block; }
-    .at-d-line { color: var(--muted); margin-bottom: 3px; }
-    .at-d-line:last-child { margin-bottom: 0; }
-    .at-d-lbl { font-weight: 800; font-size: 0.66rem; letter-spacing: 0.03em; margin-right: 4px; }
-    .at-d-bnb { color: #fbbf24; }
-    .at-d-board { color: #c084fc; }
-    .at-d-uw { color: var(--green); }
-    .at-d-flag { color: var(--rose); }
-    .at-d-vid { color: var(--accent); }
-    [data-theme="light"] .at-d-bnb { color: #b45309; }
-    [data-theme="light"] .at-d-board { color: #6d28d9; }
+    .at-bm.open .at-detail { display: flex; flex-direction: column; gap: 6px; }
+    .at-d-line {
+      display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+      color: var(--text); font-weight: 500;
+    }
+    .at-d-lbl {
+      display: inline-block; flex-shrink: 0;
+      font-weight: 800; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 1px 6px; border-radius: 5px; line-height: 1.4;
+    }
+    .at-d-sub { color: var(--muted); background: var(--surface-2); }
+    .at-d-bnb { color: var(--amber); background: var(--amber-soft); }
+    .at-d-board { color: var(--purple); background: var(--purple-soft); }
+    .at-d-uw { color: var(--green); background: var(--green-soft); }
+    .at-d-flag { color: var(--rose); font-weight: 800; }
+    .at-d-vid { color: var(--accent); background: var(--primary-soft); }
+    .at-d-txt { flex: 1; min-width: 180px; color: var(--text); font-weight: 500; }
+    .at-sep { color: var(--muted); opacity: 0.65; margin: 0 3px; font-weight: 700; }
     .at-inline-btn {
-      font-size: 0.66rem; padding: 1px 6px; min-height: 20px; border-radius: 5px;
-      margin-left: 5px; vertical-align: middle; background: var(--primary-soft);
-      color: var(--accent); border: 1px solid rgba(34, 211, 238, 0.28);
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; min-height: 23px; border-radius: 6px;
+      margin-left: 6px; vertical-align: middle; background: var(--primary-soft);
+      color: var(--primary); border: 1px solid rgba(37, 99, 235, 0.30);
     }
+    .at-inline-btn:hover { background: var(--primary); color: #fff; }
 
     .atlas-direct-jump {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 7px 11px; border-radius: 9px; margin-bottom: 8px;
-      background: var(--primary-soft); border: 1px solid rgba(34, 211, 238, 0.42);
+      padding: 8px 12px; border-radius: 10px; margin-bottom: 8px;
+      background: var(--primary-soft); border: 1px solid rgba(37, 99, 235, 0.35);
     }
 
   </style>
@@ -633,7 +668,7 @@
         <button id="timerPill" class="timer-pill" onclick="toggleTimerPop()" title="Focus Timer">
           <span id="timerPillIco">▶</span><span id="timerPillTxt">05:00</span>
         </button>
-        <button id="themeBtn" class="ghost" title="Toggle Theme">🌓</button>
+        <button id="themeBtn" class="theme-pill" title="Switch between Calm Daylight (Main) and Slate Night">🌙 Night</button>
       </div>
     </header>
 
@@ -1249,44 +1284,97 @@
     let fromNowMode = false;
     function toggleFromNow() { fromNowMode = !fromNowMode; renderMission(); showToast(fromNowMode ? 'Re-anchored unfinished blocks from RIGHT NOW!' : 'Restored planned clock'); }
 
+    const PRAYER_BUF_MIN = 20; // Always reserve ~20m per Amman prayer inside every daily/weekly timeline!
     function buildStudyTimeline(day, vids, extras, useNow) {
       const prof = getDayProfile(day.iso, day.dow), wins = prof.windows, items = [];
+      const emittedPrayers = new Set();
+
+      // Insert a clean 20-min Amman Prayer Block whenever an upcoming study block touches a prayer time
+      function maybeInsertPrayer(curRef, nextDur, winEnd) {
+        let cur = curRef;
+        for (const pr of prof.prayers) {
+          if (emittedPrayers.has(pr.id)) continue;
+          const pS = pr.min, pE = pr.min + PRAYER_BUF_MIN;
+          if (winEnd != null && pS > winEnd + 5) continue;
+          if (pE <= cur - 5) { emittedPrayers.add(pr.id); continue; }
+          // Trigger prayer block if current time is at/in prayer OR upcoming block would collide across prayer
+          if (cur >= pS - 8 && cur < pE) {
+            const s = Math.max(cur, pS), e = s + PRAYER_BUF_MIN;
+            items.push({ kind:'prayer', pr, s, e, dur:PRAYER_BUF_MIN });
+            emittedPrayers.add(pr.id);
+            cur = e;
+          } else if (cur < pS && (cur + nextDur > pS + 5)) {
+            // If <22m left before prayer, place prayer block right at prayer time first so we never cut a video in half
+            if ((pS - cur) < 22) {
+              items.push({ kind:'prayer', pr, s:pS, e:pE, dur:PRAYER_BUF_MIN });
+              emittedPrayers.add(pr.id);
+              cur = pE;
+            }
+          }
+        }
+        return cur;
+      }
+
       if (useNow && day.iso === todayISO()) {
         const now = new Date();
         let cur = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
         let sinceBreak = 0;
-        items.push({ kind:'gap', label:`⚡ Re-anchored from NOW (${fmtClock(cur)}) — zero guilt, start here!` });
+        items.push({ kind:'gap', label:`⚡ Re-anchored from NOW (${fmtClock(cur)}) · includes 20m Amman prayer blocks` });
         vids.forEach((v, idx) => {
           const dur = onePassMin(v.m);
           if (state.vidDone[v.id]) { items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur, dur, doneSnap:true }); return; }
+          const afterP = maybeInsertPrayer(cur, dur, null);
+          if (afterP !== cur) { cur = afterP; sinceBreak = 0; }
           if (sinceBreak >= 75) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
           items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
           cur += dur; sinceBreak += dur;
+          const postP = maybeInsertPrayer(cur, 15, null);
+          if (postP !== cur) { cur = postP; sinceBreak = 0; }
         });
         extras.forEach(e => {
           const dur = e.dur || (e.uwVal ? Math.max(45, Math.round(e.uwVal * 2.85 / 5) * 5) : 10);
           if (state.extraDone[`${day.dayNum}:${e.id}`]) { items.push({ kind:'extra', e, s:cur, eTime:cur, dur, doneSnap:true }); return; }
+          cur = maybeInsertPrayer(cur, dur, null);
           items.push({ kind:'extra', e, s:cur, eTime:cur+dur, dur });
           cur += dur;
         });
         return { profile: prof, items };
       }
+
       let w = 0, cur = wins[0].s, sinceBreak = 0;
       if (wins[0].gap) items.push({ kind:'gap', label:wins[0].gap });
       function advanceWindow() {
-        if (w + 1 < wins.length) { w++; if (wins[w].gap) items.push({ kind:'gap', label:wins[w].gap }); cur = wins[w].s; sinceBreak = 0; return true; }
+        if (w + 1 < wins.length) {
+          w++;
+          if (wins[w].gap) items.push({ kind:'gap', label:wins[w].gap });
+          cur = wins[w].s;
+          // Mark prayers that fell strictly inside the non-study gap as already accounted for
+          prof.prayers.forEach(pr => { if (pr.min + PRAYER_BUF_MIN <= cur) emittedPrayers.add(pr.id); });
+          sinceBreak = 0;
+          return true;
+        }
         return false;
       }
+      // Mark earlier prayers before the day's first study window
+      prof.prayers.forEach(pr => { if (pr.min + PRAYER_BUF_MIN <= cur) emittedPrayers.add(pr.id); });
+
       vids.forEach((v, idx) => {
         const dur = onePassMin(v.m);
+        const afterP = maybeInsertPrayer(cur, dur, wins[w].e);
+        if (afterP !== cur) { cur = afterP; sinceBreak = 0; }
         if (sinceBreak >= 75 && cur + 10 + dur <= wins[w].e + 5) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
         if (cur + dur > wins[w].e + 8) advanceWindow();
+        const afterP2 = maybeInsertPrayer(cur, dur, wins[w].e);
+        if (afterP2 !== cur) { cur = afterP2; sinceBreak = 0; }
         items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
         cur += dur; sinceBreak += dur;
+        const postP = maybeInsertPrayer(cur, 15, wins[w].e);
+        if (postP !== cur) { cur = postP; sinceBreak = 0; }
       });
       extras.forEach(e => {
         const dur = e.dur || (e.uwVal ? Math.max(45, Math.round(e.uwVal * 2.85 / 5) * 5) : 15);
         if (cur + dur > wins[w].e + 10) advanceWindow();
+        cur = maybeInsertPrayer(cur, dur, wins[w].e);
         items.push({ kind:'extra', e, s:cur, eTime:cur+dur, dur });
         cur += dur;
       });
@@ -1297,7 +1385,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'dark', startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidShaky:{}, faPins:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidShaky:{}, faPins:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -2638,6 +2726,15 @@
           const d = document.createElement('div'); d.className = 'rail-gap'; d.textContent = it.label; tl.appendChild(d);
         } else if (it.kind === 'break') {
           const d = document.createElement('div'); d.className = 'rail-break'; d.textContent = `${fmtRange(it.s, it.e)} · ${it.label}`; tl.appendChild(d);
+        } else if (it.kind === 'prayer') {
+          const pr = it.pr, pKey = `${day.iso}:${pr.id}`, pCk = !!state.prayerDone[pKey];
+          const row = document.createElement('div');
+          row.className = `rail-row prayer ${pCk?'done':''}`;
+          row.innerHTML = `<div class="r-time">${fmtRange(it.s, it.e)}</div><input type="checkbox" ${pCk?'checked':''} /><div class="r-info"><div class="r-title">🕌 ${pr.name} Prayer (20m)</div><div class="r-sub">Amman ${pr.time} · Wudu, prayer &amp; mental reset</div></div><div class="r-right"><span class="badge b-flex">20m</span></div>`;
+          const cb = row.querySelector('input');
+          cb.onchange = ev => { state.prayerDone[pKey] = ev.target.checked; touchKey('pd:' + pKey); save(); renderMission(); };
+          row.querySelector('.r-info').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
+          tl.appendChild(row);
         } else if (it.kind === 'video') {
           const v = it.v, ck = !!state.vidDone[v.id], isNow = (nextIt && nextIt.v && nextIt.v.id === v.id) || (isToday && !ck && nowMin >= it.s && nowMin < it.e);
           const row = document.createElement('div');
@@ -3103,24 +3200,27 @@
       if (hasDetails) {
         const det = document.createElement('div');
         det.className = 'at-detail';
+        const sep = '<span class="at-sep">·</span>';
         let dHtml = '';
         if (opts.subline) {
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl" style="color:var(--muted);">SUBTOPICS</span>${escHtml(opts.subline)}</div>`;
+          const parts = opts.subline.split(' · ').map(x => escHtml(x)).join(sep);
+          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-sub">Subtopics</span><span class="at-d-txt">${parts}</span></div>`;
         }
         if (bnbOnly.length) {
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-bnb">⭐ BnB</span>${bnbOnly.map(c => escHtml(c.t)).join(' · ')}</div>`;
+          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-bnb">⭐ BnB</span><span class="at-d-txt">${bnbOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
         }
         if (boardOnly.length) {
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-board">💎 PEARL</span>${boardOnly.map(c => escHtml(c.t)).join(' · ')}</div>`;
+          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-board">💎 Pearl</span><span class="at-d-txt">${boardOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
         }
         if (uwCards.length) {
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-uw">📝 UWORLD</span>${uwCards.map(u => `${u.flag ? '<span class="at-d-flag">🚩</span>' : ''}${u.qid ? `<strong>Q${escHtml(u.qid)}</strong> ` : ''}${escHtml(u.t)}`).join(' · ')}</div>`;
+          const uParts = uwCards.map(u => `${u.flag ? '<span class="at-d-flag">🚩 </span>' : ''}${u.qid ? `<strong>Q${escHtml(u.qid)}</strong> ` : ''}${escHtml(u.t)}`).join(sep);
+          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-uw">📝 UWorld</span><span class="at-d-txt">${uParts}</span></div>`;
         }
         if (vids.length) {
           const drillVid = opts.videoId || (vids.find(v => drillsForVideo(v.id).length) || {}).id;
-          const vTxt = vids.map(v => `${escHtml(v.t)}${state.vidDone[v.id] ? ' ✓' : ''}${state.vidShaky && state.vidShaky[v.id] ? ' 🟡' : ''}`).join(' · ');
+          const vTxt = vids.map(v => `${escHtml(v.t)}${state.vidDone[v.id] ? ' <span style="color:var(--green);font-weight:800;">✓</span>' : ''}${state.vidShaky && state.vidShaky[v.id] ? ' 🟡' : ''}`).join(sep);
           const mcqBtn = drillVid ? `<button class="at-inline-btn" onclick="event.stopPropagation(); openDrillModal('single', '${drillVid}')">⚡ 60s MCQ</button>` : '';
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-vid">🎬 VIDEO</span>${vTxt}${mcqBtn}</div>`;
+          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-vid">🎬 Video</span><span class="at-d-txt">${vTxt}${mcqBtn}</span></div>`;
         } else if (opts.videoId && drillsForVideo(opts.videoId).length) {
           dHtml += `<div class="at-d-line"><button class="at-inline-btn" style="margin-left:0;" onclick="event.stopPropagation(); openDrillModal('single', '${opts.videoId}')">⚡ 60s MCQ Drill</button></div>`;
         }
@@ -3724,8 +3824,37 @@
     document.getElementById('startDate').onchange = e => { if (e.target.value) { state.startDate = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); } };
     document.getElementById('paceSelect').value = state.pace;
     document.getElementById('paceSelect').onchange = e => { state.pace = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); };
-    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
-    document.getElementById('themeBtn').onclick = () => { state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme', state.theme); save(true); };
+    // One-time upgrade to Calm Daylight main theme (keeping double-choice toggle to Slate Night!)
+    if (state.themeV !== 2) { state.theme = 'daylight'; state.themeV = 2; save(true); }
+    if (state.theme === 'light') state.theme = 'daylight';
+    if (state.theme === 'dark') state.theme = 'night';
+    function applyThemeUI() {
+      const isNight = (state.theme === 'night');
+      document.documentElement.setAttribute('data-theme', isNight ? 'night' : 'daylight');
+      const tb = document.getElementById('themeBtn');
+      if (tb) tb.textContent = isNight ? '☀️ Daylight' : '🌙 Night';
+      const mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', isNight ? '#0e1420' : '#eceff4');
+    }
+    applyThemeUI();
+    document.getElementById('themeBtn').onclick = () => {
+      state.theme = (state.theme === 'night') ? 'daylight' : 'night';
+      state.themeV = 2;
+      applyThemeUI();
+      save(true);
+      showToast(state.theme === 'night' ? 'Slate Night mode' : 'Calm Daylight mode (Sharp Focus)');
+    };
+    // Quick keyboard polish: press '/' in FA Atlas to jump into search, 'Esc' to clear
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(tag) && document.getElementById('tab-atlas')?.classList.contains('active')) {
+        e.preventDefault();
+        const inp = document.getElementById('atlasSearch');
+        if (inp) { inp.focus(); inp.select(); }
+      } else if (e.key === 'Escape' && document.activeElement && document.activeElement.id === 'atlasSearch') {
+        clearAtlasSearch();
+      }
+    });
 
     document.getElementById('prevDayBtn').onclick = () => { if (state.selDay > 0) { state.selDay--; save(true); closeRescue(); renderMission(); } };
     document.getElementById('nextDayBtn').onclick = () => { if (state.selDay < scheduleDays.length-1) { state.selDay++; save(true); closeRescue(); renderMission(); } };
