@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Step 1 Command Center — Minimalist v5 (Phone • Tablet • PC Sync)</title>
+  <title>Step 1 Command Center — v6 (1-3-7-21 Spaced Review • MCQ Drill • Sync)</title>
   <meta name="theme-color" content="#0b0f19" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -353,6 +353,113 @@
       pointer-events: none; transition: 0.2s ease; z-index: 300;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* SPACED REPETITION + ANTI-PROCRASTINATION + EXCLUSION DRILL + VEIL (v6) */
+    .carry-bar {
+      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.45); border-radius: 11px;
+      padding: 8px 11px; margin-bottom: 10px; font-size: 0.76rem;
+    }
+    .carry-bar.show { display: flex; }
+    .carry-list { width: 100%; display: none; flex-direction: column; gap: 5px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(245,158,11,0.28); }
+    .carry-list.open { display: flex; }
+
+    .srs-card {
+      background: var(--surface); border: 1px solid rgba(168,85,247,0.38); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 11px;
+    }
+    .srs-card.quiet { border-color: var(--border); padding: 8px 12px; }
+    .srs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+    .srs-title { font-size: 0.81rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .srs-body { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+    .srs-body.collapsed { display: none; }
+    .srs-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap;
+      padding: 7px 9px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .srs-row.overdue { border-color: rgba(244,63,94,0.5); background: var(--rose-soft); }
+    .srs-row.planned { opacity: 0.82; border-style: dashed; }
+    .srs-stg {
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.65rem; font-weight: 800;
+      padding: 2px 6px; border-radius: 6px; background: var(--purple-soft); color: var(--purple); white-space: nowrap;
+    }
+    .srs-stg.ov { background: var(--rose-soft); color: var(--rose); }
+    .srs-stg.pl { background: var(--primary-soft); color: var(--accent); }
+    .srs-stg.ms { background: var(--green-soft); color: var(--green); }
+    .srs-acts { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .srs-btn { padding: 3px 7px; min-height: 26px; font-size: 0.7rem; border-radius: 7px; }
+
+    .mini-pill-btn {
+      padding: 3px 8px; min-height: 25px; font-size: 0.7rem; border-radius: 999px;
+      background: var(--primary-soft); color: var(--accent); border: 1px solid rgba(34,211,238,0.32);
+    }
+    .mini-pill-btn.active { background: var(--accent); color: #07101d; border-color: var(--accent); }
+
+    .outside-hint {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 9px; padding: 7px 11px; border-radius: 10px;
+      background: var(--surface); border: 1px dashed var(--border); font-size: 0.74rem; color: var(--muted);
+      cursor: pointer;
+    }
+    .outside-hint.show { display: flex; }
+    .outside-hint:hover { border-color: var(--primary); color: var(--text); }
+
+    .spot-recipe {
+      font-size: 0.69rem; color: var(--muted); margin-top: 4px;
+      padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* FA BOOK ACTIVE-RECALL VEIL */
+    .reader-wrap { position: relative; display: inline-block; line-height: 0; }
+    .fa-veil {
+      display: none; position: absolute; z-index: 15;
+      background: rgba(10, 14, 23, 0.90); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 2px dashed rgba(34, 211, 238, 0.55); border-radius: 6px;
+      color: #e0f2fe; font-size: 0.78rem; font-weight: 700; line-height: 1.4;
+      align-items: center; justify-content: center; text-align: center; padding: 14px;
+      cursor: pointer; user-select: none; transition: opacity 0.14s ease;
+    }
+    .fa-veil.show { display: flex; }
+    .fa-veil.peeking { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(34, 211, 238, 0.28); }
+    .fa-veil.peeking > * { opacity: 0; }
+
+    /* SCROLL-KILLER EXCLUSION MCQ DRILL MODAL */
+    .drill-box { max-width: 560px; }
+    .drill-scopes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+    .drill-q { font-size: 0.9rem; font-weight: 700; line-height: 1.45; margin: 10px 0 11px; color: var(--text); }
+    .drill-opts { display: flex; flex-direction: column; gap: 7px; }
+    .d-opt {
+      display: flex; align-items: stretch; gap: 6px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-2); overflow: hidden; transition: 0.14s ease;
+    }
+    .d-opt.struck { opacity: 0.38; }
+    .d-opt.struck .d-opt-main { text-decoration: line-through; }
+    .d-opt.correct { border-color: var(--green); background: var(--green-soft); }
+    .d-opt.wrong { border-color: var(--rose); background: var(--rose-soft); }
+    .d-opt-main {
+      flex: 1; text-align: left; background: transparent; border: none; border-radius: 0;
+      padding: 9px 10px; font-size: 0.8rem; font-weight: 600; color: var(--text); line-height: 1.38;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .d-opt-main:hover { border: none; background: rgba(99,102,241,0.08); }
+    .d-opt-lbl {
+      flex-shrink: 0; width: 21px; height: 21px; border-radius: 6px; font-size: 0.72rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface); border: 1px solid var(--border); color: var(--accent); margin-top: 1px;
+    }
+    .d-opt-x {
+      flex-shrink: 0; width: 34px; border: none; border-left: 1px solid var(--border); border-radius: 0;
+      background: transparent; color: var(--muted); font-size: 0.78rem; padding: 0;
+    }
+    .d-opt-x:hover { color: var(--rose); background: var(--rose-soft); border-color: var(--border); }
+    .drill-exp {
+      margin-top: 10px; padding: 10px 11px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border); font-size: 0.77rem; line-height: 1.45;
+    }
+    .drill-hook { font-weight: 700; color: var(--green); margin-bottom: 6px; }
+    .drill-ex-row { color: var(--muted); margin-top: 3px; font-size: 0.73rem; }
+    .drill-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
   </style>
 </head>
 <body>
@@ -396,7 +503,10 @@
     <section id="tab-today" class="panel active">
       <div class="study-strip">
         <span id="missionMeta">Week 1 · Open Day</span>
-        <span id="missionCount" style="font-weight:700; color:var(--text);">0 / 0 done</span>
+        <div style="display:flex; align-items:center; gap:7px;">
+          <button id="fromNowBtn" class="mini-pill-btn" style="display:none;" onclick="toggleFromNow()" title="Reflow remaining unfinished blocks starting right now">⏱ From NOW</button>
+          <span id="missionCount" style="font-weight:700; color:var(--text);">0 / 0 done</span>
+        </div>
       </div>
       <div class="thin-bar"><div id="missionBar" class="thin-fill" style="width:0%;"></div></div>
 
@@ -419,19 +529,29 @@
         <div id="vibeFocus" class="vibe-focus"></div>
       </div>
 
+      <!-- Zero-Missing Guard: Earlier Unfinished Videos (hidden if 0) -->
+      <div id="carryOverBar" class="carry-bar"></div>
+
       <!-- UP NEXT Spotlight Card -->
       <div id="upNextCard" class="spotlight"></div>
 
+      <!-- Automatic 1-3-7-21 Spaced Review Strip (Zero Missing!) -->
+      <div id="srsBox" class="srs-card quiet"></div>
+
       <!-- Clean Minimalist Clock Rail -->
       <div id="studyTimeline" class="rail"></div>
+
+      <!-- Subtle Outside Tasks Reminder (hidden if 0 Must-Do tasks) -->
+      <div id="outsideHint" class="outside-hint" onclick="switchTab('life')"></div>
 
       <!-- Quiet Footer Actions -->
       <div class="quiet-actions">
         <div style="display:flex; flex-wrap:wrap; gap:5px;">
           <button id="rescueBtn" class="rose">Unstick 5m</button>
+          <button id="drillOpenBtn" class="primary" onclick="openDrillModal('smart')">⚡ 60s Drill</button>
           <button id="bDayBtn" class="amber">B-Day</button>
-          <button onclick="toggleDrawer('anchorBox')" class="ghost">+ Visual Anchor</button>
-          <button onclick="toggleDrawer('formulaBox')" class="ghost">2.0× Rule</button>
+          <button onclick="toggleDrawer('anchorBox')" class="ghost">+ Anchor</button>
+          <button onclick="toggleDrawer('formulaBox')" class="ghost">MCQ Rule</button>
           <button id="showVibeBtn" onclick="toggleVibeCard()" class="ghost" style="display:none;">Dawn Vibe</button>
         </div>
         <button id="copyCheckinBtn" class="green">Copy Check-In</button>
@@ -443,7 +563,7 @@
       </div>
 
       <div id="formulaBox" class="card small muted" style="display:none; margin-top:8px;">
-        <strong style="color:var(--text);">Goldilocks 2.0× Mastery:</strong> 1) Watch @1.5x (0.67×) with FA open · 2) Pause &amp; digest every mechanism + BnB/Board Pearl in FA (1.15×) · 3) Close FA 3m recall, flag 🟡 only if shaky, and keep moving (0.18×).
+        <strong style="color:var(--text);">Low-Effort MCQ-Brain Loop (Zero Blank-Page Stress!):</strong> 1) Skim FA headings/pics (1m) → 2) Watch @1.5x reading ⭐ margin cards (pause only for traps) → 3) Do 2m <strong>Exclusion Check</strong> (tap ⚡ Drill or 👁 Veil — NO essay recall!) → Auto-reviewed at <strong>+1d → +3d → +7d → +21d</strong>!
       </div>
     </section>
 
@@ -466,6 +586,7 @@
             <button id="zFa" class="z-btn active" onclick="setReaderZoom('fa')">FA</button>
             <button id="zBnb" class="z-btn" onclick="setReaderZoom('bnb')">BnB</button>
             <button id="zUw" class="z-btn" onclick="setReaderZoom('uw')">UW</button>
+            <button id="veilBtn" class="z-btn" onclick="cycleFaVeil()" title="Cover margin/page to test recognition — tap veil to peek!">👁 Veil</button>
             <button class="z-btn" onclick="nudgeReaderZoom(-0.2)">−</button>
             <button class="z-btn" onclick="nudgeReaderZoom(0.2)">+</button>
             
@@ -473,8 +594,13 @@
         </div>
         <div id="readerChips" class="chip-strip"></div>
         <div id="readerStage" class="reader-stage">
-          <img id="faPageImg" alt="First Aid Page" />
-          <canvas id="pdfCanvas"></canvas>
+          <div id="readerWrap" class="reader-wrap">
+            <img id="faPageImg" alt="First Aid Page" />
+            <canvas id="pdfCanvas"></canvas>
+            <div id="faVeil" class="fa-veil" onclick="peekFaVeil(event)">
+              <div><div style="font-size:0.9rem;">👁 Active-Recall Veil</div><div style="font-size:0.7rem; opacity:0.85; margin-top:3px;">Tap to PEEK · Tap again to cover</div></div>
+            </div>
+          </div>
           <div id="readerMsg" class="reader-msg">
             Tap any <strong>⭐ FA</strong> pill in Study or choose an annotated page below.
           </div>
@@ -501,11 +627,19 @@
         </div>
         <div id="prayerStrip" class="prayers"></div>
 
-        <strong style="font-size:0.86rem; display:block; margin-bottom:8px;">Gym, Shift &amp; Daily Routine</strong>
+        <strong style="font-size:0.86rem; display:block; margin-bottom:8px;">Must Do Today (Shifts, Gym &amp; Key Errands)</strong>
         <div id="lifeList"></div>
-        <div style="display:flex; gap:6px; margin-top:8px;">
-          <input type="text" id="newLifeInput" placeholder="+ Add task (e.g. Swimming 4 PM)..." style="flex:1; background:var(--surface-2);" />
-          <button id="addLifeBtn" class="primary">Add</button>
+        <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+          <input type="text" id="newLifeInput" placeholder="+ Dump any outside task so your head stays clear..." style="flex:1; min-width:190px; background:var(--surface-2);" />
+          <button id="addLifeBtn" class="primary">Today</button>
+          <button id="parkLifeBtn" class="amber" title="Save for later so it stops distracting you now!">Park Later</button>
+        </div>
+        <div style="margin-top:14px; padding-top:11px; border-top:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong style="font-size:0.82rem; color:var(--muted);">Parked Outside Tasks (Official Permission to Ignore While Studying!)</strong>
+            <span class="small muted" id="parkedCount">0 parked</span>
+          </div>
+          <div id="parkedLifeList"></div>
         </div>
       </div>
     </section>
@@ -518,6 +652,7 @@
         <input type="text" id="videoSearch" placeholder="Search 475 videos, topic, or FA page..." style="flex:1; min-width:200px;" />
         <button class="f-pill active" data-vf="all" onclick="setVidFilter('all')">All (475)</button>
         <button class="f-pill" data-vf="todo" onclick="setVidFilter('todo')">To Do</button>
+        <button class="f-pill" data-vf="due" id="dueFilterBtn" onclick="setVidFilter('due')">🔄 Due (0)</button>
         <button class="f-pill" data-vf="shaky" id="shakyFilterBtn" onclick="setVidFilter('shaky')">🟡 Shaky (0)</button>
         <button class="f-pill" data-vf="star" onclick="setVidFilter('star')">⭐ Annotated</button>
       </div>
@@ -573,6 +708,16 @@
           <div class="thin-bar" style="margin-bottom:4px;"><div class="thin-fill" id="daysBar" style="width:0%; background:var(--amber);"></div></div>
           <div class="small muted" id="finishLabel">Ready: —</div>
         </div>
+      </div>
+
+      <!-- Spaced Retention & Exclusion Drill Stats -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:0.86rem;">🔄 Automatic Spaced Retention (1d → 3d → 7d → 21d)</strong>
+          <button class="primary" style="padding:4px 10px; min-height:28px;" onclick="openDrillModal('smart')">⚡ Launch 60s Drill</button>
+        </div>
+        <div id="srsStatsRow" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:7px;"></div>
+        <div class="small muted" style="margin-top:8px;">Every checked video automatically schedules <strong>4 effortless 2-min recognition reps</strong> (+1d → +3d → +7d → +21d). Tapping <strong>🔁 Fuzzy</strong> resets to tomorrow so <strong>zero topics ever fade</strong>.</div>
       </div>
 
       <!-- Practice Exams Log (NBME 26-31 + Free 120) -->
@@ -679,6 +824,21 @@
           <button class="primary" onclick="applyPastedSync(true)">Merge Pasted Code</button>
         </div>
       </details>
+    </div>
+  </div>
+
+  <!-- Scroll-Killer 60-Second Exclusion MCQ Drill Modal -->
+  <div id="drillModal" class="modal-bg" onclick="if(event.target===this) closeDrillModal()">
+    <div class="modal-box drill-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div>
+          <strong style="font-size:0.94rem;">⚡ 60s Exclusion Drill</strong>
+          <span id="drillMeta" class="small muted" style="margin-left:6px;">Tap ✕ to cross out wrong choices!</span>
+        </div>
+        <button class="ghost" onclick="closeDrillModal()">✕</button>
+      </div>
+      <div id="drillScopes" class="drill-scopes"></div>
+      <div id="drillBody"></div>
     </div>
   </div>
 
@@ -792,13 +952,13 @@
     }
 
     const WEEK_QUOTES = [
-      { tag:'WEEK 1 · DAY 1 · DAWN LAUNCH', q:'"Discipline is choosing between what you want now and what you want most — win the 7:00 AM hour, and the entire day follows."', f:'Today: Conquer 100% of Thyroid before 3 PM, hit Gym #1, and nap before Shift C.' },
-      { tag:'WEEK 1 · DAY 2 · SHIFT DISCIPLINE', q:'"Night shifts forge rare doctors. Two sharp mornings, zero videos on B-shift — let your annotated First Aid margins do the heavy lifting."', f:'Today: Finish all Adrenals + silent First Aid review & Pancreas pre-read on Tablet.' },
-      { tag:'WEEK 1 · DAY 3 · MOMENTUM', q:'"Momentum beats perfection every single day. One 30-minute video done cleanly beats three hours of overthinking."', f:'Today: Sweep all 6 Pancreas videos around your PC shop run — zero guilt, clean finish.' },
-      { tag:'WEEK 1 · DAY 4 · FRIDAY BARAKAH', q:'"Work hard in the barakah of Friday morning, pray Jumu\x27ah with a full heart, and take your evening off guilt-free."', f:'Today: 6 Reproductive Endo videos → Jumu\x27ah → Gym #3 → Friday evening 100% OFF.' },
-      { tag:'WEEK 1 · DAY 5 · FIRST SYSTEM CONQUERED', q:'"Today you finish your first complete Step 1 system. 30/30 Endocrinology — tomorrow UWorld unlocks."', f:'Today: Master Pituitary, Parathyroid & MEN → full Endocrine visual scan!' },
-      { tag:'WEEK 1 · DAY 6 · UWORLD UNLOCKED', q:'"Every UWorld question you miss today is a point you never miss on exam day. Treat wrongs like gold."', f:'Today: First 40 Endocrine UWorld Qs + launch Cardiology at calm 2.0× pace.' },
-      { tag:'WEEK 1 · DAY 7 · WEEK 1 LOCKED', q:'"Seven days of showing up beats a hundred days of waiting for the perfect mood. Lock in your streak."', f:'Today: Cardiology momentum + 40 UWorld Qs + free evening after Isha.' }
+      { tag:'WEEK 1 · DAY 1 · ZERO-GUILT LAUNCH', q:'"You don\x27t need a perfect morning to win today — just press play on Video 1 (15 min) and break the seal."', f:'Tonight (only 1h 20m!): Videos 1–2 (Thyroid Basics & Synthesis) + 5m Exclusion Drill → Shift C nap!' },
+      { tag:'WEEK 1 · DAY 2 · THYROID CONQUERED', q:'"Stop trying to recite whole stories from scratch — train your MCQ brain to recognize traps and exclude distractors."', f:'Today: 10m R1 Review (v1–2) → Finish ALL Thyroid + Adrenal Glands → B-Shift Silent FA + 👁 Veil!' },
+      { tag:'WEEK 1 · DAY 3 · ADRENALS SWEPT', q:'"Momentum beats perfection every single day. Park small errands in Life → Later and protect your video blocks."', f:'Today: 12m R1 Review → Sweep all Adrenals + Insulin around your PC shop run → Gym #2!' },
+      { tag:'WEEK 1 · DAY 4 · FRIDAY BARAKAH', q:'"Your 1–3–7–21 spaced reviews do the memorizing for you automatically. Show up, tick the box, move on."', f:'Today: 15m R1+R2 Review → Finish 100% Pancreas before Jumu\x27ah → Gym #3 → Evening 100% OFF!' },
+      { tag:'WEEK 1 · DAY 5 · REPRO ENDO FLOW', q:'"Notice how today\x27s 3-day reviews feel faster already — recognition builds quietly with zero pain."', f:'Today: 15m R1+R2 Review → All 7 Reproductive Endo videos → Gym #4 → Free Evening!' },
+      { tag:'WEEK 1 · DAY 6 · 30/30 ENDOCRINOLOGY', q:'"Today you finish your first complete Step 1 system — 30/30 Endocrinology locked! Tomorrow UWorld unlocks."', f:'Today: 15m Review → Pituitary, Parathyroid, MEN & Signaling → Full Endo 60s Exclusion Drill!' },
+      { tag:'WEEK 1 · DAY 7 · UWORLD UNLOCKED', q:'"Step 1 is an MCQ exam, and exclusion is your superpower. Every UWorld question wires 3 concepts at once."', f:'Today: R3 (+7d) Thyroid Check + First 40 Endocrine UWorld Qs + launch Reproductive!' }
     ];
 
     function getDayProfile(iso, dow) {
@@ -807,15 +967,13 @@
       let out;
       if (iso === '2026-12-15') {
         out = {
-          tag: '7–10 AM • Shop 10–1 • Shift C 9:30 PM',
+          tag: 'Easy Afternoon Launch (Only 2 Vids!) • Shift C 9:30 PM',
           windows: [
-            { s:420,  e:600,  gap:null },
-            { s:810,  e:915,  gap:`Shopping (10:00 AM–1:00 PM max) • Dhuhr ${pDhuhr} • Lunch` },
-            { s:1090, e:1165, gap:`Asr ${pAsr} → Gym #1 (3:35–5:15 PM) • Maghrib ${pMagh} + Dinner` }
+            { s:960,  e:1055, gap:`Asr ${pAsr} done → Just 2 Easy Thyroid Videos Before Maghrib (or swap after Maghrib!)` },
+            { s:1080, e:1160, gap:`Maghrib ${pMagh} + Dinner • Pre-Shift C Nap starts 7:20 PM` }
           ],
           life: [
-            { id:'l_shop15', label:'Shopping (max 3h)', time:'10:00 AM–1:00 PM' },
-            { id:'l_gym1',   label:'Gym #1 (1h 40m door-to-door)', time:'3:35–5:15 PM' },
+            { id:'l_gym1',   label:'Optional Quick Gym / Walk (or skip guilt-free today!)', time:'Flex' },
             { id:'l_napc',   label:'Pre-Shift C Power Nap & Prep', time:'7:20–9:00 PM' },
             { id:'l_shiftc', label:'Work Shift C (Night Shift)', time:'9:30 PM+' }
           ]
@@ -858,9 +1016,15 @@
         };
       } else if (iso === '2026-12-19') {
         out = {
+          tag: 'Repro Endo Open Day • 7 AM Start',
+          windows: [ { s:420, e:745, gap:null }, { s:810, e:920, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
+          life: [ { id:'l_gym4', label:'Gym #4 (1h 40m door-to-door)', time:'3:35–5:15 PM' }, { id:'l_free19', label:'Evening FREE after Maghrib', time:'5:45 PM+' } ]
+        };
+      } else if (iso === '2026-12-20') {
+        out = {
           tag: 'Finish All 30/30 Endocrinology! • 7 AM Start',
-          windows: [ { s:420, e:745, gap:null }, { s:810, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
-          life: [ { id:'l_gym4', label:'Gym #4 (1h 40m door-to-door)', time:'3:35–5:15 PM' }, { id:'l_endo30', label:'Celebrate 30/30 Endocrinology! Evening FREE', time:'5:45 PM+' } ]
+          windows: [ { s:420, e:720, gap:null }, { s:810, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
+          life: [ { id:'l_gym5', label:'Gym (1h 40m door-to-door)', time:'3:35–5:15 PM' }, { id:'l_endo30', label:'Celebrate 30/30 Endocrinology! UWorld unlocks tomorrow!', time:'5:45 PM+' } ]
         };
       } else if (dow === 3) {
         out = {
@@ -879,8 +1043,31 @@
       return out;
     }
 
-    function buildStudyTimeline(day, vids, extras) {
+    let fromNowMode = false;
+    function toggleFromNow() { fromNowMode = !fromNowMode; renderMission(); showToast(fromNowMode ? 'Re-anchored unfinished blocks from RIGHT NOW!' : 'Restored planned clock'); }
+
+    function buildStudyTimeline(day, vids, extras, useNow) {
       const prof = getDayProfile(day.iso, day.dow), wins = prof.windows, items = [];
+      if (useNow && day.iso === todayISO()) {
+        const now = new Date();
+        let cur = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
+        let sinceBreak = 0;
+        items.push({ kind:'gap', label:`⚡ Re-anchored from NOW (${fmtClock(cur)}) — zero guilt, start here!` });
+        vids.forEach((v, idx) => {
+          const dur = onePassMin(v.m);
+          if (state.vidDone[v.id]) { items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur, dur, doneSnap:true }); return; }
+          if (sinceBreak >= 75) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
+          items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
+          cur += dur; sinceBreak += dur;
+        });
+        extras.forEach(e => {
+          const dur = e.dur || (e.uwVal ? Math.max(45, Math.round(e.uwVal * 2.85 / 5) * 5) : 10);
+          if (state.extraDone[`${day.dayNum}:${e.id}`]) { items.push({ kind:'extra', e, s:cur, eTime:cur, dur, doneSnap:true }); return; }
+          items.push({ kind:'extra', e, s:cur, eTime:cur+dur, dur });
+          cur += dur;
+        });
+        return { profile: prof, items };
+      }
       let w = 0, cur = wins[0].s, sinceBreak = 0;
       if (wins[0].gap) items.push({ kind:'gap', label:wins[0].gap });
       function advanceWindow() {
@@ -907,7 +1094,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'dark', startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidShaky:{}, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'dark', startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidShaky:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -969,6 +1156,20 @@
         (arr || []).forEach(it => { if (!ids.has(it.id)) { cur.push(it); changed = true; } });
         state.customLife[iso] = cur;
       });
+      if (!state.srs) state.srs = {};
+      Object.entries(rem.srs || {}).forEach(([k, val]) => {
+        const tk = 'sr:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) {
+          if (val === null) delete state.srs[k]; else state.srs[k] = val;
+          lTs[tk] = rTs[tk] || 1; changed = true;
+        }
+      });
+      if (Array.isArray(rem.parkedLife) && (rTs['pk:life'] || 0) > (lTs['pk:life'] || 0)) {
+        state.parkedLife = rem.parkedLife; lTs['pk:life'] = rTs['pk:life']; changed = true;
+      }
+      if (rem.drillStats && (rTs['dr:stats'] || 0) > (lTs['dr:stats'] || 0)) {
+        state.drillStats = rem.drillStats; lTs['dr:stats'] = rTs['dr:stats']; changed = true;
+      }
       if ((rTs['cfg'] || 0) > (lTs['cfg'] || 0)) {
         if (rem.startDate) state.startDate = rem.startDate;
         if (rem.pace) state.pace = rem.pace;
@@ -1077,12 +1278,17 @@
           if (newTi >= 0) state.selDay = newTi;
           renderAll();
         }
-        // Also refresh annotated pages manifest quietly
+        // Also refresh annotated pages manifest & optional cloud drills quietly
         try {
           const mf = await ghVaultFetch('pages/manifest.json', 'GET');
           cloudPagesManifest = JSON.parse(b64ToUtf8(mf.content));
           (cloudPagesManifest.annotatedPages || []).forEach(p => ANNOTATED_PAGES.add(Number(p)));
           renderAnnotatedJumps();
+        } catch (e) {}
+        try {
+          const df = await ghVaultFetch('sync/drills.json', 'GET');
+          const extraDrills = JSON.parse(b64ToUtf8(df.content));
+          if (Array.isArray(extraDrills)) mergeExtraDrills(extraDrills);
         } catch (e) {}
         setCloudBadge('ok', 'Synced');
         if (!quiet) showToast('Synced with Cloud Vault!');
@@ -1107,10 +1313,13 @@
         } catch (e) { if (e.status !== 404) throw e; }
 
         const exportObj = {
-          v: 5, updatedAt: Date.now(),
+          v: 6, updatedAt: Date.now(),
           startDate: state.startDate, pace: state.pace,
-          vidDone: state.vidDone, vidShaky: state.vidShaky, extraDone: state.extraDone,
-          lifeDone: state.lifeDone, prayerDone: state.prayerDone, customLife: state.customLife,
+          vidDone: state.vidDone, vidShaky: state.vidShaky, srs: state.srs || {},
+          drillStats: state.drillStats || { right:0, total:0, seen:{} },
+          extraDone: state.extraDone,
+          lifeDone: state.lifeDone, prayerDone: state.prayerDone,
+          customLife: state.customLife, parkedLife: state.parkedLife || [],
           bDays: state.bDays, notes: state.notes, uwOverrides: state.uwOverrides,
           nbmes: state.nbmes, tsMap: state.tsMap
         };
@@ -1182,7 +1391,7 @@
       const bd = Object.keys(state.bDays||{}).filter(k=>state.bDays[k]).map(Number);
       const nt = {}; Object.entries(state.notes||{}).forEach(([k,v])=>{ if(v&&v.trim()) nt[k]=v; });
       const nb = {}; Object.entries(state.nbmes||{}).forEach(([k,v])=>{ if(v&&(v.done||(v.score&&v.score.trim()))) nb[k]=v; });
-      return { v:5, ts:new Date().toISOString().slice(0,16), sd:state.startDate, pc:state.pace, vd, vs, ed, ld, pd, bd, cl:state.customLife||{}, nt, uw:state.uwOverrides||{}, nb };
+      return { v:6, ts:new Date().toISOString().slice(0,16), sd:state.startDate, pc:state.pace, vd, vs, sr:state.srs||{}, pk:state.parkedLife||[], dr:state.drillStats||{}, ed, ld, pd, bd, cl:state.customLife||{}, nt, uw:state.uwOverrides||{}, nb };
     }
     async function encodeSyncCode() {
       const raw = new TextEncoder().encode(JSON.stringify(buildCompactPayload()));
@@ -1216,6 +1425,9 @@
       Object.entries(p.nt||{}).forEach(([k,v])=>{ state.notes[k]=v; touchKey('nt:'+k); });
       Object.entries(p.uw||{}).forEach(([k,v])=>{ state.uwOverrides[k]=v; touchKey('uw:'+k); });
       Object.entries(p.nb||{}).forEach(([k,v])=>{ state.nbmes[k]=v; touchKey('nb:'+k); });
+      if (p.sr) { if (!state.srs) state.srs={}; Object.entries(p.sr).forEach(([k,v])=>{ state.srs[k]=v; touchKey('sr:'+k); }); }
+      if (Array.isArray(p.pk)) { state.parkedLife = p.pk; touchKey('pk:life'); }
+      if (p.dr && p.dr.total) { state.drillStats = p.dr; touchKey('dr:stats'); }
       save(); generateSchedule(); renderAll();
     }
     async function copySyncCodeOnly() { const c = await encodeSyncCode(); navigator.clipboard?.writeText(c).then(()=>showToast('Sync Code copied!')).catch(()=>prompt('Sync Code:',c)); }
@@ -1244,11 +1456,12 @@
         const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
         let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
         if (isSweet) {
-          if (iso === '2026-12-15') targetMin = 142;
+          if (iso === '2026-12-15') targetMin = 40;
           else if (iso === '2026-12-16') targetMin = 102;
-          else if (iso === '2026-12-17') targetMin = 139;
-          else if (iso === '2026-12-18') targetMin = 132;
-          else if (iso === '2026-12-19') targetMin = 155;
+          else if (iso === '2026-12-17') targetMin = 126;
+          else if (iso === '2026-12-18') targetMin = 115;
+          else if (iso === '2026-12-19') targetMin = 161;
+          else if (iso === '2026-12-20') targetMin = 126;
         } else if (isFast) {
           if (iso === '2026-12-15') targetMin = 220;
           else if (iso === '2026-12-16') targetMin = 130;
@@ -1285,14 +1498,14 @@
         }
         if (isEndo && uwTot === 0) {
           if (iso === '2026-12-16') {
-            extras.push({ id:'bshift_fa1', uwVal:0, dur:45, fa:'330, 335, 344–347, 352–355, 360', p:330, label:'B-Shift Silent FA Task 1: Review ⭐ Thyroid & Adrenals Margins', meta:'No videos! Read orange BnB + purple Board Pearls silently on Tablet' });
-            extras.push({ id:'bshift_fa2', uwVal:0, dur:35, fa:'331, 337–338, 350–351, 357–359', p:331, label:'B-Shift Silent FA Task 2: Pre-Read Pancreas & Diabetes FA', meta:'No videos! Skim tomorrow\x27s Pancreas FA pages on Tablet (halves video effort!)' });
+            extras.push({ id:'bshift_fa1', uwVal:0, dur:35, fa:'330, 335, 344–347, 331, 339', p:330, label:'B-Shift Silent FA Task 1: Thyroid + Adrenal Glands ⭐ Margins + 👁 Veil', meta:'No videos! Use 👁 Veil & ⚡ 60s Drill silently on Tablet — zero blank-page stress!' });
+            extras.push({ id:'bshift_fa2', uwVal:0, dur:30, fa:'339, 352–355, 338', p:352, label:'B-Shift Silent FA Task 2: Pre-Read Adrenal Path & Insulin FA', meta:'No videos! Skim tomorrow\x27s Adrenal/Insulin FA pages on Tablet (halves video effort!)' });
           } else if (iso === '2026-12-15') {
-            extras.push({ id:'recall', uwVal:0, dur:15, fa:'330, 344–347', p:330, label:'15m Blank-Page Thyroid Recall (Before Shift C Nap)', meta:'Close FA & sketch Thyroid axis + Hyper/Hypo traps — then nap 7:20–9:00 PM!' });
+            extras.push({ id:'recall', uwVal:0, dur:10, fa:'330, 335', p:330, label:'5m Exclusion Drill: Thyroid Basics & Labs (Before Shift C Nap)', meta:'Tap ⚡ 60s Drill (5 MCQs — NO blank-page essay!) → then nap 7:20–9:00 PM!' });
           } else if (finishedEndoToday) {
-            extras.push({ id:'recall', uwVal:0, dur:30, fa:'330–361', p:330, label:'30m Full Endocrinology Visual Map Scan', meta:'🏆 30/30 Endo done! Rapid scan of FA pp. 330–361 — UWorld unlocks tomorrow!' });
+            extras.push({ id:'recall', uwVal:0, dur:20, fa:'330–361', p:330, label:'20m Full Endocrinology Exclusion Drill & ⭐ Margin Scan', meta:'🏆 30/30 Endo done! Sweep all 45 Endo MCQs — UWorld unlocks tomorrow!' });
           } else {
-            extras.push({ id:'recall', uwVal:0, dur:15, label:'15m Blank-Page Visual Recall', meta:'Close FA & sketch today\x27s key pathways from memory' });
+            extras.push({ id:'recall', uwVal:0, dur:10, label:'10m Recognition & Exclusion Sweep (No Essay Recall!)', meta:'Scan today\x27s ⭐ margin bold/red traps + tap ⚡ 60s Drill' });
           }
         }
         days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type, phase, vids:picked, mins:pickedMin, uwPulls, uwTot, extras });
@@ -1421,6 +1634,7 @@
       img.style.height = 'auto';
       stage.scrollTop = 0;
       stage.scrollLeft = Math.round(cssW * scrollFracX);
+      positionFaVeil();
     }
 
     async function renderPdfFallbackPage(faPage) {
@@ -1458,6 +1672,7 @@
       canvas.style.display = 'block';
       await page.render({ canvasContext: canvas.getContext('2d', { alpha:false }), viewport: vp }).promise;
       stage.scrollTop = 0; stage.scrollLeft = Math.round(cssW * scrollFracX);
+      positionFaVeil();
       return true;
     }
 
@@ -1586,6 +1801,361 @@
     }
 
     // =========================================================================
+    // AUTOMATIC 1-3-7-21 SPACED REPETITION ENGINE + VEIL + EXCLUSION MCQ DRILL
+    // =========================================================================
+    const SRS_INTERVALS = [1, 3, 7, 21]; // R1:+1d, R2:+3d, R3:+7d, R4:+21d -> stage 4 = Mastered!
+    const SRS_LABELS = ['R1 · +1d', 'R2 · +3d', 'R3 · +7d', 'R4 · +21d', '🏆 Mastered'];
+    let DRILL_BANK = [{"id":"e01","vid":"v1","fa":"330","p":330,"topic":"Thyroid","q":"14yo girl develops a painless midline base-of-tongue mass at puberty with ↑ TSH and mild fatigue. What is the CRITICAL step before any surgical removal?","opts":["Confirm a normal cervical thyroid via neck US/scintigraphy (or treat with levothyroxine)","Immediate surgical excision to rule out squamous cell carcinoma","Fine-needle aspiration followed by radioactive iodine ablation","Empiric oral antibiotics for infected branchial cleft cyst"],"ans":0,"hook":"Lingual thyroid is often the patient's ONLY functional thyroid tissue — excising it causes permanent hypothyroidism; levothyroxine suppresses TSH and shrinks it!","ex":["Correct! Always confirm a normal neck thyroid before excising a lingual thyroid or thyroglossal cyst.","Immediate excision risks removing the sole thyroid gland in the body.","FNA/RAI is not first-line before confirming cervical thyroid presence.","Branchial cleft cysts are LATERAL neck masses (anterior to SCM), not midline tongue base."]},{"id":"e02","vid":"v1","fa":"330","p":330,"topic":"Thyroid","q":"After thyroidectomy, a singer cannot hit high notes (weak vocal cord tension) due to accidental ligation of the superior thyroid artery. Which nerve was injured?","opts":["External branch of the superior laryngeal nerve (cricothyroid)","Recurrent laryngeal nerve (posterior cricoarytenoid)","Glossopharyngeal nerve (stylopharyngeus)","Hypoglossal nerve (intrinsic tongue muscles)"],"ans":0,"hook":"Superior thyroid artery (1st branch of ECA) runs right beside the external branch of SLN → cricothyroid muscle (pitch tension).","ex":["Correct! Superior thyroid a. = external SLN (high pitch); Inferior thyroid a. = RLN (hoarseness).","RLN runs with the INFERIOR thyroid artery (branch of thyrocervical trunk) and causes hoarseness.","CN IX is not adjacent to the superior thyroid pedicle.","CN XII travels much higher along the hyoglossus muscle."]},{"id":"e03","vid":"v2","fa":"335","p":335,"topic":"Thyroid","q":"A healthy 10-week pregnant woman has ↑ Total T4, ↑ TBG, NORMAL Free T4, and mildly ↓ TSH (no tremor or goiter). Best explanation?","opts":["Estrogen slows TBG clearance (↑ Total T4, normal Free T4) + β-hCG weakly stimulates TSH receptors","Early Graves disease requiring immediate methimazole","Central hypothyroidism from pituitary compression","Exogenous levothyroxine overdose"],"ans":0,"hook":"Estrogen ↑ TBG → ↑ Total T4 with NORMAL Free T4 (euthyroid!); early pregnancy β-hCG shares an α-subunit with TSH → mild physiologic ↓ TSH.","ex":["Correct! Free T4 stays normal in pregnancy TBG elevation — no antithyroid drug needed.","Graves causes elevated FREE T4/T3 and clinical hyperthyroidism (and PTU, not methimazole, is used in 1st trimester).","Central hypothyroidism lowers Free T4.","Exogenous T4 overdose would elevate Free T4."]},{"id":"e04","vid":"v2","fa":"335","p":335,"topic":"Thyroid","q":"A patient has BOTH ↑ TSH and ↑ Free T4. Which finding points to a TSH-secreting pituitary adenoma rather than thyroid hormone receptor resistance?","opts":["Elevated free α-subunit and pituitary mass on MRI","Autosomal dominant family history with normal MRI","Low serum thyroglobulin with absent RAIU","Positive anti-TPO antibodies with tender gland"],"ans":0,"hook":"Both TSH-oma and TH resistance show ↑ TSH + ↑ Free T4, but TSH-oma secretes excess free α-subunit + shows a pituitary adenoma on MRI.","ex":["Correct! Elevated α-subunit + sellar mass distinguishes TSH-oma from receptor resistance.","Family history + normal MRI favors thyroid hormone receptor resistance (TRβ mutation).","Low thyroglobulin + low RAIU = factitious exogenous T4 intake (which suppresses TSH!).","Anti-TPO = Hashimoto (high TSH, LOW Free T4)."]},{"id":"e05","vid":"v2","fa":"328","p":328,"topic":"Thyroid","q":"A patient with a previously normal thyroid on amiodarone develops hyperthyroidism. RAIU is near-zero; Color Doppler US shows ↓ vascularity. Diagnosis & treatment?","opts":["Type 2 amiodarone destructive thyroiditis → Glucocorticoids","Type 1 amiodarone Jod-Basedow → Methimazole","Graves disease → Radioactive iodine","Wolff-Chaikoff effect → Levothyroxine"],"ans":0,"hook":"RAIU is useless on amiodarone (iodine blocks it) → Color Doppler US splits Type 1 (↑ flow → thionamides) vs Type 2 (↓ flow destructive → steroids!).","ex":["Correct! Type 2 = direct toxicity in a normal gland → ↓ Doppler flow → Glucocorticoids.","Type 1 occurs in pre-existing thyroid disease (MNG/Graves) and shows ↑ Doppler vascularity.","Graves would show markedly increased vascularity and TSH-R antibodies.","Wolff-Chaikoff causes HYPOthyroidism, not hyperthyroidism."]},{"id":"e06","vid":"v3","fa":"344, 346","p":346,"topic":"Thyroid","q":"76yo man presents with new-onset atrial fibrillation and 10 lb weight loss, but NO tremor, NO anxiety, and NO lid lag. What lab test is mandatory?","opts":["Serum TSH (apathetic thyrotoxicosis in elderly)","24-hour urine 5-HIAA only","Serum calcitonin before ordering TSH","Skip thyroid labs because hyperthyroidism always causes tremor"],"ans":0,"hook":"ALWAYS check TSH in ANY new-onset A-fib! Elderly patients often have 'apathetic thyrotoxicosis' (A-fib + weight loss/depression WITHOUT tremor).","ex":["Correct! New-onset A-fib is a classic mandatory TSH workup rule.","5-HIAA is for carcinoid syndrome (flushing/diarrhea/right-sided heart lesions).","Calcitonin is for medullary thyroid cancer, not A-fib workup.","Classic exam trap: elderly hyperthyroid patients frequently lack adrenergic symptoms."]},{"id":"e07","vid":"v3","fa":"346","p":346,"topic":"Thyroid","q":"A hyperthyroid patient has ↓ TSH, ↑ Free T4, ↓ RAIU, a painless normal-sized gland, and LOW serum thyroglobulin. Most likely cause?","opts":["Exogenous (factitious) thyroid hormone intake","Graves disease","Subacute granulomatous (de Quervain) thyroiditis","Struma ovarii (ovarian teratoma)"],"ans":0,"hook":"Low RAIU + LOW thyroglobulin = exogenous thyroid hormone (suppressed endogenous gland makes no Tg!); thyroiditis spills HIGH Tg!","ex":["Correct! Exogenous T4 suppresses TSH and endogenous thyroglobulin synthesis.","Graves has HIGH diffuse RAIU and high thyroglobulin.","De Quervain is painful/tender and releases HIGH thyroglobulin from damaged follicles.","Struma ovarii produces endogenous thyroid hormone → HIGH thyroglobulin (with low neck RAIU)."]},{"id":"e08","vid":"v4","fa":"344","p":344,"topic":"Thyroid","q":"A 52yo woman has proximal muscle weakness, elevated serum CK, unexplained hyponatremia (Na⁺ 129), and newly elevated LDL cholesterol. Best single screening test?","opts":["Serum TSH (hypothyroid myopathy + ↓ LDL receptors + baroreceptor ADH)","Anti-Jo-1 antibody only","Plasma renin activity","Serum parathyroid hormone"],"ans":0,"hook":"Up to 90% of hypothyroid patients have ↑ CK! Hypothyroidism ALSO causes ↑ LDL (↓ hepatic LDL-R transcription) and hyponatremia (↓ CO → ADH).","ex":["Correct! Always check TSH in unexplained ↑ CK, unexplained hyponatremia, or new hyperlipidemia.","Polymyositis doesn't explain new hyponatremia and hypercholesterolemia together.","Aldosterone/renin issues don't cause ↑ CK and hyperlipidemia.","PTH abnormalities affect Ca²⁺/PO₄³⁻, not LDL + Na⁺ + CK triad."]},{"id":"e09","vid":"v4","fa":"345","p":345,"topic":"Thyroid","q":"2 weeks after a URI, a 34yo woman develops jaw-radiating neck pain, a very tender thyroid, ↑ ESR, ↑ Free T4, ↓ TSH, and ↓ RAIU. First-line management?","opts":["NSAIDs (plus β-blocker if symptomatic) — self-limited de Quervain thyroiditis","Methimazole to block new hormone synthesis","Total thyroidectomy","IV cefepime for bacterial abscess"],"ans":0,"hook":"Subacute (de Quervain) thyroiditis = painful post-viral gland + ↑ ESR + ↓ RAIU (leaking preformed hormone, so thionamides DO NOT WORK!).","ex":["Correct! Self-limited granulomatous inflammation — treat pain with NSAIDs (steroids if severe).","Thionamides only block NEW synthesis; here preformed hormone is leaking from damaged follicles.","Surgery is unnecessary for a self-limited viral thyroiditis.","Painful post-viral + multinucleated giant cells = de Quervain, not suppurative bacterial infection."]},{"id":"e10","vid":"v5","fa":"347","p":347,"topic":"Thyroid","q":"Thyroid nodule FNA shows empty-appearing 'Orphan Annie-eye' nuclei, nuclear grooves, and psammoma bodies. How does this cancer typically spread?","opts":["Lymphatic spread to cervical lymph nodes (Papillary carcinoma)","Hematogenous spread to lung and bone without lymph node involvement","Direct amyloid deposition from parafollicular C-cells","Rapid local tracheal invasion in an elderly patient with 6-month survival"],"ans":0,"hook":"Papillary thyroid cancer = most common, best prognosis, Orphan Annie eyes + psammoma bodies + RET/PTC or BRAF, spreads via LYMPHATICS.","ex":["Correct! Papillary spreads via lymphatics (vs Follicular = hematogenous!).","Hematogenous spread + capsular/vascular invasion is classic for FOLLICULAR carcinoma.","Amyloid/calcitonin from C-cells describes MEDULLARY carcinoma.","Rapid aggressive tracheal invasion describes ANAPLASTIC carcinoma."]},{"id":"e11","vid":"v5","fa":"347","p":347,"topic":"Thyroid","q":"A 40yo man with a thyroid nodule has ↑ serum calcitonin and Congo red-positive amyloid on biopsy. What MUST be ruled out BEFORE thyroidectomy?","opts":["Pheochromocytoma (MEN 2A/2B — RET proto-oncogene)","Insulinoma (MEN 1)","Primary hyperaldosteronism","Cushing disease"],"ans":0,"hook":"Medullary thyroid carcinoma → ALWAYS screen for Pheochromocytoma (plasma metanephrines) BEFORE surgery to prevent fatal intraoperative hypertensive crisis!","ex":["Correct! Undiagnosed pheo during anesthesia can trigger catastrophic catecholamine crisis.","Insulinoma belongs to MEN 1 (3 P's: Parathyroid, Pancreas, Pituitary).","Conn syndrome is not part of MEN 2.","Cushing disease is not linked to medullary thyroid carcinoma."]},{"id":"e12","vid":"v6","fa":"331","p":331,"topic":"Adrenals","q":"Which statement accurately describes adrenal venous drainage and adrenal medulla innervation?","opts":["Left adrenal vein → left renal vein; medulla driven by preganglionic sympathetic ACh (nicotinic R)","Right adrenal vein → right renal vein; medulla driven by postganglionic NE","Left adrenal vein → directly into IVC; medulla driven by parasympathetic vagus","Both adrenal veins drain into the portal vein; medulla driven by ACTH"],"ans":0,"hook":"Asymmetric veins: Left adrenal v. → Left renal v. → IVC (Right → directly into IVC). Chromaffin cells act like modified postganglionic sympathetic neurons (receive ACh via nicotinic R).","ex":["Correct! Left → left renal vein; Right → straight into IVC; preganglionic ACh → nicotinic R.","Right adrenal vein drains directly into the IVC, and medulla receives preganglionic ACh, not NE.","Reversed veins, and medulla has sympathetic (not parasympathetic) innervation.","Adrenal veins are systemic (IVC), not portal, and ACTH controls the cortex."]},{"id":"e13","vid":"v6","fa":"339","p":339,"topic":"Adrenals","q":"ACTH stimulates which rate-limiting step of adrenal steroidogenesis, whereas Angiotensin II specifically activates which enzyme?","opts":["ACTH → Cholesterol desmolase; Ang II → Aldosterone synthase","ACTH → 21-hydroxylase; Ang II → 17α-hydroxylase","ACTH → Aromatase; Ang II → 11β-hydroxylase","ACTH → 11β-HSD2; Ang II → Cholesterol desmolase"],"ans":0,"hook":"ACTH drives cholesterol desmolase (cholesterol → pregnenolone, rate-limiting); Ang II drives aldosterone synthase in zona glomerulosa.","ex":["Correct! Classic high-yield enzyme regulation pair.","Neither 21-OH nor 17α-OH is the rate-limiting step driven by ACTH/Ang II.","Aromatase converts androgens to estrogens (gonads/adipose).","11β-HSD2 converts cortisol to inactive cortisone in renal tubules."]},{"id":"e14","vid":"v7","fa":"352","p":352,"topic":"Adrenals","q":"Patient with central obesity, purple striae, and ↑ 24h urine cortisol has HIGH ACTH. Low-dose dex fails to suppress cortisol, but HIGH-dose dex suppresses cortisol >50%. Source?","opts":["Pituitary ACTH-secreting adenoma (Cushing disease)","Small cell lung carcinoma (Ectopic ACTH)","Cortisol-secreting adrenal adenoma","Exogenous prednisone use"],"ans":0,"hook":"High ACTH + suppresses on HIGH-dose dex = Pituitary Cushing disease (pituitary retains partial negative feedback; ectopic tumors DO NOT!).","ex":["Correct! Pituitary adenomas still partially respond to high-dose dexamethasone suppression.","Ectopic ACTH (e.g. SCLC) shows NO suppression even on high-dose dexamethasone.","Adrenal adenoma suppresses endogenous ACTH → LOW ACTH.","Exogenous steroids suppress ACTH (and endogenous cortisol on standard assay)."]},{"id":"e15","vid":"v7","fa":"352","p":352,"topic":"Adrenals","q":"A 62yo smoker presents with rapid weight loss, severe hypokalemia, hyperpigmentation, ↑ cortisol, very high ACTH, and NO suppression on high-dose dexamethasone. Most likely cause?","opts":["Ectopic ACTH secretion (Small cell lung cancer)","Pituitary microadenoma","Primary hyperaldosteronism","Bilateral adrenal hyperplasia with suppressed ACTH"],"ans":0,"hook":"Smoker + rapid catabolism + severe ↓ K⁺ (cortisol overwhelms renal 11β-HSD2!) + ↑↑ ACTH + NO high-dose dex suppression = Ectopic ACTH (SCLC)!","ex":["Correct! Ectopic ACTH fails high-dose dex suppression and often causes dramatic hypokalemia & hyperpigmentation.","Pituitary microadenoma suppresses >50% with high-dose dexamethasone.","Conn syndrome has normal cortisol and normal ACTH.","ACTH-independent adrenal hyperplasia has LOW ACTH."]},{"id":"e16","vid":"v8","fa":"353","p":353,"topic":"Adrenals","q":"A 38yo woman has fatigue, orthostatic hypotension, hyperpigmented palmar creases, Na⁺ 128, and K⁺ 5.9. Why is K⁺ high AND skin hyperpigmented?","opts":["Primary adrenal insufficiency (Addison): ↓ aldosterone (↑ K⁺) + ↑ POMC/ACTH → ↑ α-MSH","Secondary (pituitary) adrenal insufficiency","Abrupt cessation of chronic oral prednisone","SIADH from lung carcinoma"],"ans":0,"hook":"ONLY Primary AI has hyperpigmentation (↑ POMC → ACTH + MSH) AND hyperkalemia (lost zona glomerulosa/aldosterone). Secondary AI spares BOTH!","ex":["Correct! Primary gland failure knocks out cortisol + aldosterone and drives POMC/MSH sky-high.","Secondary AI has LOW ACTH (no hyperpigmentation) and intact RAAS/aldosterone (normal K⁺).","Exogenous steroid withdrawal is tertiary/secondary AI → low ACTH, normal K⁺, no hyperpigmentation.","SIADH is euvolemic with normal K⁺ and no hyperpigmentation."]},{"id":"e17","vid":"v8","fa":"353","p":353,"topic":"Adrenals","q":"A patient with lupus stops chronic high-dose prednisone cold turkey and develops hypotension and hypoglycemia. What do you expect for serum K⁺ and skin pigmentation?","opts":["Normal serum K⁺ and NO hyperpigmentation (RAAS intact, ACTH suppressed)","Severe hyperkalemia and bronze buccal mucosa","Severe hypokalemia and purple abdominal striae","Hypernatremia and markedly elevated ACTH"],"ans":0,"hook":"Chronic steroids suppress CRH/ACTH → adrenal fasciculata atrophies (low cortisol), BUT Angiotensin II keeps zona glomerulosa/aldosterone alive (normal K⁺)!","ex":["Correct! Secondary/tertiary AI spares aldosterone (RAAS-driven) and has LOW ACTH (no MSH).","Hyperkalemia + hyperpigmentation only occur in PRIMARY adrenal insufficiency.","Hypokalemia + purple striae reflect excess glucocorticoid/mineralocorticoid, not withdrawal.","ACTH is suppressed, not elevated, after chronic exogenous steroid use."]},{"id":"e18","vid":"v9","fa":"354","p":354,"topic":"Adrenals","q":"A 45yo man has resistant HTN, K⁺ 3.0, metabolic alkalosis, NO leg edema, ↑ plasma aldosterone, and ↓ plasma renin activity (PAC/PRA > 20). Why is there NO edema?","opts":["Primary hyperaldosteronism (Conn) — 'aldosterone escape' via ↑ ANP & pressure natriuresis","Renal artery stenosis with secondary hyperaldosteronism","Heart failure activating RAAS","Nephrotic syndrome with hypoalbuminemia"],"ans":0,"hook":"Conn syndrome = ↑ PAC, ↓ PRA (>20), HTN, ↓ K⁺, metabolic alkalosis, and NO edema (volume expansion triggers ANP → renal Na⁺/H₂O escape!).","ex":["Correct! Aldosterone escape prevents pitting edema in primary hyperaldosteronism.","Renal artery stenosis causes HIGH renin (↑ PAC, ↑ PRA).","Heart failure causes HIGH renin and pitting edema.","Nephrotic syndrome causes severe pitting edema and proteinuria."]},{"id":"e19","vid":"v9","fa":"354","p":354,"topic":"Adrenals","q":"A patient eating huge amounts of black licorice has HTN, K⁺ 2.9, metabolic alkalosis, LOW aldosterone, and LOW renin. Mechanism?","opts":["Glycyrrhetinic acid inhibits 11β-HSD2 → cortisol activates mineralocorticoid receptors","Autonomous aldosterone-secreting adrenal adenoma","Juxtaglomerular cell renin-secreting tumor","Activating mutation of adrenal aldosterone synthase"],"ans":0,"hook":"BOTH PAC ↓ and PRA ↓ with HTN + ↓ K⁺ = Apparent Mineralocorticoid Excess (licorice inhibiting 11β-HSD2, or Liddle ENaC gain-of-function)!","ex":["Correct! Normally 11β-HSD2 inactivates cortisol to cortisone in the kidney; blocking it lets cortisol mimic aldosterone.","Adrenal adenoma causes HIGH aldosterone (↑ PAC, ↓ PRA).","Reninoma causes HIGH renin and HIGH aldosterone.","Aldosterone synthase overactivity causes HIGH aldosterone."]},{"id":"e20","vid":"v10","fa":"355","p":355,"topic":"Adrenals","q":"A patient with episodic headaches, sweating, palpitations, BP 210/115, and ↑ plasma metanephrines is scheduled for adrenalectomy. Which medication MUST be started FIRST?","opts":["Irreversible α-blocker (phenoxybenzamine) BEFORE any β-blocker","Non-selective β-blocker (propranolol) alone first","IV furosemide to deplete intravascular volume","Immediate surgical resection without medical prep"],"ans":0,"hook":"Pheochromocytoma rule: ALWAYS α-block FIRST (phenoxybenzamine) THEN β-block — giving β-blocker first blocks β₂ vasodilation → unopposed α₁ crisis!","ex":["Correct! α-blockade first (+ fluids/salt), then β-blockade for reflex tachycardia.","β-blocker first is a classic lethal USMLE trap (unopposed α₁ vasoconstriction).","Pheo patients are already volume-contracted; diuretics worsen post-op hypotension.","Unprepared surgery causes fatal intraoperative catecholamine storm."]},{"id":"e21","vid":"v11","fa":"339","p":339,"topic":"Adrenals","q":"A newborn 46,XX infant has ambiguous genitalia, vomiting, hypotension, Na⁺ 124, K⁺ 6.3, and markedly elevated 17-hydroxyprogesterone. Deficient enzyme?","opts":["21-hydroxylase (most common CAH — salt-wasting + virilization)","11β-hydroxylase","17α-hydroxylase","5α-reductase"],"ans":0,"hook":"21-OH deficiency (90% of CAH) = ↓ cortisol + ↓ aldosterone (HYPOTENSION, ↓ Na⁺, ↑ K⁺) + ↑ androgens (ambiguous XX) + ↑ 17-OHP (newborn heel-stick!).","ex":["Correct! Hypotension + ↑ K⁺ + virilization + ↑ 17-OHP = classic 21-OH deficiency.","11β-OH deficiency causes HYPERTENSION and ↓ K⁺ (from excess 11-deoxycorticosterone).","17α-OH deficiency causes HYPERTENSION, ↓ K⁺, and NO virilization (↓ sex steroids).","5α-reductase deficiency affects 46,XY males without adrenal salt-wasting."]},{"id":"e22","vid":"v11","fa":"339","p":339,"topic":"Adrenals","q":"A 46,XX child has ambiguous genitalia, HYPERTENSION, hypokalemia, and elevated 11-deoxycorticosterone. Deficient enzyme?","opts":["11β-hydroxylase (weak mineralocorticoid 11-DOC accumulates → HTN + ↓ K⁺)","21-hydroxylase","17α-hydroxylase","Cholesterol desmolase"],"ans":0,"hook":"CAH quick split: BOTH 21-OH and 11β-OH virilize XX girls, EXCEPT 11β-OH causes HYPERTENSION + ↓ K⁺ (11-DOC mimics aldosterone)!","ex":["Correct! '11' ends in '1' → HTN (11-DOC acts like aldosterone) + virilization.","21-OH deficiency causes hypotension and hyperkalemia (salt-wasting).","17α-OH causes HTN + ↓ K⁺, but blocks androgen synthesis (NO virilization in XX!).","Desmolase deficiency eliminates ALL steroids (salt-wasting + no virilization)."]},{"id":"e23","vid":"v12","fa":"338","p":338,"topic":"Pancreas","q":"Which tissues rely on INSULIN-DEPENDENT GLUT4 translocation to take up glucose?","opts":["Skeletal muscle and adipose tissue","Brain neurons and erythrocytes (RBCs)","Hepatocytes and pancreatic β-cells","Small intestinal brush border (fructose absorption)"],"ans":0,"hook":"GLUT4 = ONLY insulin-dependent transporter (Skeletal muscle + Adipose — also mobilized by exercise!). Brain/RBCs = GLUT1/3; Liver/β-cell = GLUT2.","ex":["Correct! Insulin (and exercise) recruits GLUT4 vesicles to muscle & fat membranes.","Brain/RBCs use insulin-independent GLUT1/GLUT3 so the brain never starves.","Liver & β-cells use bidirectional, insulin-independent GLUT2 (glucose sensor!).","Intestinal fructose uses GLUT5."]},{"id":"e24","vid":"v13","fa":"337","p":337,"topic":"Pancreas","q":"During fasting, glucagon rapidly mobilizes liver glycogen into blood glucose, yet CANNOT trigger glycogen breakdown in skeletal muscle. Why?","opts":["Skeletal muscle lacks glucagon receptors (and lacks glucose-6-phosphatase)","Glucagon activates Gi GPCRs in skeletal muscle","Skeletal muscle has no glycogen phosphorylase","Glucagon only binds nuclear receptors inside liver cells"],"ans":0,"hook":"Glucagon (single chain, Gs → ↑ cAMP) acts on LIVER (not skeletal muscle — NO glucagon receptors on muscle! Muscle uses epinephrine/AMP instead).","ex":["Correct! Skeletal muscle has NO glucagon receptors and keeps its glycogen for local ATP.","Glucagon uses Gs (↑ cAMP), never Gi.","Skeletal muscle definitely has glycogen phosphorylase (activated by Epi/Ca²⁺/AMP).","Glucagon is a peptide hormone acting on cell-surface Gs GPCRs."]},{"id":"e25","vid":"v13","fa":"357","p":357,"topic":"Pancreas","q":"A 52yo man has Whipple triad during a 72-hour fast: glucose 40, ↑ insulin, ↑ C-peptide, ↑ proinsulin, and negative sulfonylurea screen. Diagnosis?","opts":["Insulinoma (endogenous β-cell tumor — ↑ insulin + ↑ C-peptide)","Surreptitious exogenous insulin injection","Sulfonylurea ingestion","Glucagonoma"],"ans":0,"hook":"Exogenous insulin has LOW C-peptide! ↑ Insulin + ↑ C-peptide splits into Insulinoma (negative SU screen) vs Sulfonylurea (positive SU screen).","ex":["Correct! Endogenous proinsulin cleavage releases 1:1 insulin + C-peptide.","Exogenous insulin vials contain NO C-peptide → ↑ insulin, ↓ C-peptide!","Sulfonylurea also raises C-peptide, but the sulfonylurea toxicology screen is negative here.","Glucagonoma causes HYPERglycemia + necrolytic migratory erythema rash."]},{"id":"e26","vid":"v14","fa":"351","p":351,"topic":"Pancreas","q":"A teen arrives in DKA (pH 7.18, glucose 520) with a NORMAL serum K⁺ of 4.3 mEq/L. What is true about total body K⁺ and treatment?","opts":["Total body K⁺ is DEPLETED — give K⁺ with IV fluids/insulin to prevent fatal hypokalemia","Total body K⁺ is normal — withhold K⁺ completely","Give IV bicarbonate immediately to lower serum K⁺","Total body K⁺ is overloaded — give sodium polystyrene sulfonate"],"ans":0,"hook":"DKA K⁺ trap: Osmotic diuresis depletes TOTAL body K⁺, while acidosis + lack of insulin shift K⁺ OUT of cells so serum K⁺ looks normal/high! IV insulin crashes serum K⁺!","ex":["Correct! Always replete K⁺ in DKA (once K⁺ < 5.3 & urine output confirmed) because insulin drives K⁺ back intracellularly.","Withholding K⁺ when serum K⁺ is 4.3 leads to life-threatening hypokalemia + arrhythmia once insulin starts.","Bicarbonate is avoided unless pH < 6.9 and worsens hypokalemia/cerebral edema risk.","Total body K⁺ is severely depleted, never overloaded."]},{"id":"e27","vid":"v14","fa":"351","p":351,"topic":"Pancreas","q":"A DKA patient develops fever, severe facial pain, headache, and a black necrotic eschar on the nasal turbinate. Cause?","opts":["Mucormycosis (Rhizopus/Mucor — broad non-septate hyphae branching at 90°)","Aspergillus fumigatus (septate 45° branching)","Osmotic cerebral edema from rapid IV fluids","Streptococcus pneumoniae sinusitis"],"ans":0,"hook":"DKA + black necrotic nasal/palatal eschar + CN palsy = Rhinocerebral Mucormycosis (Rhizopus thrives in acidic, ketone-rich, ↑ free-iron blood!).","ex":["Correct! Broad, non-septate 90° hyphae invading vessels → rapid necrotic eschar; treat with amphotericin B + surgical debridement.","Aspergillus has narrow septate hyphae at 45° acute angles (classic in neutropenia, not DKA eschar).","Cerebral edema causes diffuse AMS in children during fluid rehydration, not a black nasal eschar.","Pneumococcal sinusitis does not produce black vascular-invasion eschar."]},{"id":"e28","vid":"v15","fa":"351","p":351,"topic":"Pancreas","q":"A 70yo man with T2DM presents obtunded with glucose 860, serum osmolarity 350, pH 7.39, and NO serum ketones. Why did he NOT develop ketoacidosis?","opts":["Residual endogenous insulin is sufficient to suppress lipolysis and ketogenesis (HHS)","Type 2 diabetics lack hepatic HMG-CoA synthase","Severe dehydration blocks ketone detection on labs","Glucagon levels are undetectable in elderly patients"],"ans":0,"hook":"HHS vs DKA: It takes VERY little insulin to inhibit adipose HSL/lipolysis — T2DM patients have enough residual insulin to block ketones, yet hyperglycemia climbs >600!","ex":["Correct! Residual insulin prevents lipolysis → no ketogenesis, only extreme hyperosmolarity & dehydration.","T2DM patients have normal liver ketogenic enzymes (and CAN get DKA under severe stress or SGLT2i).","Dehydration does not hide serum ketones.","Glucagon is elevated, not absent, in HHS."]},{"id":"e29","vid":"v16","fa":"358","p":358,"topic":"Pancreas","q":"Why do rapid-acting insulin analogs (lispro, aspart, glulisine) work within 15 minutes compared to SubQ Regular insulin (30–60 min)?","opts":["Amino acid substitutions prevent hexamer clumping → rapid monomer absorption","They are bound to protamine crystals for instant diffusion","They precipitate at body pH into a subcutaneous depot","They are the ONLY insulins safe for IV administration"],"ans":0,"hook":"SubQ Regular clumps into 6-molecule hexamers (slow); rapid analogs stay MONOMERS (fast!). Regular is the classic IV insulin for DKA/hyperkalemia.","ex":["Correct! Monomeric rapid analogs absorb immediately right before meals.","Protamine crystals describe intermediate-acting NPH (slow, 4–8h peak).","Acidic solution precipitating at body pH describes long-acting Glargine (peakless 24h).","Regular insulin (not rapid analogs) is the classic IV formulation."]},{"id":"e30","vid":"v17","fa":"359","p":359,"topic":"Pancreas","q":"A T2DM patient also has HFrEF (EF 30%). Which diabetes drug class REDUCES heart failure mortality, and which class is CONTRAINDICATED because it worsens HF?","opts":["Give SGLT2 inhibitor (empagliflozin); AVOID Thiazolidinediones (pioglitazone)","Give Pioglitazone; AVOID SGLT2 inhibitors","Give Glyburide; AVOID Metformin in all HF regardless of stability","Give Acarbose; AVOID GLP-1 agonists"],"ans":0,"hook":"Cardio-Endo Gold: SGLT2i are HFrEF GDMT (↓ HF hospitalization & mortality even without DM!); TZDs activate renal PPAR-γ → Na⁺/H₂O retention → worsen HF!","ex":["Correct! SGLT2i protect heart & kidney; TZDs cause fluid retention/edema/HF exacerbation.","Completely backwards — TZDs are contraindicated in NYHA Class III/IV HF.","Sulfonylureas add weight/hypoglycemia without HF mortality benefit.","Acarbose only blunts postprandial GI glucose spikes (causes flatulence)."]},{"id":"e31","vid":"v17","fa":"359","p":359,"topic":"Pancreas","q":"A first-line T2DM drug inhibits mitochondrial ETC Complex I, activates AMPK (↓ gluconeogenesis), is weight-neutral/loss, and risks lactic acidosis if eGFR < 30. Drug?","opts":["Metformin","Glimepiride","Semaglutide","Sitagliptin"],"ans":0,"hook":"Metformin = inhibits ETC Complex I → ↑ AMP → AMPK (↓ hepatic gluconeogenesis, ↑ insulin sensitivity); contraindicated in severe renal failure (lactic acidosis!).","ex":["Correct! First-line T2DM, β-cell independent, watch for GI upset, B12 deficiency, and lactic acidosis in severe CKD.","Glimepiride (sulfonylurea) closes β-cell K⁺-ATP channels → weight gain & hypoglycemia.","Semaglutide is a SubQ GLP-1 agonist (delays gastric emptying, ↓ appetite, watch MTC/pancreatitis).","Sitagliptin is an oral DPP-4 inhibitor (weight neutral, minimal hypo, no lactic acidosis)."]},{"id":"e32","vid":"v18","fa":"648, 673","p":648,"topic":"Repro Endo","q":"Continuous (non-pulsatile) leuprolide (GnRH agonist) is given to a man with metastatic prostate cancer. Expected effect after the initial flare?","opts":["Downregulates pituitary GnRH receptors → ↓ LH/FSH → ↓ testosterone","Sustained increase in LH, FSH, and testosterone","Direct blockade of androgen receptors in prostate tissue","Inhibition of 5α-reductase conversion to DHT"],"ans":0,"hook":"Pulsatile GnRH = fertility (↑ LH/FSH); CONTINUOUS GnRH (leuprolide) = receptor downregulation → medical castration (prostate Ca, endometriosis, precocious puberty)!","ex":["Correct! Always co-administer flutamide initially to block the transient testosterone flare.","Sustained ↑ LH/FSH only happens with PULSATILE GnRH administration.","Androgen receptor blockade is the mechanism of flutamide/enzalutamide.","5α-reductase inhibition is finasteride (BPH/alopecia)."]},{"id":"e33","vid":"v19","fa":"647, 653","p":653,"topic":"Repro Endo","q":"In male reproductive physiology, which pairing of gonadotropin, target cell, and primary product is CORRECT?","opts":["LH → Leydig cells (testosterone); FSH → Sertoli cells (ABP, inhibin B, aromatase)","FSH → Leydig cells (testosterone); LH → Sertoli cells (inhibin B)","LH → Sertoli cells (sperm maturation); FSH → Leydig cells (DHT)","Prolactin → Leydig cells (testosterone); ACTH → Sertoli cells (ABP)"],"ans":0,"hook":"Easy memory anchor: 'L'H stimulates 'L'eydig cells (Testosterone); 'F'SH stimulates 'S'ertoli cells (Sperm support, ABP, Inhibin B)!","ex":["Correct! LH→Leydig (testosterone), FSH→Sertoli (ABP keeps local testosterone high for spermatogenesis).","Swapped — LH acts on Leydig, FSH acts on Sertoli.","Swapped, and DHT is formed peripherally by 5α-reductase.","High prolactin actually INHIBITS GnRH → hypogonadism."]},{"id":"e34","vid":"v20","fa":"648","p":648,"topic":"Repro Endo","q":"In the ovarian two-cell model of estrogen synthesis, which cell converts cholesterol into androstenedione (under LH) and which cell aromatizes it to estradiol (under FSH)?","opts":["Theca interna (LH → androgens) → Granulosa cells (FSH → aromatase → estradiol)","Granulosa cells (LH → androgens) → Theca interna (FSH → estradiol)","Corpus albicans (LH) → Theca externa (FSH)","Oocyte directly synthesizes estradiol via desmolase"],"ans":0,"hook":"Two-cell model: Theca (LH → androgens, like Leydig!) hands androgens to Granulosa (FSH → aromatase → estradiol, like Sertoli!).","ex":["Correct! Theca = LH/androgens (explains ↑ LH:FSH → hyperandrogenism in PCOS!); Granulosa = FSH/aromatase.","Reversed cell roles and gonadotropins.","Corpus albicans is scar tissue after corpus luteum regression.","Estrogen is synthesized by surrounding follicular cells, not the oocyte."]},{"id":"e35","vid":"v21","fa":"674","p":674,"topic":"Repro Endo","q":"Estrogen-containing combined oral contraceptive pills (OCPs) are strictly CONTRAINDICATED in which patient?","opts":["38yo woman who smokes 1 pack/day (or history of DVT / migraine with aura)","24yo woman with PCOS and irregular menses","29yo woman with endometriosis and dysmenorrhea","31yo non-smoker worried about ovarian cancer risk"],"ans":0,"hook":"Estrogen ↑ hepatic clotting factors → DVT/PE/stroke risk! Contraindicated in smokers ≥35yo, migraine with aura, prior VTE, estrogen-sensitive cancer, or active liver disease.","ex":["Correct! Smoker ≥35yo on estrogen OCP has markedly elevated arterial/venous thrombosis risk (use progestin-only or IUD).","Combined OCPs are FIRST-LINE treatment for PCOS (↑ SHBG → ↓ free androgens + protects endometrium).","Combined OCPs are first-line medical therapy for endometriosis.","OCPs actually DECREASE the risk of ovarian and endometrial cancer!"]},{"id":"e36","vid":"v22","fa":"650","p":650,"topic":"Repro Endo","q":"What hormonal event directly triggers the mid-cycle LH surge that induces ovulation?","opts":["Sustained high Estradiol from the dominant follicle switching to POSITIVE pituitary feedback","Sudden spike in Progesterone from the corpus luteum","Rise in Inhibin B stimulating GnRH","Drop in estradiol removing inhibition on FSH"],"ans":0,"hook":"Low/moderate estradiol = negative feedback; SUSTAINED HIGH estradiol (>200 pg/mL for ~2 days) flips to POSITIVE feedback → massive LH surge → ovulation!","ex":["Correct! Classic Step 1 physiology flip: high sustained E2 triggers the LH surge.","Progesterone dominates AFTER ovulation (luteal phase) and suppresses LH.","Inhibin B selectively inhibits FSH, not stimulates GnRH.","A drop in E2 does not trigger the mid-cycle LH surge."]},{"id":"e37","vid":"v23","fa":"655","p":655,"topic":"Repro Endo","q":"17yo phenotypic female has primary amenorrhea, normal breasts, ABSENT pubic/axillary hair, blind vaginal pouch, no uterus, 46,XY, ↑ testosterone, and ↑ LH. Diagnosis?","opts":["Complete Androgen Insensitivity Syndrome (CAIS — X-linked androgen receptor defect)","Müllerian agenesis (Mayer-Rokitansky-Küster-Hauser syndrome)","Turner syndrome (45,X)","5α-reductase deficiency"],"ans":0,"hook":"CAIS vs MRKH classic exclusion: BOTH have breasts + blind pouch + no uterus — CAIS is 46,XY with NO pubic hair + ↑ testosterone; MRKH is 46,XX with NORMAL pubic hair!","ex":["Correct! Testes make MIF (no uterus) + testosterone (aromatized to estrogen → breasts, but broken AR → no pubic hair!).","MRKH is 46,XX with normal ovaries and NORMAL pubic/axillary hair.","Turner (45,X) has streak ovaries (NO breast development, ↑↑ FSH, webbed neck).","5α-reductase deficiency virilizes at puberty when testosterone surges."]},{"id":"e38","vid":"v24","fa":"662","p":662,"topic":"Repro Endo","q":"A 27yo woman has 4 months of secondary amenorrhea and milky nipple discharge. Pregnancy test is negative. Aside from prolactin, which hormone MUST be checked because it drives ↑ prolactin?","opts":["Serum TSH (primary hypothyroidism → ↑ TRH → stimulates lactotrophs!)","Serum IGF-1","Plasma aldosterone","Serum PTH"],"ans":0,"hook":"Secondary amenorrhea big 3 labs: β-hCG (always first!) → Prolactin → TSH! Primary hypothyroidism causes ↑ TRH, which stimulates BOTH TSH and Prolactin!","ex":["Correct! Treat the hypothyroidism and both ↑ TRH and hyperprolactinemia resolve!","IGF-1 screens for acromegaly, not routine hyperprolactinemia cause.","Aldosterone does not stimulate pituitary lactotrophs.","PTH does not drive TRH or prolactin secretion."]},{"id":"e39","vid":"v25","fa":"331","p":331,"topic":"Pituitary","q":"Which embryologic origin and hormone storage pairing is CORRECT for the pituitary gland?","opts":["Anterior = oral ectoderm (Rathke pouch); Posterior = neuroectoderm (stores ADH & oxytocin)","Anterior = neuroectoderm; Posterior = Rathke pouch (synthesizes ACTH)","Anterior = endoderm (thyroglossal duct); Posterior = mesoderm","Posterior pituitary synthesizes ADH inside pituicytes"],"ans":0,"hook":"Anterior pituitary = Rathke pouch (oral ectoderm → craniopharyngioma remnant!). Posterior = neuroectoderm (merely STORES/releases ADH & oxytocin made in hypothalamus!).","ex":["Correct! Remember craniopharyngioma = calcified suprasellar Rathke pouch tumor.","Reversed embryologic origins, and ACTH is anterior pituitary.","Neither lobe comes from endoderm or mesoderm.","ADH & oxytocin are synthesized in hypothalamic supraoptic & paraventricular nuclei, then transported down axons."]},{"id":"e40","vid":"v26","fa":"342","p":342,"topic":"Pituitary","q":"After severe postpartum hemorrhage, a 31yo woman is unable to breastfeed and later develops amenorrhea and fatigue. Mechanism?","opts":["Sheehan syndrome (ischemic infarction of hyperplastic anterior pituitary)","Pituitary apoplexy (hemorrhage into a pre-existing pituitary adenoma)","Prolactinoma compressing the optic chiasm","Central diabetes insipidus from posterior pituitary necrosis"],"ans":0,"hook":"Pregnancy doubles anterior pituitary size WITHOUT matching blood supply → postpartum hemorrhage causes anterior ischemic necrosis (Sheehan → failure to lactate FIRST!).","ex":["Correct! Failure to lactate + postpartum hemorrhage = textbook Sheehan syndrome.","Pituitary apoplexy presents acutely with thunderclap headache, diplopia/bitemporal hemianopsia in a pre-existing adenoma.","Prolactinoma causes galactorrhea (excess milk), not failure to lactate.","Posterior pituitary has direct arterial supply and is usually spared in Sheehan syndrome."]},{"id":"e41","vid":"v26","fa":"342","p":342,"topic":"Pituitary","q":"A patient with polyuria (6 L/day) and hypernatremia fails to concentrate urine during water deprivation, but after desmopressin (DDAVP), urine osmolarity jumps >50%. Diagnosis?","opts":["Central Diabetes Insipidus (kidney responds once ADH analog is supplied)","Nephrogenic Diabetes Insipidus (e.g., lithium toxicity)","Primary (psychogenic) polydipsia","SIADH"],"ans":0,"hook":"Water deprivation test split: Concentrates on deprivation alone = Primary polydipsia; Only concentrates AFTER DDAVP = Central DI; NEVER concentrates = Nephrogenic DI!","ex":["Correct! >50% jump in urine osmolarity after DDAVP proves renal collecting ducts work — brain just lacks ADH.","Nephrogenic DI kidneys resist ADH → minimal/no response to DDAVP.","Primary polydipsia has intact ADH and concentrates urine during water deprivation (plus tends toward ↓ Na⁺).","SIADH causes concentrated urine and hyponatremia."]},{"id":"e42","vid":"v27","fa":"336","p":336,"topic":"Parathyroid","q":"A patient with chronic alcohol use disorder has symptomatic hypocalcemia (Ca²⁺ 7.1) that fails to improve with IV calcium gluconate alone, plus low PTH and Mg²⁺ 0.8. Why?","opts":["Severe hypomagnesemia directly inhibits PTH secretion (replete Mg²⁺ first!)","Hypomagnesemia accelerates renal calcitriol activation","Alcohol directly destroys parathyroid glands permanently","Severe hypomagnesemia triggers massive PTH hypersecretion"],"ans":0,"hook":"Classic Mg²⁺ paradox: Mild ↓ Mg²⁺ stimulates PTH, but SEVERE ↓ Mg²⁺ (alcohol, PPIs, loop diuretics, aminoglycosides) BLOCKS PTH release → refractory ↓ Ca²⁺ until you give Mg²⁺!","ex":["Correct! Mg²⁺ is required for G-protein/adenylyl cyclase signaling in parathyroid cells to secrete PTH.","Low PTH actually decreases renal 1α-hydroxylase/calcitriol activation.","This is a reversible functional secretion block, not permanent destruction.","Severe hypomagnesemia SUPPRESSES PTH (only mild ↓ Mg²⁺ stimulates it)."]},{"id":"e43","vid":"v28","fa":"348","p":348,"topic":"Parathyroid","q":"An asymptomatic 35yo man has Ca²⁺ 10.9, mildly elevated PTH, LOW 24-hr urinary calcium (FeCa < 1%), and a brother with identical labs. Management?","opts":["Reassurance & observation only — Familial Hypocalciuric Hypercalcemia (CaSR mutation)","Immediate surgical parathyroidectomy","IV pamidronate and calcitonin","Chest CT to find squamous cell lung cancer (PTHrP)"],"ans":0,"hook":"Asymptomatic mild ↑ Ca²⁺ + ↑/normal PTH + LOW urine Ca²⁺ (FeCa <1%) = FHH (defective CaSR set-point) → DO NOT OPERATE!","ex":["Correct! Benign autosomal dominant CaSR mutation — surgery is unnecessary and ineffective.","Parathyroidectomy is for primary hyperparathyroidism (which has HIGH/normal urinary Ca²⁺ and stones/bones).","Bisphosphonates/calcitonin are for severe symptomatic hypercalcemia (>14 or acute crisis).","PTHrP malignancy causes SUPPRESSED endogenous PTH."]},{"id":"e44","vid":"v29","fa":"356","p":356,"topic":"MEN","q":"A 42yo man has recurrent kidney stones (hyperparathyroidism), refractory duodenal ulcers (gastrinoma), and bitemporal hemianopsia (prolactinoma). Mutated gene?","opts":["MEN1 tumor suppressor gene (menin, chr 11) — MEN 1 (3 P's)","RET proto-oncogene — MEN 2A","RET proto-oncogene — MEN 2B","VHL tumor suppressor gene"],"ans":0,"hook":"MEN 1 = 3 P's (Parathyroid, Pancreas [ZES/insulinoma], Pituitary) → MEN1/menin tumor suppressor. MEN 2A/2B = RET proto-oncogene (MTC + Pheo!).","ex":["Correct! Parathyroid + Pancreatic islet + Pituitary = classic MEN 1.","MEN 2A = Parathyroid + Medullary thyroid cancer + Pheochromocytoma (RET).","MEN 2B = MTC + Pheo + Marfanoid habitus + mucosal neuromas (RET, NO parathyroid).","VHL = hemangioblastomas + renal cell carcinoma + pheochromocytoma."]},{"id":"e45","vid":"v30","fa":"341","p":341,"topic":"Signaling","q":"Which group of hormones signals via INTRACELLULAR/NUCLEAR receptors (directly binding DNA response elements) rather than cell-surface membrane receptors?","opts":["Thyroid hormone (T3/T4), Cortisol, Aldosterone, Estrogen, Vitamin D","Insulin, IGF-1, Growth Hormone, Prolactin","PTH, TSH, Glucagon, ACTH, FSH, LH","ADH (V1), Oxytocin, GnRH, TRH"],"ans":0,"hook":"Lipophilic nuclear-receptor hormones = VET-CAP (Vit D, Estrogen, Testosterone, Cortisol, Aldosterone, Progesterone) + T3/T4!","ex":["Correct! Steroids + Vitamin D + Thyroid hormones cross the membrane to bind intracellular receptors.","Insulin/IGF-1 use receptor tyrosine kinases (MAPK/PI3K); GH/Prolactin use JAK-STAT.","FLAT ChAMP (FSH, LH, ACTH, TSH, CRH, hCG, ADH-V2, MSH, PTH, Calcitonin, Glucagon) use Gs → cAMP.","GOAT HAG (GnRH, Oxytocin, ADH-V1, TRH, Histamine-H1, Ang II, Gastrin) use Gq → IP3/DAG."]}];
+    let srsCollapsed = false, carryOpen = false;
+    let veilMode = 0; // 0 = Off, 1 = Cover BnB Margin, 2 = Page Curtain
+
+    const VIDEO_BY_ID = {};
+    CURRICULUM.forEach(s => s.videos.forEach(v => { VIDEO_BY_ID[v.id] = { ...v, secId:s.id, secName:s.name, secColor:s.color }; }));
+
+    function mergeExtraDrills(arr) {
+      const seen = new Set(DRILL_BANK.map(d => d.id));
+      arr.forEach(d => { if (d && d.id && !seen.has(d.id)) { DRILL_BANK.push(d); seen.add(d.id); } });
+    }
+
+    function ensureSrsBackfill() {
+      if (!state.srs) state.srs = {};
+      let changed = false;
+      Object.keys(state.vidDone || {}).forEach(vid => {
+        if (state.vidDone[vid] && !state.srs[vid]) {
+          const t = todayISO();
+          state.srs[vid] = { doneOn:t, stage:0, nextDue:addISO(t, 1), lastRev:null, lapses:0 };
+          changed = true;
+        }
+      });
+      if (changed) save(true);
+    }
+
+    function setVideoDone(vidId, done) {
+      state.vidDone[vidId] = !!done;
+      touchKey('vd:' + vidId);
+      if (!state.srs) state.srs = {};
+      if (done) {
+        const t = todayISO();
+        if (!state.srs[vidId]) {
+          state.srs[vidId] = { doneOn:t, stage:0, nextDue:addISO(t, SRS_INTERVALS[0]), lastRev:null, lapses:0 };
+          touchKey('sr:' + vidId);
+          showToast(`Locked! Auto-review scheduled for ${fmtShort(state.srs[vidId].nextDue)} (+1d)`);
+        }
+      } else {
+        if (state.srs[vidId]) { delete state.srs[vidId]; touchKey('sr:' + vidId); }
+      }
+      save();
+      renderAll();
+    }
+
+    function markSrsReview(vidId, pass) {
+      if (!state.srs) state.srs = {};
+      const t = todayISO();
+      const rec = state.srs[vidId] || { doneOn:t, stage:0, nextDue:t, lastRev:null, lapses:0 };
+      if (pass) {
+        const nextStage = Math.min(4, (rec.stage || 0) + 1);
+        const gap = nextStage < 4 ? SRS_INTERVALS[nextStage] : null;
+        state.srs[vidId] = {
+          ...rec, stage: nextStage, lastRev: t,
+          nextDue: gap ? addISO(t, gap) : null
+        };
+        if (state.vidShaky && state.vidShaky[vidId]) { state.vidShaky[vidId] = false; touchKey('vs:' + vidId); }
+        touchKey('sr:' + vidId);
+        save(); renderAll();
+        showToast(gap ? `Locked! Next review: ${fmtShort(state.srs[vidId].nextDue)} (+${gap}d)` : '🏆 Video Mastered (all 4 spaced reps done!)');
+      } else {
+        state.srs[vidId] = {
+          ...rec, stage: 0, lastRev: t,
+          nextDue: addISO(t, 1), lapses: (rec.lapses || 0) + 1
+        };
+        if (!state.vidShaky) state.vidShaky = {};
+        state.vidShaky[vidId] = true;
+        touchKey('vs:' + vidId);
+        touchKey('sr:' + vidId);
+        save(); renderAll();
+        showToast('No stress — pulled to tomorrow (+1d) & flagged 🟡');
+      }
+    }
+
+    // Compute exact Spaced Reviews for ANY date (Live tracked + Projected schedule preview!)
+    function getReviewsForDay(dayIso) {
+      ensureSrsBackfill();
+      const tIso = todayISO();
+      const liveDue = [];
+      const liveIds = new Set();
+
+      // 1) Live tracked videos from state.srs (+ future projected stages when previewing later dates!)
+      const planned = [];
+      Object.entries(state.srs || {}).forEach(([vidId, rec]) => {
+        if (!state.vidDone[vidId] || !rec || !rec.nextDue || rec.stage >= 4) return;
+        const v = VIDEO_BY_ID[vidId]; if (!v) return;
+        const isTodayView = (dayIso === tIso);
+        const matchesNow = isTodayView ? (rec.nextDue <= dayIso) : (rec.nextDue === dayIso);
+        if (matchesNow) {
+          liveDue.push({ v, rec, overdue: rec.nextDue < dayIso, planned: false, stage: rec.stage || 0 });
+          liveIds.add(vidId);
+        } else if (dayIso > rec.nextDue) {
+          let simDate = rec.nextDue;
+          for (let st = (rec.stage || 0) + 1; st < 4; st++) {
+            simDate = addISO(simDate, SRS_INTERVALS[st]);
+            if (simDate === dayIso) {
+              planned.push({ v, rec: { stage: st, nextDue: dayIso }, overdue: false, planned: true, stage: st });
+              liveIds.add(vidId);
+              break;
+            }
+          }
+        }
+      });
+
+      // 2) Projected 1-3-7-21 schedule preview (for unchecked earlier-scheduled videos)
+      const targetDt = parseISO(dayIso);
+      const CUM_OFFSETS = [1, 4, 11, 32]; // Day+1 (R1), +4 (R2), +11 (R3), +32 (R4)
+      scheduleDays.forEach(d => {
+        if (d.iso >= dayIso) return;
+        const diff = Math.round((targetDt - parseISO(d.iso)) / 86400000);
+        const stIdx = CUM_OFFSETS.indexOf(diff);
+        if (stIdx < 0) return;
+        d.vids.forEach(v => {
+          if (state.vidDone[v.id] || liveIds.has(v.id)) return;
+          planned.push({ v, rec: { stage: stIdx, nextDue: dayIso }, overdue: false, planned: true, stage: stIdx });
+        });
+      });
+
+      liveDue.sort((a, b) => (b.overdue - a.overdue) || (a.stage - b.stage));
+      return { liveDue, planned };
+    }
+
+    function getAllLiveDueToday() {
+      return getReviewsForDay(todayISO()).liveDue;
+    }
+
+    function getCarriedOverVideos(selDayNum) {
+      const out = [];
+      scheduleDays.forEach(d => {
+        if (d.dayNum >= selDayNum) return;
+        getActiveDayVids(d).forEach(v => {
+          if (!state.vidDone[v.id]) out.push({ dayNum: d.dayNum, iso: d.iso, v });
+        });
+      });
+      return out;
+    }
+
+    function drillsForVideo(vidId) {
+      return DRILL_BANK.filter(q => q.vid === vidId);
+    }
+
+    // --- FA BOOK ACTIVE-RECALL VEIL ---
+    function positionFaVeil() {
+      const veil = document.getElementById('faVeil');
+      const btn = document.getElementById('veilBtn');
+      const img = document.getElementById('faPageImg');
+      const canvas = document.getElementById('pdfCanvas');
+      if (!veil || !btn) return;
+      const activeEl = img.style.display === 'block' ? img : (canvas.style.display === 'block' ? canvas : null);
+      if (veilMode === 0 || !activeEl) {
+        veil.classList.remove('show', 'peeking');
+        btn.classList.remove('active');
+        btn.textContent = '👁 Veil';
+        return;
+      }
+      btn.classList.add('active');
+      veil.classList.remove('peeking');
+      veil.classList.add('show');
+      if (veilMode === 1) {
+        const isThree = activeEl.tagName === 'IMG' ? ((activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight)) > 1.15) : ((activeEl.width / Math.max(1, activeEl.height)) > 1.15);
+        btn.textContent = isThree ? '👁 BnB' : '👁 Right';
+        veil.style.left = isThree ? '57.6%' : '50%'; veil.style.top = '0%';
+        veil.style.width = isThree ? '23.0%' : '50%'; veil.style.height = '100%';
+        veil.innerHTML = '<div><div style="font-size:0.86rem;">👁 ' + (isThree ? 'BnB Margin' : 'Right Column') + ' Covered</div><div style="font-size:0.69rem;opacity:0.85;margin-top:4px;">Test yourself → Tap to PEEK!</div></div>';
+      } else {
+        // Cover lower half of page for line-by-line scanning
+        btn.textContent = '👁 Half';
+        veil.style.left = '0%'; veil.style.top = '42%';
+        veil.style.width = '100%'; veil.style.height = '58%';
+        veil.innerHTML = '<div><div style="font-size:0.86rem;">👁 Recall Curtain</div><div style="font-size:0.69rem;opacity:0.85;margin-top:4px;">Tap to PEEK underneath!</div></div>';
+      }
+    }
+    function cycleFaVeil() {
+      veilMode = (veilMode + 1) % 3;
+      positionFaVeil();
+      if (veilMode === 1) showToast('BnB Margin covered — tap veil to peek!');
+      else if (veilMode === 2) showToast('Half-page curtain active — tap veil to peek!');
+      else showToast('Veil off');
+    }
+    function peekFaVeil(ev) {
+      ev.stopPropagation();
+      const veil = document.getElementById('faVeil');
+      if (veil) veil.classList.toggle('peeking');
+    }
+
+    // --- SCROLL-KILLER 60s EXCLUSION MCQ DRILL ENGINE ---
+    let drillQueue = [], drillIdx = 0, drillScope = 'smart', drillAnswered = false, drillStreak = 0, drillStruck = new Set();
+
+    function buildDrillQueue(scope, singleVidId) {
+      if (singleVidId) {
+        const exact = DRILL_BANK.filter(q => q.vid === singleVidId);
+        if (exact.length) return exact;
+        const v = VIDEO_BY_ID[singleVidId];
+        return v ? [{ id:'self_'+v.id, selfCheck:true, vid:v.id, fa:v.fa, p:v.p, topic:v.secName, v }] : [];
+      }
+      const day = scheduleDays[state.selDay];
+      const dueIds = new Set(getAllLiveDueToday().map(x => x.v.id));
+      const todayIds = new Set((day ? getActiveDayVids(day) : []).map(v => v.id));
+      const watchedIds = new Set(Object.keys(state.vidDone || {}).filter(k => state.vidDone[k]));
+
+      let pool = [];
+      if (scope === 'due') pool = DRILL_BANK.filter(q => dueIds.has(q.vid));
+      else if (scope === 'today') pool = DRILL_BANK.filter(q => todayIds.has(q.vid));
+      else if (scope === 'watched') pool = DRILL_BANK.filter(q => watchedIds.has(q.vid));
+      else if (scope === 'all') pool = [...DRILL_BANK];
+      else {
+        // smart: due first, then today's videos, then watched, fallback to all Endo starter
+        pool = DRILL_BANK.filter(q => dueIds.has(q.vid));
+        if (!pool.length) pool = DRILL_BANK.filter(q => todayIds.has(q.vid));
+        if (!pool.length) pool = DRILL_BANK.filter(q => watchedIds.has(q.vid));
+        if (!pool.length) pool = [...DRILL_BANK];
+      }
+      // Light shuffle prioritizing unseen or due questions
+      const seen = (state.drillStats && state.drillStats.seen) || {};
+      return [...pool].sort((a, b) => (seen[a.id] ? 1 : 0) - (seen[b.id] ? 1 : 0));
+    }
+
+    function openDrillModal(scope, singleVidId) {
+      drillScope = singleVidId ? 'single' : (scope || 'smart');
+      drillQueue = buildDrillQueue(drillScope, singleVidId);
+      drillIdx = 0; drillAnswered = false; drillStruck = new Set();
+      document.getElementById('drillModal').classList.add('open');
+      renderDrillModal();
+    }
+    function closeDrillModal() { document.getElementById('drillModal').classList.remove('open'); }
+
+    function renderDrillModal() {
+      const scWrap = document.getElementById('drillScopes');
+      const dueCnt = DRILL_BANK.filter(q => getAllLiveDueToday().some(d => d.v.id === q.vid)).length;
+      const day = scheduleDays[state.selDay];
+      const todCnt = DRILL_BANK.filter(q => day && getActiveDayVids(day).some(v => v.id === q.vid)).length;
+      const watCnt = DRILL_BANK.filter(q => state.vidDone[q.vid]).length;
+      const scopes = [
+        ['due', `🔄 Due (${dueCnt})`],
+        ['today', `📌 Today (${todCnt})`],
+        ['watched', `✓ Watched (${watCnt})`],
+        ['all', `⚡ All Endo (${DRILL_BANK.length})`]
+      ];
+      scWrap.innerHTML = '';
+      scopes.forEach(([k, lbl]) => {
+        const b = document.createElement('button');
+        b.className = 'f-pill' + (drillScope === k || (drillScope === 'smart' && k === (dueCnt ? 'due' : todCnt ? 'today' : watCnt ? 'watched' : 'all')) ? ' active' : '');
+        b.textContent = lbl;
+        b.onclick = () => openDrillModal(k);
+        scWrap.appendChild(b);
+      });
+
+      const body = document.getElementById('drillBody');
+      if (!drillQueue.length) {
+        body.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No MCQs in this filter yet — tap <strong>⚡ All Endo (${DRILL_BANK.length})</strong> to train your exclusion reflex right now!</div>`;
+        return;
+      }
+      if (drillIdx >= drillQueue.length) {
+        body.innerHTML = `<div class="card" style="text-align:center; padding:18px;">
+          <div style="font-size:1.3rem;">🏆</div>
+          <strong style="display:block; margin:6px 0;">Drill Complete! (${drillQueue.length} Questions)</strong>
+          <div class="small muted" style="margin-bottom:12px;">Zero blank-page stress — pure Step 1 exclusion reps locked in!</div>
+          <div style="display:flex; justify-content:center; gap:7px;">
+            <button class="primary" onclick="openDrillModal('all')">Drill All Endo</button>
+            <button onclick="closeDrillModal()">Back to Study</button>
+          </div>
+        </div>`;
+        return;
+      }
+
+      const q = drillQueue[drillIdx];
+      const v = VIDEO_BY_ID[q.vid];
+      const dueEntry = getAllLiveDueToday().find(x => x.v.id === q.vid);
+      document.getElementById('drillMeta').textContent = `${drillIdx + 1} / ${drillQueue.length}${drillStreak >= 2 ? ' · 🔥 ' + drillStreak + ' streak' : ''}`;
+
+      // Generic rapid margin self-check card for videos outside custom MCQ bank yet
+      if (q.selfCheck) {
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge b-full">${q.topic} · ${v ? v.t : ''}</span>
+          </div>
+          <div class="drill-q">2-Min Visual Margin Check (No Essay Recall!): Open FA p.${q.fa}, turn on <strong>👁 Veil</strong>, scan bold anchors &amp; red traps, then rate yourself:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:10px;">
+            <button class="primary" onclick="closeDrillModal(); openFaPage(${q.p}, parseFaPages('${q.fa}', ${q.p})); if(veilMode===0) cycleFaVeil();">⭐ Open FA p.${q.fa} + 👁 Veil</button>
+            <button class="green" onclick="markSrsReview('${q.vid}', true); closeDrillModal();">✓ Got It (Advance SRS)</button>
+            <button class="amber" onclick="markSrsReview('${q.vid}', false); closeDrillModal();">🔁 Fuzzy (Tomorrow)</button>
+          </div>`;
+        return;
+      }
+
+      const letters = ['A', 'B', 'C', 'D'];
+      let optsHtml = '<div class="drill-opts">';
+      q.opts.forEach((txt, i) => {
+        const isStruck = drillStruck.has(i);
+        const cls = drillAnswered ? (i === q.ans ? 'correct' : (drillAnswered === i + 1 ? 'wrong' : '')) : (isStruck ? 'struck' : '');
+        optsHtml += `<div class="d-opt ${cls}">
+          <button class="d-opt-main" onclick="pickDrillOpt(${i})">
+            <span class="d-opt-lbl">${letters[i]}</span>
+            <span>${txt}</span>
+          </button>
+          <button class="d-opt-x" title="Cross out / Exclude option ${letters[i]}" onclick="toggleStrikeOpt(${i})">✕</button>
+        </div>`;
+      });
+      optsHtml += '</div>';
+
+      let expHtml = '';
+      if (drillAnswered) {
+        const wasRight = (drillAnswered - 1) === q.ans;
+        expHtml = `<div class="drill-exp">
+          <div class="drill-hook" style="color:${wasRight ? 'var(--green)' : 'var(--amber)'};">${wasRight ? '✓ Nailed it! ' : '💡 Core Hook: '}${q.hook}</div>
+          ${q.ex.map((line, i) => `<div class="drill-ex-row"><strong>${letters[i]}:</strong> ${line}</div>`).join('')}
+        </div>`;
+      }
+
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span class="badge b-full">${q.topic} · ${v ? v.t : q.vid}</span>
+          <button class="fa-pill star" onclick="closeDrillModal(); openFaPage(${q.p}, parseFaPages('${q.fa}', ${q.p}));">⭐ FA ${q.fa}</button>
+        </div>
+        <div class="drill-q">${q.q}</div>
+        ${optsHtml}
+        ${expHtml}
+        <div class="drill-foot">
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            ${dueEntry && drillAnswered ? `<button class="green" onclick="markSrsReview('${q.vid}', true); nextDrillQ();">✓ Lock ${SRS_LABELS[dueEntry.stage]} Done</button>` : ''}
+            ${drillAnswered ? `<button class="amber" onclick="markSrsReview('${q.vid}', false); nextDrillQ();">🔁 Fuzzy (Tomorrow)</button>` : '<span class="small muted">Tip: Tap ✕ on choices to exclude!</span>'}
+          </div>
+          <button class="primary" onclick="nextDrillQ()">${drillIdx + 1 < drillQueue.length ? 'Next →' : 'Finish ✓'}</button>
+        </div>`;
+    }
+
+    function toggleStrikeOpt(i) {
+      if (drillAnswered) return;
+      if (drillStruck.has(i)) drillStruck.delete(i); else drillStruck.add(i);
+      renderDrillModal();
+    }
+    function pickDrillOpt(i) {
+      if (drillAnswered) return;
+      const q = drillQueue[drillIdx];
+      drillAnswered = i + 1;
+      const ok = (i === q.ans);
+      drillStreak = ok ? drillStreak + 1 : 0;
+      if (!state.drillStats) state.drillStats = { right:0, total:0, seen:{} };
+      state.drillStats.total = (state.drillStats.total || 0) + 1;
+      if (ok) state.drillStats.right = (state.drillStats.right || 0) + 1;
+      if (!state.drillStats.seen) state.drillStats.seen = {};
+      state.drillStats.seen[q.id] = ok ? 2 : 1;
+      touchKey('dr:stats');
+      save();
+      renderStats();
+      renderDrillModal();
+    }
+    function nextDrillQ() {
+      drillIdx++; drillAnswered = false; drillStruck = new Set();
+      renderDrillModal();
+    }
+
+    // =========================================================================
     // UI RENDERING (MINIMALIST v5 + FULL PARITY)
     // =========================================================================
     function makeFaPill(v) {
@@ -1651,6 +2221,25 @@
       if (last) document.getElementById('finishLabel').textContent = `Ready: ${fmtShort(last.iso)} (${(scheduleDays.length/7).toFixed(1)} wks)`;
       const ov = (vp + up) / 2;
       document.getElementById('rankLabel').textContent = 'Rank: ' + (ov>=95?'Step 1 Ready':ov>=75?'Dedicated Beast':ov>=50?'Organ Commander':ov>=25?'Momentum Builder':secDone>=1?'UWorld Unlocked':'Endo Initiator');
+
+      // Spaced Review & Drill KPIs
+      ensureSrsBackfill();
+      const dueNow = getAllLiveDueToday().length;
+      const dfBtn = document.getElementById('dueFilterBtn');
+      if (dfBtn) dfBtn.textContent = `🔄 Due (${dueNow})`;
+      const srsEntries = Object.entries(state.srs || {}).filter(([k, r]) => state.vidDone[k] && r);
+      const inRot = srsEntries.filter(([, r]) => r.stage < 4).length;
+      const mastered = srsEntries.filter(([, r]) => r.stage >= 4).length;
+      const ds = state.drillStats || { right:0, total:0 };
+      const acc = ds.total ? Math.round((ds.right / ds.total) * 100) + '%' : '—';
+      const srsRow = document.getElementById('srsStatsRow');
+      if (srsRow) {
+        srsRow.innerHTML = `
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;"><div class="small muted">Due Today</div><div style="font-size:1.05rem;font-weight:800;color:${dueNow?'var(--rose)':'var(--green)'};">${dueNow}</div></div>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;"><div class="small muted">In 1-3-7-21 Rotation</div><div style="font-size:1.05rem;font-weight:800;color:var(--purple);">${inRot}</div></div>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;"><div class="small muted">🏆 Mastered (R4)</div><div style="font-size:1.05rem;font-weight:800;color:var(--green);">${mastered}</div></div>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;"><div class="small muted">⚡ MCQ Accuracy</div><div style="font-size:1.05rem;font-weight:800;color:var(--accent);">${acc} <span class="small muted">(${ds.right||0}/${ds.total||0})</span></div></div>`;
+      }
     }
 
     function renderMission() {
@@ -1658,7 +2247,8 @@
       state.selDay = idx;
       const day = scheduleDays[idx]; if (!day) return;
       const isB = !!state.bDays[day.dayNum], vids = getActiveDayVids(day), extras = getActiveDayExtras(day);
-      const { profile, items } = buildStudyTimeline(day, vids, extras);
+      const isToday = day.iso === todayISO();
+      const { profile, items } = buildStudyTimeline(day, vids, extras, isToday && fromNowMode);
       const studyMins = items.reduce((s, it) => s + (it.dur || 0), 0);
       const totI = vids.length + extras.length;
       const doneI = vids.filter(v => !!state.vidDone[v.id]).length + extras.filter(e => !!state.extraDone[`${day.dayNum}:${e.id}`]).length;
@@ -1680,8 +2270,45 @@
       document.getElementById('vibeCard').classList.toggle('hidden', !!state.hideVibe);
       document.getElementById('showVibeBtn').style.display = state.hideVibe ? 'inline-block' : 'none';
 
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
       // UP NEXT Spotlight Card: shows ONLY the first unfinished study task!
       const nextIt = items.find(it => (it.kind === 'video' && !state.vidDone[it.v.id]) || (it.kind === 'extra' && !state.extraDone[`${day.dayNum}:${it.e.id}`]));
+
+      // Smart 'From NOW' Rescue Button when viewing Today and clock has passed first unfinished slot
+      const fnBtn = document.getElementById('fromNowBtn');
+      if (fnBtn) {
+        const showFn = isToday && !!nextIt && (fromNowMode || nowMin > (nextIt.s + 10));
+        fnBtn.style.display = showFn ? 'inline-block' : 'none';
+        fnBtn.classList.toggle('active', fromNowMode);
+        fnBtn.textContent = fromNowMode ? '↺ Planned Clock' : '⏱ Start NOW';
+      }
+
+      // Zero-Missing Guard: Unfinished videos from earlier days
+      const carried = getCarriedOverVideos(day.dayNum);
+      const cBar = document.getElementById('carryOverBar');
+      if (cBar) {
+        if (!carried.length) {
+          cBar.classList.remove('show'); cBar.innerHTML = '';
+        } else {
+          cBar.classList.add('show');
+          cBar.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;cursor:pointer;" onclick="carryOpen=!carryOpen;renderMission();">
+            <strong style="color:var(--amber);">⚠️ Zero-Missing Guard: ${carried.length} unfinished video${carried.length>1?'s':''} from earlier days</strong>
+            <span class="small muted">${carryOpen ? 'Hide ▴' : 'Show & Clear ▾'}</span>
+          </div><div class="carry-list ${carryOpen?'open':''}"></div>`;
+          const cl = cBar.querySelector('.carry-list');
+          carried.forEach(item => {
+            const r = document.createElement('div'); r.className = 'srs-row';
+            r.innerHTML = `<div style="min-width:0;flex:1;"><strong class="small">${item.v.t}</strong> <span class="small muted">(${fmtShort(item.iso)} · ${item.v.m}m)</span></div><div class="srs-acts"></div>`;
+            const acts = r.querySelector('.srs-acts');
+            acts.appendChild(makeFaPill(item.v));
+            const okB = document.createElement('button'); okB.className = 'green srs-btn'; okB.textContent = '✓ Done';
+            okB.onclick = () => setVideoDone(item.v.id, true);
+            acts.appendChild(okB);
+            cl.appendChild(r);
+          });
+        }
+      }
+
       const spot = document.getElementById('upNextCard');
       spot.innerHTML = '';
       if (!nextIt) {
@@ -1689,13 +2316,19 @@
       } else if (nextIt.kind === 'video') {
         const v = nextIt.v;
         const left = document.createElement('div');
-        left.innerHTML = `<div class="spot-kicker">UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div>`;
+        left.innerHTML = `<div class="spot-kicker">UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div><div class="spot-recipe">1m FA skim → Play @1.5x + ⭐ margin → 2m Exclusion Check (no essay recall!)</div>`;
         const right = document.createElement('div'); right.className = 'spot-actions';
         const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${nextIt.dur}m`;
         startB.onclick = () => { setTimer(nextIt.dur, v.t); if (!timerInterval) toggleTimer(); };
         const doneB = document.createElement('button'); doneB.className = 'green'; doneB.textContent = '✓ Done';
-        doneB.onclick = () => { state.vidDone[v.id] = true; touchKey('vd:' + v.id); save(); renderAll(); };
-        right.appendChild(startB); right.appendChild(makeFaPill(v)); right.appendChild(doneB);
+        doneB.onclick = () => setVideoDone(v.id, true);
+        right.appendChild(startB); right.appendChild(makeFaPill(v));
+        if (drillsForVideo(v.id).length) {
+          const qb = document.createElement('button'); qb.className = 'z-btn'; qb.textContent = '⚡ MCQ'; qb.title = 'Quick Exclusion Check for this video';
+          qb.onclick = () => openDrillModal('single', v.id);
+          right.appendChild(qb);
+        }
+        right.appendChild(doneB);
         spot.appendChild(left); spot.appendChild(right);
       } else {
         const e = nextIt.e, key = `${day.dayNum}:${e.id}`;
@@ -1708,12 +2341,64 @@
         doneB.onclick = () => { state.extraDone[key] = true; touchKey('ed:' + key); save(); renderAll(); };
         right.appendChild(startB);
         if (e.p) right.appendChild(makeFaPill({ t:e.label, fa:e.fa, p:e.p }));
+        if (e.id === 'recall' || e.id === 'bshift_fa1') {
+          const qb = document.createElement('button'); qb.className = 'z-btn'; qb.textContent = '⚡ Drill';
+          qb.onclick = () => openDrillModal('smart');
+          right.appendChild(qb);
+        }
         right.appendChild(doneB);
         spot.appendChild(left); spot.appendChild(right);
       }
 
+      // Automatic 1-3-7-21 Spaced Review Card (WHAT to revise & WHEN — Zero Missing!)
+      const { liveDue, planned } = getReviewsForDay(day.iso);
+      const srsBox = document.getElementById('srsBox');
+      if (srsBox) {
+        const totalRev = liveDue.length + planned.length;
+        const estMin = Math.max(2, totalRev * 2);
+        srsBox.className = 'srs-card' + (liveDue.length === 0 ? ' quiet' : '');
+        if (totalRev === 0) {
+          const tmrw = getReviewsForDay(addISO(day.iso, 1));
+          const nxtCnt = tmrw.liveDue.length + tmrw.planned.length;
+          srsBox.innerHTML = `<div class="srs-head" style="cursor:default;"><span class="srs-title" style="color:var(--muted);font-weight:700;">🔄 Spaced Reviews (1-3-7-21): <strong style="color:var(--green);">0 due</strong></span><span class="small muted">${nxtCnt ? `Next tomorrow: ${nxtCnt} topic${nxtCnt>1?'s':''} (~${nxtCnt*2}m)` : 'Tick any video → auto-scheduled +1d → +3d → +7d → +21d!'}</span></div>`;
+        } else {
+          srsBox.innerHTML = `<div class="srs-head" onclick="srsCollapsed=!srsCollapsed;renderMission();">
+            <div class="srs-title">🔄 Revise ${isToday?'Today':'on '+fmtShort(day.iso)}: <span class="badge ${liveDue.length?'b-nbme':'b-full'}">${liveDue.length ? liveDue.length + ' Due Now' : planned.length + ' Planned'} · ~${estMin}m</span></div>
+            <div style="display:flex;align-items:center;gap:6px;" onclick="event.stopPropagation()">
+              <button class="primary srs-btn" onclick="openDrillModal('${liveDue.length?'due':'smart'}')">⚡ Drill</button>
+              <button class="ghost srs-btn" onclick="srsCollapsed=!srsCollapsed;renderMission();">${srsCollapsed?'Show ▾':'Hide ▴'}</button>
+            </div>
+          </div><div class="srs-body ${srsCollapsed?'collapsed':''}"></div>`;
+          const sb = srsBox.querySelector('.srs-body');
+          [...liveDue, ...planned].forEach(item => {
+            const v = item.v;
+            const row = document.createElement('div');
+            row.className = 'srs-row' + (item.overdue ? ' overdue' : (item.planned ? ' planned' : ''));
+            const stgLbl = item.overdue ? 'OVERDUE' : (item.planned ? 'Planned · ' + SRS_LABELS[item.stage] : SRS_LABELS[item.stage]);
+            const stgCls = item.overdue ? 'ov' : (item.planned ? 'pl' : '');
+            row.innerHTML = `<div style="min-width:0;flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="srs-stg ${stgCls}">${stgLbl}</span>
+              <strong class="small">${v.t}</strong>
+              <span class="small muted">· 2m margin/MCQ</span>
+            </div><div class="srs-acts"></div>`;
+            const acts = row.querySelector('.srs-acts');
+            acts.appendChild(makeFaPill(v));
+            const qb = document.createElement('button'); qb.className = 'z-btn srs-btn'; qb.textContent = '⚡'; qb.title = '60s Exclusion Check';
+            qb.onclick = () => openDrillModal('single', v.id);
+            acts.appendChild(qb);
+            if (!item.planned) {
+              const okB = document.createElement('button'); okB.className = 'green srs-btn'; okB.textContent = '✓ Got It';
+              okB.onclick = () => markSrsReview(v.id, true);
+              const fzB = document.createElement('button'); fzB.className = 'amber srs-btn'; fzB.textContent = '🔁 Fuzzy';
+              fzB.onclick = () => markSrsReview(v.id, false);
+              acts.appendChild(okB); acts.appendChild(fzB);
+            }
+            sb.appendChild(row);
+          });
+        }
+      }
+
       // Clean Minimalist Clock Rail
-      const now = new Date(), isToday = day.iso === todayISO(), nowMin = now.getHours() * 60 + now.getMinutes();
       const tl = document.getElementById('studyTimeline'); tl.innerHTML = '';
       items.forEach(it => {
         if (it.kind === 'gap') {
@@ -1724,12 +2409,17 @@
           const v = it.v, ck = !!state.vidDone[v.id], isNow = (nextIt && nextIt.v && nextIt.v.id === v.id) || (isToday && !ck && nowMin >= it.s && nowMin < it.e);
           const row = document.createElement('div');
           row.className = `rail-row ${ck?'done':''} ${isNow&&!ck?'now':''}`;
-          row.innerHTML = `<div class="r-time">${fmtRange(it.s, it.e)}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${it.idx}. ${v.t}</div><div class="r-sub">${v.sub} · ${v.m}m → ${it.dur}m</div></div><div class="r-right"></div>`;
+          row.innerHTML = `<div class="r-time">${it.doneSnap ? '✓ Done' : fmtRange(it.s, it.e)}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${it.idx}. ${v.t}</div><div class="r-sub">${v.sub} · ${v.m}m → ${it.dur}m</div></div><div class="r-right"></div>`;
           const rr = row.querySelector('.r-right');
+          if (drillsForVideo(v.id).length) {
+            const qb = document.createElement('button'); qb.className = 'shaky-btn'; qb.style.opacity = '0.85'; qb.title = '60s Exclusion MCQ for this video'; qb.textContent = '⚡';
+            qb.onclick = ev => { ev.stopPropagation(); openDrillModal('single', v.id); };
+            rr.appendChild(qb);
+          }
           rr.appendChild(makeShakyBtn(v.id));
           rr.appendChild(makeFaPill(v));
           const cb = row.querySelector('input');
-          cb.onchange = ev => { state.vidDone[v.id] = ev.target.checked; touchKey('vd:' + v.id); save(); renderAll(); };
+          cb.onchange = ev => setVideoDone(v.id, ev.target.checked);
           row.querySelector('.r-info').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
           tl.appendChild(row);
         } else if (it.kind === 'extra') {
@@ -1760,16 +2450,57 @@
 
       const lWrap = document.getElementById('lifeList'); lWrap.innerHTML = '';
       const custom = state.customLife[day.iso] || [];
-      [...profile.life.map(x=>({...x,custom:false})), ...custom.map(x=>({...x,custom:true}))].forEach(item => {
+      const todayLifeItems = [...profile.life.map(x=>({...x,custom:false})), ...custom.map(x=>({...x,custom:true}))];
+      let uncheckedLife = 0;
+      todayLifeItems.forEach(item => {
         const lKey = `${day.iso}:${item.id}`, lCk = !!state.lifeDone[lKey];
+        if (!lCk) uncheckedLife++;
         const el = document.createElement('div'); el.className = `life-row ${lCk?'done':''}`;
-        el.innerHTML = `<input type="checkbox" ${lCk?'checked':''} /><span class="l-txt">${item.label}</span><span class="small muted">${item.time||''}</span>${item.custom?'<button class="ghost" style="padding:2px 6px;min-height:24px;">✕</button>':''}`;
+        el.innerHTML = `<input type="checkbox" ${lCk?'checked':''} /><span class="l-txt">${item.label}</span><span class="small muted">${item.time||''}</span>${item.custom?'<button class="ghost park-btn" style="padding:2px 6px;min-height:24px;" title="Park for later">Park →</button><button class="ghost del-btn" style="padding:2px 6px;min-height:24px;">✕</button>':''}`;
         const cb = el.querySelector('input');
         cb.onchange = ev => { state.lifeDone[lKey] = ev.target.checked; touchKey('ld:' + lKey); save(); renderMission(); };
         el.querySelector('.l-txt').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
-        if (item.custom) el.querySelector('button').onclick = () => { state.customLife[day.iso] = (state.customLife[day.iso]||[]).filter(x=>x.id!==item.id); save(); renderMission(); };
+        if (item.custom) {
+          el.querySelector('.park-btn').onclick = () => {
+            state.customLife[day.iso] = (state.customLife[day.iso]||[]).filter(x=>x.id!==item.id);
+            if (!state.parkedLife) state.parkedLife = [];
+            state.parkedLife.push({ id:item.id, label:item.label });
+            touchKey('pk:life'); save(); renderMission(); showToast('Parked — ignore while studying!');
+          };
+          el.querySelector('.del-btn').onclick = () => { state.customLife[day.iso] = (state.customLife[day.iso]||[]).filter(x=>x.id!==item.id); save(); renderMission(); };
+        }
         lWrap.appendChild(el);
       });
+
+      // Parked Outside Tasks
+      const parked = state.parkedLife || [];
+      const pkWrap = document.getElementById('parkedLifeList');
+      const pkCnt = document.getElementById('parkedCount');
+      if (pkCnt) pkCnt.textContent = `${parked.length} parked`;
+      if (pkWrap) {
+        pkWrap.innerHTML = parked.length ? '' : '<div class="small muted">Empty — dump any distracting small errand here with "Park Later" so your brain stays clear!</div>';
+        parked.forEach(item => {
+          const el = document.createElement('div'); el.className = 'life-row'; el.style.opacity = '0.82';
+          el.innerHTML = `<span class="l-txt">${item.label}</span><button class="ghost up-btn" style="padding:2px 7px;min-height:24px;">↑ Today</button><button class="ghost del-btn" style="padding:2px 6px;min-height:24px;">✕</button>`;
+          el.querySelector('.up-btn').onclick = () => {
+            state.parkedLife = (state.parkedLife||[]).filter(x=>x.id!==item.id);
+            if (!state.customLife[day.iso]) state.customLife[day.iso] = [];
+            state.customLife[day.iso].push({ id:item.id, label:item.label, time:'' });
+            touchKey('pk:life'); save(); renderMission(); showToast('Moved to Must Do Today');
+          };
+          el.querySelector('.del-btn').onclick = () => { state.parkedLife = (state.parkedLife||[]).filter(x=>x.id!==item.id); touchKey('pk:life'); save(); renderMission(); };
+          pkWrap.appendChild(el);
+        });
+      }
+
+      // Subtle Outside Task Pill on Study tab (zero clutter, zero confusion)
+      const oHint = document.getElementById('outsideHint');
+      if (oHint) {
+        if (uncheckedLife > 0 || parked.length > 0) {
+          oHint.classList.add('show');
+          oHint.innerHTML = `<span>📌 Outside Tasks: <strong style="color:var(--text);">${uncheckedLife} today</strong>${parked.length ? ` · ${parked.length} safely parked` : ''}</span><span>Open Life tab →</span>`;
+        } else oHint.classList.remove('show');
+      }
 
       const note = document.getElementById('dayNote'); note.value = state.notes[day.dayNum] || '';
       note.oninput = () => { state.notes[day.dayNum] = note.value; touchKey('nt:' + day.dayNum); save(); };
@@ -1785,7 +2516,14 @@
       state.customLife[day.iso].push({ id:'c_' + Date.now(), label:txt, time:'' });
       inp.value = ''; save(); renderMission(); showToast('Added to Life tab');
     }
+    function parkCustomLifeTask() {
+      const inp = document.getElementById('newLifeInput'), txt = inp.value.trim(); if (!txt) return;
+      if (!state.parkedLife) state.parkedLife = [];
+      state.parkedLife.push({ id:'p_' + Date.now(), label:txt });
+      touchKey('pk:life'); inp.value = ''; save(); renderMission(); showToast('Parked! Ignore it while studying.');
+    }
     document.getElementById('addLifeBtn').onclick = addCustomLifeTask;
+    document.getElementById('parkLifeBtn').onclick = parkCustomLifeTask;
     document.getElementById('newLifeInput').onkeydown = e => { if (e.key === 'Enter') addCustomLifeTask(); };
 
     function openRescue() {
@@ -1798,7 +2536,7 @@
         row.className = 'v-item'; row.style.borderColor = 'var(--rose)';
         row.innerHTML = `<input type="checkbox" /><div style="flex:1;"><strong class="small">${v.t}</strong><div class="small muted">${v.m}m raw → ${onePassMin(v.m)}m</div></div>`;
         row.appendChild(makeFaPill(v));
-        row.querySelector('input').onchange = e => { state.vidDone[v.id] = e.target.checked; touchKey('vd:' + v.id); save(); closeRescue(); renderAll(); };
+        row.querySelector('input').onchange = e => { closeRescue(); setVideoDone(v.id, e.target.checked); };
         tgt.appendChild(row);
       } else tgt.innerHTML = `<div class="small">All videos done! Solve 5 UWorld questions now.</div>`;
       setTimer(5, '5m Unstick'); if (!timerInterval) toggleTimer();
@@ -1817,6 +2555,8 @@
         `• BnB: ${dv.length}/${vs.length} vids`,
         rv.length ? `  Left: ${rv.map(v=>v.t).join(', ')}` : `  ALL VIDEOS CLEARED!`,
         shaky.length ? `• 🟡 Shaky topics: ${shaky.map(v=>v.t).join(', ')}` : null,
+        `• 🔄 Spaced Reviews due remaining: ${getAllLiveDueToday().length}`,
+        `• ⚡ MCQ Drill: ${(state.drillStats&&state.drillStats.right)||0}/${(state.drillStats&&state.drillStats.total)||0} correct`,
         `• UWorld: ${uwD}/${day.uwTot} Qs`,
         (state.notes[day.dayNum]||'').trim() ? `• Anchor: ${state.notes[day.dayNum].trim()}` : `• Ready for my 3-Q visual quiz!`,
         cloudCfg ? `(Cloud Auto-Synced ✓)` : code
@@ -1836,6 +2576,7 @@
       CURRICULUM.forEach((sec, i) => {
         const matched = sec.videos.filter(v => {
           if (vidFilter === 'todo' && state.vidDone[v.id]) return false;
+          if (vidFilter === 'due' && !getAllLiveDueToday().some(x => x.v.id === v.id)) return false;
           if (vidFilter === 'shaky' && !(state.vidShaky && state.vidShaky[v.id])) return false;
           if (vidFilter === 'star' && !parseFaPages(v.fa, v.p).some(p => ANNOTATED_PAGES.has(p))) return false;
           if (!q) return true;
@@ -1866,18 +2607,19 @@
         const body = card.querySelector('.sec-body');
         matched.forEach((v, idx) => {
           const ck = !!state.vidDone[v.id];
+          const srec = ck && state.srs ? state.srs[v.id] : null;
+          const sBadge = srec ? (srec.stage >= 4 ? '<span class="srs-stg ms">🏆</span>' : `<span class="srs-stg ${srec.nextDue<=todayISO()?'ov':''}">${SRS_LABELS[srec.stage]} · ${fmtShort(srec.nextDue).split(', ')[1]||srec.nextDue}</span>`) : '';
           const row = document.createElement('div'); row.className = `v-item ${ck?'done':''}`;
-          row.innerHTML = `<input type="checkbox" ${ck?'checked':''} /><div class="v-inf" style="flex:1;min-width:0;cursor:pointer;"><div class="v-ttl" style="font-size:0.81rem;font-weight:700;">${idx+1}. ${v.t}</div><div class="small muted">${v.sub} · ${v.m}m → ${onePassMin(v.m)}m</div></div>`;
+          row.innerHTML = `<input type="checkbox" ${ck?'checked':''} /><div class="v-inf" style="flex:1;min-width:0;cursor:pointer;"><div class="v-ttl" style="font-size:0.81rem;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${idx+1}. ${v.t}</span>${sBadge}</div><div class="small muted">${v.sub} · ${v.m}m → ${onePassMin(v.m)}m</div></div>`;
+          if (drillsForVideo(v.id).length) {
+            const qb = document.createElement('button'); qb.className = 'shaky-btn'; qb.style.opacity = '0.85'; qb.textContent = '⚡'; qb.title = '60s Exclusion MCQ';
+            qb.onclick = ev => { ev.stopPropagation(); openDrillModal('single', v.id); };
+            row.appendChild(qb);
+          }
           row.appendChild(makeShakyBtn(v.id));
           row.appendChild(makeFaPill(v));
           const cb = row.querySelector('input');
-          cb.onchange = e => {
-            state.vidDone[v.id] = e.target.checked; touchKey('vd:' + v.id); save();
-            renderStats(); renderMission(); renderCalendar();
-            row.classList.toggle('done', e.target.checked);
-            const dCnt = sec.videos.filter(x => !!state.vidDone[x.id]).length;
-            card.querySelector('.sec-pct').textContent = `${dCnt}/${sec.videos.length} (${Math.round(dCnt/sec.videos.length*100)}%)`;
-          };
+          cb.onchange = e => setVideoDone(v.id, e.target.checked);
           row.querySelector('.v-inf').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
           body.appendChild(row);
         });
@@ -1898,15 +2640,16 @@
         const grid = wb.querySelector('.wk-grid');
         wDays.forEach(d => {
           const done = isDayComplete(d), { items } = buildStudyTimeline(d, d.vids, d.extras);
+          const revObj = getReviewsForDay(d.iso), revTot = revObj.liveDue.length + revObj.planned.length;
           const box = document.createElement('div'); box.className = `d-box ${d.iso===tISO?'today':''} ${done?'done':''}`;
-          box.innerHTML = `<div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div>`;
+          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;margin-bottom:5px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><div style="display:flex;gap:3px;align-items:center;">${revTot?`<span class="badge b-nbme" title="Exact 1-3-7-21 spaced reviews scheduled this day">🔄 ${revTot}</span>`:''}<span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div></div>`;
           items.filter(x=>x.kind==='video').forEach(it => {
             const v = it.v, ck = !!state.vidDone[v.id];
             const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:5px;padding:2px 0;';
             r.innerHTML = `<label style="display:flex;gap:5px;cursor:pointer;flex:1;${ck?'text-decoration:line-through;color:var(--muted);':''}"><input type="checkbox" ${ck?'checked':''} style="accent-color:var(--green);" /><span><strong style="color:var(--accent);font-family:ui-monospace,monospace;">${fmtRange(it.s,it.e).replace(' AM','').replace(' PM','')}</strong> ${v.t}</span></label>`;
             const fp = makeFaPill(v); fp.style.padding = '1px 5px'; fp.style.fontSize = '0.66rem'; fp.style.minHeight = '21px';
             r.appendChild(fp);
-            r.querySelector('input').onchange = e => { state.vidDone[v.id] = e.target.checked; touchKey('vd:' + v.id); save(); renderAll(); };
+            r.querySelector('input').onchange = e => setVideoDone(v.id, e.target.checked);
             box.appendChild(r);
           });
           if (d.uwTot > 0) { const u = document.createElement('div'); u.style.cssText = 'color:var(--green);font-weight:700;margin-top:4px;font-size:0.72rem;'; u.textContent = `UW (${d.uwTot}): ${d.uwPulls.map(x=>x.name+' '+x.count).join(', ')}`; box.appendChild(u); }
@@ -2013,7 +2756,7 @@
       const btn = document.getElementById('resetAllBtn');
       if (!resetArm) { btn.textContent = 'Tap again to confirm'; resetArm = setTimeout(()=>{resetArm=null;btn.textContent='Reset Progress';}, 4000); return; }
       clearTimeout(resetArm); resetArm = null; btn.textContent = 'Reset Progress';
-      state.vidDone={}; state.vidShaky={}; state.extraDone={}; state.lifeDone={}; state.prayerDone={}; state.customLife={}; state.bDays={}; state.notes={}; state.nbmes={}; state.tsMap={};
+      state.vidDone={}; state.vidShaky={}; state.srs={}; state.drillStats={ right:0, total:0, seen:{} }; state.extraDone={}; state.lifeDone={}; state.prayerDone={}; state.customLife={}; state.parkedLife=[]; state.bDays={}; state.notes={}; state.nbmes={}; state.tsMap={};
       save(); renderAll(); showToast('Progress reset');
     }
 
