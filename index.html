@@ -953,13 +953,13 @@
     }
 
     const WEEK_QUOTES = [
-      { tag:'WEEK 1 · DAY 1 · ZERO-GUILT LAUNCH', q:'"You don\x27t need a perfect morning to win today — just press play on Video 1 (15 min) and break the seal."', f:'Tonight (only 1h 20m!): Videos 1–2 (Thyroid Basics & Synthesis) + 5m Exclusion Drill → Shift C nap!' },
-      { tag:'WEEK 1 · DAY 2 · THYROID CONQUERED', q:'"Stop trying to recite whole stories from scratch — train your MCQ brain to recognize traps and exclude distractors."', f:'Today: 10m R1 Review (v1–2) → Finish ALL Thyroid + Adrenal Glands → B-Shift Silent FA + 👁 Veil!' },
-      { tag:'WEEK 1 · DAY 3 · ADRENALS SWEPT', q:'"Momentum beats perfection every single day. Park small errands in Life → Later and protect your video blocks."', f:'Today: 12m R1 Review → Sweep all Adrenals + Insulin around your PC shop run → Gym #2!' },
-      { tag:'WEEK 1 · DAY 4 · FRIDAY BARAKAH', q:'"Your 1–3–7–21 spaced reviews do the memorizing for you automatically. Show up, tick the box, move on."', f:'Today: 15m R1+R2 Review → Finish 100% Pancreas before Jumu\x27ah → Gym #3 → Evening 100% OFF!' },
-      { tag:'WEEK 1 · DAY 5 · REPRO ENDO FLOW', q:'"Notice how today\x27s 3-day reviews feel faster already — recognition builds quietly with zero pain."', f:'Today: 15m R1+R2 Review → All 7 Reproductive Endo videos → Gym #4 → Free Evening!' },
-      { tag:'WEEK 1 · DAY 6 · 30/30 ENDOCRINOLOGY', q:'"Today you finish your first complete Step 1 system — 30/30 Endocrinology locked! Tomorrow UWorld unlocks."', f:'Today: 15m Review → Pituitary, Parathyroid, MEN & Signaling → Full Endo 60s Exclusion Drill!' },
-      { tag:'WEEK 1 · DAY 7 · UWORLD UNLOCKED', q:'"Step 1 is an MCQ exam, and exclusion is your superpower. Every UWorld question wires 3 concepts at once."', f:'Today: R3 (+7d) Thyroid Check + First 40 Endocrine UWorld Qs + launch Reproductive!' }
+      { tag:'WEEK 1 · DAY 1 · 100% THYROID TONIGHT', q:'"No Shift C, no errands — just one clean 5:30–10:00 PM block. Conquer all 5 Thyroid videos and sleep like a champion at 10 PM."', f:'Tonight (5:30–10:00 PM): Videos 1–5 (100% Thyroid!) + 10m ⚡ Exclusion Drill → Sleep 10 PM.' },
+      { tag:'WEEK 1 · DAY 2 · 100% ADRENALS + WORK SHIFT FA', q:'"Two sharp video blocks (7–11 AM & 2–4 PM), then let your ⭐ First Aid margins & 👁 Veil do the heavy lifting during work."', f:'Today: R1 Thyroid Review → Videos 6–11 (100% Adrenals!) → 4 PM–12 AM Silent Tablet FA.' },
+      { tag:'WEEK 1 · DAY 3 · 100% PANCREAS + GYM LAUNCH', q:'"Zero outside errands this week. Knock out 2 videos at work (7–9 AM), finish Pancreas at home, and kick off your 5-day gym routine tonight!"', f:'Today: R1 Adrenals → Videos 12–17 (100% Pancreas!) → Subscribe & Gym #1 tonight!' },
+      { tag:'WEEK 1 · DAY 4 · FRIDAY BARAKAH', q:'"Your 1–3–7–21 spaced reviews lock in memory automatically. Show up, tick the box, and enjoy Friday evening guilt-free."', f:'Today: R1 Pancreas → Videos 18–23 (Repro Endo) → Jumu\x27ah → Gym #2 → Evening 100% OFF!' },
+      { tag:'WEEK 1 · DAY 5 · 🏆 30/30 ENDOCRINOLOGY', q:'"Today you finish your first complete Step 1 system — 30/30 Endocrinology locked! Tomorrow UWorld unlocks."', f:'Today: R2 (+3d) Thyroid + R1 Repro → Videos 24–30 → Full 45-Q Endo Drill → Gym #3!' },
+      { tag:'WEEK 1 · DAY 6 · 🚀 UWORLD UNLOCKED', q:'"Step 1 is an MCQ exam, and exclusion is your superpower. Every UWorld question wires 3 concepts at once."', f:'Today: R2 (+3d) Adrenals + First 40 Endocrine UWorld Qs + launch Reproductive → Gym #4!' },
+      { tag:'WEEK 1 · DAY 7 · WEEK 1 LOCKED', q:'"Seven days of showing up beats a hundred days of waiting for the perfect mood. Lock in your streak."', f:'Today: R2 (+3d) Pancreas + 40 Endocrine UWorld Qs + Reproductive momentum → Gym #5!' }
     ];
 
     function getDayProfile(iso, dow) {
@@ -968,76 +968,72 @@
       let out;
       if (iso === '2026-12-15') {
         out = {
-          tag: 'Easy Afternoon Launch (Only 2 Vids!) • Shift C 9:30 PM',
+          tag: 'No Shift C! • 5:30–10:00 PM Clean Launch → 100% Thyroid',
           windows: [
-            { s:960,  e:1055, gap:`Asr ${pAsr} done → Just 2 Easy Thyroid Videos Before Maghrib (or swap after Maghrib!)` },
-            { s:1080, e:1160, gap:`Maghrib ${pMagh} + Dinner • Pre-Shift C Nap starts 7:20 PM` }
+            { s:1050, e:1320, gap:`5:30–10:00 PM Uninterrupted Block (quick pauses for Maghrib ${pMagh} & Isha ${pIsha}) → Sleep 10 PM` }
           ],
           life: [
-            { id:'l_gym1',   label:'Optional Quick Gym / Walk (or skip guilt-free today!)', time:'Flex' },
-            { id:'l_napc',   label:'Pre-Shift C Power Nap & Prep', time:'7:20–9:00 PM' },
-            { id:'l_shiftc', label:'Work Shift C (Night Shift)', time:'9:30 PM+' }
+            { id:'l_noerr15', label:'Outside tasks moved to next week (zero distraction!)', time:'Clear' },
+            { id:'l_slp15',   label:'Sleep by 10:00 PM (fresh 7:00 AM start tomorrow)', time:'10:00 PM' }
           ]
         };
       } else if (iso === '2026-12-16') {
         out = {
-          tag: 'Post-Shift C • 7–8:30 AM & 1:30–4 PM • B-Shift Silent FA',
+          tag: '7–11 AM • Drive → 2–4 PM • 4 PM–12 AM Silent Work FA',
           windows: [
-            { s:420,  e:510,  gap:null },
-            { s:810,  e:960,  gap:`Post-Shift C Sleep & Recovery (8:30 AM–1:30 PM) • Dhuhr ${pDhuhr}` },
-            { s:1020, e:1145, gap:`Asr ${pAsr} → Work Shift B (No Videos — Silent FA Reading on Tablet)` }
+            { s:420,  e:660,  gap:null },
+            { s:840,  e:960,  gap:`Drive to Work (11:00 AM–2:00 PM) • Dhuhr ${pDhuhr} • Lunch` },
+            { s:960,  e:1440, gap:`Asr ${pAsr} → Work Shift (4:00 PM–12:00 AM • No Videos — Silent Tablet FA & ⚡ Drill)` }
           ],
           life: [
-            { id:'l_sleepc', label:'Post-Shift C Sleep & Recovery', time:'8:30 AM–1:30 PM' },
-            { id:'l_shiftb', label:'Work Shift B (Silent FA Reading on Tablet — No Videos)', time:'Evening Shift' },
-            { id:'l_rest2',  label:'Gym Rest Day (shift recovery)', time:'Recovery' }
+            { id:'l_drv16',  label:'Drive to Work & Settle In', time:'11:00 AM–2:00 PM' },
+            { id:'l_wrk16',  label:'Loose Work Shift (Silent FA / 👁 Veil / ⚡ Drill — No Videos)', time:'4:00 PM–12:00 AM' },
+            { id:'l_rest16', label:'Gym Rest Day (5-day gym routine starts Thu night!)', time:'Rest' }
           ]
         };
       } else if (iso === '2026-12-17') {
         out = {
-          tag: '7–8 AM • Home 10–12 • PC Shop 12–3:30 • Free 3:30+',
+          tag: '7–9 AM Work • Reach Home 11 AM • Gym Subscribe Tonight!',
           windows: [
-            { s:420,  e:480,  gap:null },
-            { s:600,  e:720,  gap:'Commute & Reach Home (8:00–10:00 AM)' },
-            { s:945,  e:1035, gap:`Dhuhr ${pDhuhr} • Clean PC & Laptop at Shop (12:00–3:30 PM) • Asr ${pAsr}` },
-            { s:1070, e:1140, gap:`Short Rest • Maghrib ${pMagh} + Light Meal` }
+            { s:420,  e:540,  gap:null },
+            { s:660,  e:990,  gap:`Drive & Reach Home (9:00–11:00 AM) • Resume 11:00 AM (Dhuhr ${pDhuhr} & Lunch)` },
+            { s:1080, e:1140, gap:`Asr ${pAsr} • Maghrib ${pMagh} + Dinner` }
           ],
           life: [
-            { id:'l_home17', label:'Reach Home from Work', time:'10:00 AM' },
-            { id:'l_pc17',   label:'Clean PC & Laptop at Shop', time:'12:00–3:30 PM' },
-            { id:'l_gym2',   label:'Gym #2 (after Isha 7:15–8:45 PM, or swap to 3:45 PM)', time:'7:15–8:45 PM' },
-            { id:'l_send4',  label:'Send 3. Pancreas / 4. Repro folder • Bed 10 PM', time:'9:30 PM' }
+            { id:'l_home17', label:'Drive & Reach Home from Work', time:'9:00–11:00 AM' },
+            { id:'l_gym17',  label:'🏋️ Subscribe to Gym & Workout #1 (Launch 5-Day/Wk Routine!)', time:'Night · 7:15–8:45 PM' },
+            { id:'l_slp17',  label:'Sleep by 10:00 PM', time:'10:00 PM' }
           ]
         };
       } else if (iso === '2026-12-18' || dow === 5) {
         out = {
-          tag: "Friday • Jumu'ah + Eve OFF",
+          tag: "Friday • Jumu'ah + Gym + Eve OFF",
           windows: [ { s:420, e:675, gap:null }, { s:800, e:915, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
-          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'Gym (1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
+          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
         };
       } else if (iso === '2026-12-19') {
         out = {
-          tag: 'Repro Endo Open Day • 7 AM Start',
+          tag: '🏆 Finish All 30/30 Endocrinology! • 7 AM Start',
           windows: [ { s:420, e:745, gap:null }, { s:810, e:920, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
-          life: [ { id:'l_gym4', label:'Gym #4 (1h 40m door-to-door)', time:'3:35–5:15 PM' }, { id:'l_free19', label:'Evening FREE after Maghrib', time:'5:45 PM+' } ]
+          life: [ { id:'l_gym19', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_endo30', label:'Celebrate 30/30 Endocrinology! UWorld unlocks tomorrow!', time:'5:45 PM+' } ]
         };
-      } else if (iso === '2026-12-20') {
+      } else if (dow === 2) {
         out = {
-          tag: 'Finish All 30/30 Endocrinology! • 7 AM Start',
-          windows: [ { s:420, e:720, gap:null }, { s:810, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
-          life: [ { id:'l_gym5', label:'Gym (1h 40m door-to-door)', time:'3:35–5:15 PM' }, { id:'l_endo30', label:'Celebrate 30/30 Endocrinology! UWorld unlocks tomorrow!', time:'5:45 PM+' } ]
+          tag: 'Open Day (Gym Rest Day) • 7 AM Start',
+          windows: [ { s:420, e:745, gap:null }, { s:800, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1095, e:1140, gap:`Asr ${pAsr} • Maghrib ${pMagh}` } ],
+          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
         };
       } else if (dow === 3) {
         out = {
-          tag: 'Shift Day • Tablet FA + Short Bursts',
-          windows: [ { s:420, e:510, gap:null }, { s:810, e:960, gap:`Dhuhr ${pDhuhr} • Afternoon Study Window` }, { s:1080, e:1200, gap:`Maghrib ${pMagh} / Isha ${pIsha} • Tablet Window` } ],
-          life: [ { id:'l_shw', label:'Hospital Shift (Tablet Study + Silent FA Reading)', time:'Shift' }, { id:'l_cslp', label:'Gym Rest Day • Shift Sleep', time:'Recovery' } ]
+          tag: 'Work Shift Day • 7–11 AM & 2–4 PM • 4 PM–12 AM Silent FA',
+          windows: [ { s:420, e:660, gap:null }, { s:840, e:960, gap:`Drive to Work (11:00 AM–2:00 PM) • Dhuhr ${pDhuhr}` }, { s:960, e:1440, gap:`Asr ${pAsr} → Work Shift (4 PM–12 AM · Silent Tablet FA)` } ],
+          life: [ { id:'l_shw', label:'Work Shift (Silent FA Reading & ⚡ Drill on Tablet)', time:'4:00 PM–12:00 AM' }, { id:'l_cslp', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' } ]
         };
       } else {
         out = {
-          tag: 'Open Day • 7 AM Start',
-          windows: [ { s:420, e:745, gap:null }, { s:800, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1095, e:1140, gap:`Asr ${pAsr} → Gym (3:35–5:15 PM) • Maghrib ${pMagh}` } ],
-          life: [ { id:'l_gym', label:'Gym (10m drive each way, 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
+          tag: 'Open Day + Gym (5-Day Routine) • 7 AM Start',
+          windows: [ { s:420, e:745, gap:null }, { s:800, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1095, e:1140, gap:`Asr ${pAsr} → 🏋️ Gym (3:35–5:15 PM) • Maghrib ${pMagh}` } ],
+          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
         };
       }
       out.prayers = prayers;
@@ -1457,12 +1453,11 @@
         const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
         let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
         if (isSweet) {
-          if (iso === '2026-12-15') targetMin = 40;
-          else if (iso === '2026-12-16') targetMin = 102;
-          else if (iso === '2026-12-17') targetMin = 126;
-          else if (iso === '2026-12-18') targetMin = 115;
-          else if (iso === '2026-12-19') targetMin = 161;
-          else if (iso === '2026-12-20') targetMin = 126;
+          if (iso === '2026-12-15') targetMin = 116;
+          else if (iso === '2026-12-16') targetMin = 128;
+          else if (iso === '2026-12-17') targetMin = 139;
+          else if (iso === '2026-12-18') targetMin = 132;
+          else if (iso === '2026-12-19') targetMin = 155;
         } else if (isFast) {
           if (iso === '2026-12-15') targetMin = 220;
           else if (iso === '2026-12-16') targetMin = 130;
@@ -1499,10 +1494,10 @@
         }
         if (isEndo && uwTot === 0) {
           if (iso === '2026-12-16') {
-            extras.push({ id:'bshift_fa1', uwVal:0, dur:35, fa:'330, 335, 344–347, 331, 339', p:330, label:'B-Shift Silent FA Task 1: Thyroid + Adrenal Glands ⭐ Margins + 👁 Veil', meta:'No videos! Use 👁 Veil & ⚡ 60s Drill silently on Tablet — zero blank-page stress!' });
-            extras.push({ id:'bshift_fa2', uwVal:0, dur:30, fa:'339, 352–355, 338', p:352, label:'B-Shift Silent FA Task 2: Pre-Read Adrenal Path & Insulin FA', meta:'No videos! Skim tomorrow\x27s Adrenal/Insulin FA pages on Tablet (halves video effort!)' });
+            extras.push({ id:'bshift_fa1', uwVal:0, dur:35, fa:'330, 335, 344–347, 352–355, 360', p:330, label:'Work Shift Silent FA 1 (4 PM–12 AM): R1 Thyroid + Adrenals ⭐ Margins + 👁 Veil', meta:'No videos! Use 👁 Veil & ⚡ 60s Drill silently on Tablet during loose work hours' });
+            extras.push({ id:'bshift_fa2', uwVal:0, dur:35, fa:'331, 337–338, 350–351, 357–359', p:331, label:'Work Shift Silent FA 2 (4 PM–12 AM): Pre-Read Pancreas & Diabetes FA', meta:'No videos! Skim tomorrow\x27s Pancreas FA pages on Tablet (halves Thursday video effort!)' });
           } else if (iso === '2026-12-15') {
-            extras.push({ id:'recall', uwVal:0, dur:10, fa:'330, 335', p:330, label:'5m Exclusion Drill: Thyroid Basics & Labs (Before Shift C Nap)', meta:'Tap ⚡ 60s Drill (5 MCQs — NO blank-page essay!) → then nap 7:20–9:00 PM!' });
+            extras.push({ id:'recall', uwVal:0, dur:10, fa:'328, 330, 335, 344–347', p:330, label:'10m Exclusion Drill: 100% Thyroid Sweep (Before 10 PM Sleep)', meta:'Tap ⚡ 60s Drill (Thyroid MCQs — NO blank-page essay!) → Sleep 10 PM!' });
           } else if (finishedEndoToday) {
             extras.push({ id:'recall', uwVal:0, dur:20, fa:'330–361', p:330, label:'20m Full Endocrinology Exclusion Drill & ⭐ Margin Scan', meta:'🏆 30/30 Endo done! Sweep all 45 Endo MCQs — UWorld unlocks tomorrow!' });
           } else {
