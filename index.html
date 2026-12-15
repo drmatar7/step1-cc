@@ -630,14 +630,15 @@
         <strong style="font-size:0.86rem; display:block; margin-bottom:8px;">Must Do Today (Shifts, Gym &amp; Key Errands)</strong>
         <div id="lifeList"></div>
         <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-          <input type="text" id="newLifeInput" placeholder="+ Dump any outside task so your head stays clear..." style="flex:1; min-width:190px; background:var(--surface-2);" />
-          <button id="addLifeBtn" class="primary">Today</button>
-          <button id="parkLifeBtn" class="amber" title="Save for later so it stops distracting you now!">Park Later</button>
+          <input type="text" id="newLifeInput" placeholder="Type any outside task (e.g. Call barber, Buy charger)..." style="flex:1; min-width:190px; background:var(--surface-2);" />
+          <button id="addLifeBtn" class="primary">+ Today</button>
+          <button id="parkLifeBtn" class="amber" title="Type an errand in the box first, then tap to save it for later!">📦 Save for Later</button>
         </div>
+        <div class="small muted" style="margin-top:5px;">Got a distracting errand in your head? Type it above → tap <strong>+ Today</strong> or <strong>📦 Save for Later</strong> (ignore until after studying!).</div>
         <div style="margin-top:14px; padding-top:11px; border-top:1px solid var(--border);">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <strong style="font-size:0.82rem; color:var(--muted);">Parked Outside Tasks (Official Permission to Ignore While Studying!)</strong>
-            <span class="small muted" id="parkedCount">0 parked</span>
+            <strong style="font-size:0.82rem; color:var(--muted);">📦 Saved for Later (Ignore While Studying!)</strong>
+            <span class="small muted" id="parkedCount">0 saved</span>
           </div>
           <div id="parkedLifeList"></div>
         </div>
@@ -2510,17 +2511,19 @@
     function toggleVibeCard() { state.hideVibe = !state.hideVibe; save(true); renderMission(); }
 
     function addCustomLifeTask() {
-      const inp = document.getElementById('newLifeInput'), txt = inp.value.trim(); if (!txt) return;
+      const inp = document.getElementById('newLifeInput'), txt = inp.value.trim();
+      if (!txt) { inp.focus(); inp.style.borderColor = 'var(--primary)'; setTimeout(() => inp.style.borderColor = '', 1200); showToast('Type an outside task in the box first, then tap + Today!'); return; }
       const day = scheduleDays[state.selDay]; if (!day) return;
       if (!state.customLife[day.iso]) state.customLife[day.iso] = [];
       state.customLife[day.iso].push({ id:'c_' + Date.now(), label:txt, time:'' });
-      inp.value = ''; save(); renderMission(); showToast('Added to Life tab');
+      inp.value = ''; save(); renderMission(); showToast('Added to Must Do Today');
     }
     function parkCustomLifeTask() {
-      const inp = document.getElementById('newLifeInput'), txt = inp.value.trim(); if (!txt) return;
+      const inp = document.getElementById('newLifeInput'), txt = inp.value.trim();
+      if (!txt) { inp.focus(); inp.style.borderColor = 'var(--amber)'; setTimeout(() => inp.style.borderColor = '', 1200); showToast('Type an errand in the box first (e.g. Call barber), then tap Save for Later!'); return; }
       if (!state.parkedLife) state.parkedLife = [];
       state.parkedLife.push({ id:'p_' + Date.now(), label:txt });
-      touchKey('pk:life'); inp.value = ''; save(); renderMission(); showToast('Parked! Ignore it while studying.');
+      touchKey('pk:life'); inp.value = ''; save(); renderMission(); showToast('Saved for Later! Ignore it while studying.');
     }
     document.getElementById('addLifeBtn').onclick = addCustomLifeTask;
     document.getElementById('parkLifeBtn').onclick = parkCustomLifeTask;
