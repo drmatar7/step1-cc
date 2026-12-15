@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Step 1 Command Center — v6 (1-3-7-21 Spaced Review • MCQ Drill • Sync)</title>
-  <meta name="theme-color" content="#eceff4" />
+  <meta name="theme-color" content="#f3f1ec" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -13,56 +13,56 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root, [data-theme="daylight"] {
-      /* MAIN THEME: CALM DAYLIGHT PAPER — Wide-awake, zero black sleepiness, zero harsh white glare! */
-      --bg: #eceff4;
-      --surface: #f9fafc;
-      --surface-2: #e4eaf2;
-      --border: #d0dae6;
-      --text: #0f172a;
-      --muted: #3e4e68;
-      --primary: #2563eb;
-      --primary-soft: rgba(37, 99, 235, 0.10);
-      --accent: #0369a1;
-      --green: #047857;
-      --green-soft: rgba(4, 120, 87, 0.10);
-      --amber: #b45309;
-      --amber-soft: rgba(180, 83, 9, 0.11);
-      --rose: #be123c;
-      --rose-soft: rgba(190, 18, 60, 0.09);
-      --purple: #6d28d9;
-      --purple-soft: rgba(109, 40, 217, 0.10);
-      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --stage-bg: #d7e0eb;
+      /* MAIN THEME: WARM STUDIO LINEN — Zero eye strain, zero black sleepiness, zero harsh white glare, AAA tiny-detail clarity! */
+      --bg: #f3f1ec;
+      --surface: #faf9f6;
+      --surface-2: #eae6dd;
+      --border: #d9d3c7;
+      --text: #1c1b18;
+      --muted: #4a463e;
+      --primary: #0f6e6e;
+      --primary-soft: rgba(15, 110, 110, 0.10);
+      --accent: #0e5a6d;
+      --green: #1b6b4a;
+      --green-soft: rgba(27, 107, 74, 0.10);
+      --amber: #9a5508;
+      --amber-soft: rgba(154, 85, 8, 0.11);
+      --rose: #a8243a;
+      --rose-soft: rgba(168, 36, 58, 0.09);
+      --purple: #5b389e;
+      --purple-soft: rgba(91, 56, 158, 0.10);
+      --card-shadow: 0 1px 2px rgba(28, 27, 24, 0.05);
+      --stage-bg: #e4dfd5;
       --radius: 12px;
       --nav-h: 60px;
     }
     [data-theme="night"], [data-theme="dark"] {
-      /* SECOND CHOICE: SLATE NIGHT — Crisp high-contrast twilight slate for dim rooms */
-      --bg: #0e1420;
-      --surface: #151e2e;
-      --surface-2: #1c273c;
-      --border: #283650;
-      --text: #f1f5f9;
-      --muted: #a6b7cf;
-      --primary: #6366f1;
-      --primary-soft: rgba(99, 102, 241, 0.16);
-      --accent: #38bdf8;
-      --green: #34d399;
-      --green-soft: rgba(52, 211, 153, 0.14);
-      --amber: #fbbf24;
-      --amber-soft: rgba(251, 191, 36, 0.14);
-      --rose: #fb7185;
-      --rose-soft: rgba(251, 113, 133, 0.14);
-      --purple: #c084fc;
-      --purple-soft: rgba(192, 132, 252, 0.15);
-      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-      --stage-bg: #070a12;
+      /* SECOND CHOICE: ANTIGRAVITY CALM CHARCOAL — Soft warm charcoal (never sleepy pure black!) with crisp warm ivory ink */
+      --bg: #181a1f;
+      --surface: #20232a;
+      --surface-2: #2a2e37;
+      --border: #383d4a;
+      --text: #eceae4;
+      --muted: #b6b2a8;
+      --primary: #34a09a;
+      --primary-soft: rgba(52, 160, 154, 0.16);
+      --accent: #5bc0be;
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #f5b841;
+      --amber-soft: rgba(245, 184, 65, 0.14);
+      --rose: #f4728a;
+      --rose-soft: rgba(244, 114, 138, 0.14);
+      --purple: #c4a1ff;
+      --purple-soft: rgba(196, 161, 255, 0.15);
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+      --stage-bg: #121418;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
       font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
+      background: var(--bg); color: var(--text); line-height: 1.52;
       -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
     }
@@ -116,7 +116,7 @@
       display: inline-flex; align-items: center; gap: 5px;
       font-family: ui-monospace, Consolas, monospace; font-size: 0.78rem; font-weight: 800;
       padding: 4px 10px; border-radius: 999px; min-height: 30px;
-      background: var(--primary-soft); color: var(--accent); border: 1px solid rgba(34,211,238,0.3);
+      background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(15,110,110,0.30);
     }
     .timer-pill.running { background: var(--green); color: #fff; border-color: var(--green); }
 
@@ -167,8 +167,8 @@
     /* Minimalist Cards & Helpers */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 11px; box-shadow: var(--card-shadow); }
     .muted { color: var(--muted); }
-    .small { font-size: 0.74rem; }
-    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+    .small { font-size: 0.79rem; font-weight: 500; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .b-full { background: var(--primary-soft); color: var(--accent); }
     .b-work { background: var(--amber-soft); color: var(--amber); }
     .b-flex { background: var(--green-soft); color: var(--green); }
@@ -177,7 +177,7 @@
     /* TAB 1: PURE DAILY STUDY */
     .study-strip {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      font-size: 0.75rem; color: var(--muted); margin-bottom: 6px;
+      font-size: 0.80rem; font-weight: 500; color: var(--muted); margin-bottom: 6px;
     }
     .thin-bar { height: 4px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
     .thin-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
@@ -203,28 +203,28 @@
 
     /* UP NEXT Spotlight Card */
     .spotlight {
-      background: linear-gradient(135deg, var(--surface), var(--surface-2));
-      border: 1px solid rgba(99, 102, 241, 0.45); border-radius: 13px;
-      padding: 12px 13px; margin-bottom: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--primary); border-radius: 13px;
+      padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--card-shadow);
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .spot-kicker { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); }
-    .spot-title { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
-    .spot-sub { font-size: 0.73rem; color: var(--muted); margin-top: 1px; }
+    .spot-kicker { font-size: 0.71rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary); }
+    .spot-title { font-size: 0.98rem; font-weight: 800; margin-top: 2px; color: var(--text); }
+    .spot-sub { font-size: 0.79rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
     .spot-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
     /* Clean Single-Column Clock Rail */
     .rail { display: flex; flex-direction: column; gap: 6px; }
     .rail-gap {
-      display: flex; align-items: center; gap: 8px; margin: 4px 0;
-      font-size: 0.69rem; font-weight: 600; color: var(--muted);
+      display: flex; align-items: center; gap: 8px; margin: 5px 0;
+      font-size: 0.75rem; font-weight: 700; color: var(--muted);
     }
     .rail-gap::before, .rail-gap::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .rail-break { font-family: ui-monospace, Consolas, monospace; font-size: 0.69rem; color: var(--muted); padding: 1px 8px; }
 
     .rail-row {
-      display: grid; grid-template-columns: 96px 20px minmax(0, 1fr) auto; align-items: center; gap: 8px;
-      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+      display: grid; grid-template-columns: 106px 20px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--card-shadow);
     }
     .rail-row:hover { border-color: rgba(99,102,241,0.45); }
     .rail-row.done { opacity: 0.52; background: transparent; }
@@ -235,7 +235,7 @@
     .rail-row.prayer {
       border-left: 3px solid var(--green);
       background: var(--green-soft);
-      border-color: rgba(4, 120, 87, 0.25);
+      border-color: rgba(27, 107, 74, 0.28);
       padding: 7px 11px;
     }
     .rail-row.prayer .r-time { color: var(--green); }
@@ -247,12 +247,12 @@
       box-shadow: var(--card-shadow);
     }
     .theme-pill:hover { border-color: var(--primary); }
-    .r-time { font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    .r-time { font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
     .rail-row.now .r-time { color: var(--accent); }
     .rail-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; margin: 0; }
     .r-info { min-width: 0; cursor: pointer; }
-    .r-title { font-size: 0.84rem; font-weight: 700; }
-    .r-sub { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+    .r-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .r-sub { font-size: 0.77rem; font-weight: 500; color: var(--muted); margin-top: 2px; }
     .r-right { display: flex; align-items: center; gap: 5px; }
 
     .shaky-btn {
@@ -263,8 +263,8 @@
     .shaky-btn.on { opacity: 1; background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
 
     .fa-pill {
-      font-family: ui-monospace, Consolas, monospace; font-size: 0.7rem; font-weight: 700;
-      padding: 4px 8px; min-height: 27px; border-radius: 7px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; font-weight: 700;
+      padding: 4px 9px; min-height: 28px; border-radius: 7px;
       background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); white-space: nowrap;
     }
     .fa-pill.star { background: var(--amber-soft); color: var(--amber); border-color: rgba(180,83,9,0.34); }
@@ -428,8 +428,8 @@
     .outside-hint:hover { border-color: var(--primary); color: var(--text); }
 
     .spot-recipe {
-      font-size: 0.69rem; color: var(--muted); margin-top: 4px;
-      padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.75rem; color: var(--muted); margin-top: 5px;
+      padding-top: 5px; border-top: 1px solid var(--border);
     }
 
     /* FA BOOK ACTIVE-RECALL VEIL */
@@ -522,11 +522,11 @@
     .at-ch-tile:hover { border-color: var(--primary); background: var(--surface-2); transform: translateY(-1px); }
     .at-ch-tile.active { border-color: var(--accent); background: var(--primary-soft); }
     .at-ch-name {
-      font-size: 0.85rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;
+      font-size: 0.87rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .at-ch-meta { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 0.72rem; color: var(--muted); }
-    .at-ch-span { font-family: ui-monospace, Consolas, monospace; font-size: 0.71rem; font-weight: 600; color: var(--muted); }
+    .at-ch-meta { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.75rem; color: var(--muted); }
+    .at-ch-span { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 
     /* Minimalist Hairline Bookmark Tree Container */
     .at-tree {
@@ -554,8 +554,8 @@
       text-align: center; transition: transform 0.14s ease; flex-shrink: 0;
     }
     .open > .at-sub-left .at-caret, .at-bm.open .at-caret { transform: rotate(90deg); color: var(--primary); }
-    .at-sub-name { font-size: 0.85rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
-    .at-sub-cnt { font-size: 0.72rem; font-weight: 600; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+    .at-sub-name { font-size: 0.87rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .at-sub-cnt { font-size: 0.75rem; font-weight: 600; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
     .at-sub-body { display: none; background: var(--surface); border-bottom: 1px solid var(--border); }
     .at-sub-body.open { display: block; }
 
@@ -576,7 +576,7 @@
     .at-bm-dot.uw { background: var(--green); }
     .at-bm-dot.both { background: var(--primary); }
     .at-bm-ttl {
-      font-size: 0.84rem; font-weight: 600; color: var(--text); letter-spacing: -0.005em;
+      font-size: 0.86rem; font-weight: 600; color: var(--text); letter-spacing: -0.005em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .at-bm.open .at-bm-ttl { white-space: normal; color: var(--primary); font-weight: 700; }
@@ -584,7 +584,7 @@
 
     /* Quiet Micro-Indicators */
     .at-m {
-      font-family: ui-monospace, Consolas, monospace; font-size: 0.69rem; font-weight: 700;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.73rem; font-weight: 700;
       padding: 2px 6px; border-radius: 6px; line-height: 1.3;
     }
     .at-m-bnb { color: var(--amber); background: var(--amber-soft); }
@@ -595,8 +595,8 @@
     .at-m-vid.shaky { color: var(--amber); background: var(--amber-soft); }
 
     .at-pg-btn {
-      font-family: ui-monospace, Consolas, monospace; font-size: 0.73rem; font-weight: 700;
-      padding: 3px 8px; min-height: 25px; border-radius: 7px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; font-weight: 700;
+      padding: 3px 9px; min-height: 26px; border-radius: 7px;
       background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); white-space: nowrap;
     }
     .at-pg-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
@@ -612,9 +612,9 @@
 
     /* CRYSTAL-CLEAR EXPANDED SUBTOPIC & PEARL DRAWER (High-Contrast Primary Ink!) */
     .at-detail {
-      display: none; margin: 2px 11px 9px 28px; padding: 9px 12px;
+      display: none; margin: 2px 11px 9px 26px; padding: 10px 13px;
       background: var(--bg); border-left: 3px solid var(--primary);
-      border-radius: 0 9px 9px 0; font-size: 0.83rem; line-height: 1.58; color: var(--text);
+      border-radius: 0 9px 9px 0; font-size: 0.86rem; line-height: 1.62; color: var(--text);
     }
     .at-bm.open .at-detail { display: flex; flex-direction: column; gap: 6px; }
     .at-d-line {
@@ -623,8 +623,8 @@
     }
     .at-d-lbl {
       display: inline-block; flex-shrink: 0;
-      font-weight: 800; font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase;
-      padding: 1px 6px; border-radius: 5px; line-height: 1.4;
+      font-weight: 800; font-size: 0.71rem; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 5px; line-height: 1.38;
     }
     .at-d-sub { color: var(--muted); background: var(--surface-2); }
     .at-d-bnb { color: var(--amber); background: var(--amber-soft); }
@@ -692,7 +692,7 @@
       <div class="study-strip">
         <span id="missionMeta">Week 1 · Open Day</span>
         <div style="display:flex; align-items:center; gap:7px;">
-          <button id="fromNowBtn" class="mini-pill-btn" style="display:none;" onclick="toggleFromNow()" title="Reflow remaining unfinished blocks starting right now">⏱ From NOW</button>
+          <span class="badge b-flex" id="liveSyncTag" title="Schedule stays locked to your exact last completed video — zero skipped topics!">● Live Schedule</span>
           <span id="missionCount" style="font-weight:700; color:var(--text);">0 / 0 done</span>
         </div>
       </div>
@@ -1194,13 +1194,13 @@
     }
 
     const WEEK_QUOTES = [
-      { tag:'WEEK 1 · DAY 1 · 100% THYROID TONIGHT', q:'"No Shift C, no errands — just one clean 5:30–10:00 PM block. Conquer all 5 Thyroid videos and sleep like a champion at 10 PM."', f:'Tonight (5:30–10:00 PM): Videos 1–5 (100% Thyroid!) + 10m ⚡ Exclusion Drill → Sleep 10 PM.' },
-      { tag:'WEEK 1 · DAY 2 · 100% ADRENALS + WORK SHIFT FA', q:'"Two sharp video blocks (7–11 AM & 2–4 PM), then let your ⭐ First Aid margins & 👁 Veil do the heavy lifting during work."', f:'Today: R1 Thyroid Review → Videos 6–11 (100% Adrenals!) → 4 PM–12 AM Silent Tablet FA.' },
-      { tag:'WEEK 1 · DAY 3 · 100% PANCREAS + GYM LAUNCH', q:'"Zero outside errands this week. Knock out 2 videos at work (7–9 AM), finish Pancreas at home, and kick off your 5-day gym routine tonight!"', f:'Today: R1 Adrenals → Videos 12–17 (100% Pancreas!) → Subscribe & Gym #1 tonight!' },
-      { tag:'WEEK 1 · DAY 4 · FRIDAY BARAKAH', q:'"Your 1–3–7–21 spaced reviews lock in memory automatically. Show up, tick the box, and enjoy Friday evening guilt-free."', f:'Today: R1 Pancreas → Videos 18–23 (Repro Endo) → Jumu\x27ah → Gym #2 → Evening 100% OFF!' },
-      { tag:'WEEK 1 · DAY 5 · 🏆 30/30 ENDOCRINOLOGY', q:'"Today you finish your first complete Step 1 system — 30/30 Endocrinology locked! Tomorrow UWorld unlocks."', f:'Today: R2 (+3d) Thyroid + R1 Repro → Videos 24–30 → Full 45-Q Endo Drill → Gym #3!' },
-      { tag:'WEEK 1 · DAY 6 · 🚀 UWORLD UNLOCKED', q:'"Step 1 is an MCQ exam, and exclusion is your superpower. Every UWorld question wires 3 concepts at once."', f:'Today: R2 (+3d) Adrenals + First 40 Endocrine UWorld Qs + launch Reproductive → Gym #4!' },
-      { tag:'WEEK 1 · DAY 7 · WEEK 1 LOCKED', q:'"Seven days of showing up beats a hundred days of waiting for the perfect mood. Lock in your streak."', f:'Today: R2 (+3d) Pancreas + 40 Endocrine UWorld Qs + Reproductive momentum → Gym #5!' }
+      { tag:'LIVE FOCUS', q:'"Start with Video #1, scan the ⭐ margin cards, trust the 2.0× loop, and stack clean wins before 10 PM."', f:'Live Queue: stay locked to your exact next unfinished video — zero skipped topics!' },
+      { tag:'LIVE FOCUS', q:'"Two sharp video blocks, calm 20-min prayer resets, and let your ⭐ First Aid margins & 👁 Veil lock everything in."', f:'Live Queue: steady mastery at 1.5× + quick 2-min exclusion checks.' },
+      { tag:'LIVE FOCUS', q:'"Consistency beats intensity. Show up, tick one video at a time, and protect your sleep & gym rhythm."', f:'Live Queue: if a topic feels 70% clear, tick Done, flag 🟡 if needed, and keep moving.' },
+      { tag:'LIVE FOCUS', q:'"Your 1–3–7–21 spaced reviews lock in memory automatically. Show up, tick the box, and enjoy rest guilt-free."', f:'Live Queue: short 2-min visual margin peeks beat rereading every single time.' },
+      { tag:'LIVE FOCUS', q:'"Every completed system unlocks sharper pattern recognition. Keep your margins clean and your mind calm."', f:'Live Queue: focus on mechanisms & red traps — zero blank-page essay stress.' },
+      { tag:'LIVE FOCUS', q:'"Step 1 is an MCQ exam, and distractor exclusion is your superpower. Every question wires 3 concepts at once."', f:'Live Queue: combine ⭐ margin reviews with ⚡ 60s Exclusion Drills.' },
+      { tag:'LIVE FOCUS', q:'"Seven days of showing up beats a hundred days of waiting for the perfect mood. Lock in your streak."', f:'Live Queue: calm, live, zero-guilt progression — your schedule adapts to you.' }
     ];
 
     function getDayProfile(iso, dow) {
@@ -1209,7 +1209,7 @@
       let out;
       if (iso === '2026-12-15') {
         out = {
-          tag: 'No Shift C! • 5:30–10:00 PM Clean Launch → 100% Thyroid',
+          tag: 'Evening Launch Block • 5:30–10:00 PM',
           windows: [
             { s:1050, e:1320, gap:`5:30–10:00 PM Uninterrupted Block (quick pauses for Maghrib ${pMagh} & Isha ${pIsha}) → Sleep 10 PM` }
           ],
@@ -1254,9 +1254,9 @@
         };
       } else if (iso === '2026-12-19') {
         out = {
-          tag: '🏆 Finish All 30/30 Endocrinology! • 7 AM Start',
+          tag: 'Open Day + Gym (5-Day Routine) • 7 AM Start',
           windows: [ { s:420, e:745, gap:null }, { s:810, e:920, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
-          life: [ { id:'l_gym19', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_endo30', label:'Celebrate 30/30 Endocrinology! UWorld unlocks tomorrow!', time:'5:45 PM+' } ]
+          life: [ { id:'l_gym19', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free19', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
         };
       } else if (dow === 2) {
         out = {
@@ -1281,11 +1281,10 @@
       return out;
     }
 
-    let fromNowMode = false;
-    function toggleFromNow() { fromNowMode = !fromNowMode; renderMission(); showToast(fromNowMode ? 'Re-anchored unfinished blocks from RIGHT NOW!' : 'Restored planned clock'); }
+    // Live Schedule stays anchored cleanly to the real Amman clock windows (no artificial Start NOW shift!)
 
     const PRAYER_BUF_MIN = 20; // Always reserve ~20m per Amman prayer inside every daily/weekly timeline!
-    function buildStudyTimeline(day, vids, extras, useNow) {
+    function buildStudyTimeline(day, vids, extras) {
       const prof = getDayProfile(day.iso, day.dow), wins = prof.windows, items = [];
       const emittedPrayers = new Set();
 
@@ -1297,14 +1296,12 @@
           const pS = pr.min, pE = pr.min + PRAYER_BUF_MIN;
           if (winEnd != null && pS > winEnd + 5) continue;
           if (pE <= cur - 5) { emittedPrayers.add(pr.id); continue; }
-          // Trigger prayer block if current time is at/in prayer OR upcoming block would collide across prayer
           if (cur >= pS - 8 && cur < pE) {
             const s = Math.max(cur, pS), e = s + PRAYER_BUF_MIN;
             items.push({ kind:'prayer', pr, s, e, dur:PRAYER_BUF_MIN });
             emittedPrayers.add(pr.id);
             cur = e;
           } else if (cur < pS && (cur + nextDur > pS + 5)) {
-            // If <22m left before prayer, place prayer block right at prayer time first so we never cut a video in half
             if ((pS - cur) < 22) {
               items.push({ kind:'prayer', pr, s:pS, e:pE, dur:PRAYER_BUF_MIN });
               emittedPrayers.add(pr.id);
@@ -1315,32 +1312,6 @@
         return cur;
       }
 
-      if (useNow && day.iso === todayISO()) {
-        const now = new Date();
-        let cur = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5;
-        let sinceBreak = 0;
-        items.push({ kind:'gap', label:`⚡ Re-anchored from NOW (${fmtClock(cur)}) · includes 20m Amman prayer blocks` });
-        vids.forEach((v, idx) => {
-          const dur = onePassMin(v.m);
-          if (state.vidDone[v.id]) { items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur, dur, doneSnap:true }); return; }
-          const afterP = maybeInsertPrayer(cur, dur, null);
-          if (afterP !== cur) { cur = afterP; sinceBreak = 0; }
-          if (sinceBreak >= 75) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
-          items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
-          cur += dur; sinceBreak += dur;
-          const postP = maybeInsertPrayer(cur, 15, null);
-          if (postP !== cur) { cur = postP; sinceBreak = 0; }
-        });
-        extras.forEach(e => {
-          const dur = e.dur || (e.uwVal ? Math.max(45, Math.round(e.uwVal * 2.85 / 5) * 5) : 10);
-          if (state.extraDone[`${day.dayNum}:${e.id}`]) { items.push({ kind:'extra', e, s:cur, eTime:cur, dur, doneSnap:true }); return; }
-          cur = maybeInsertPrayer(cur, dur, null);
-          items.push({ kind:'extra', e, s:cur, eTime:cur+dur, dur });
-          cur += dur;
-        });
-        return { profile: prof, items };
-      }
-
       let w = 0, cur = wins[0].s, sinceBreak = 0;
       if (wins[0].gap) items.push({ kind:'gap', label:wins[0].gap });
       function advanceWindow() {
@@ -1348,14 +1319,12 @@
           w++;
           if (wins[w].gap) items.push({ kind:'gap', label:wins[w].gap });
           cur = wins[w].s;
-          // Mark prayers that fell strictly inside the non-study gap as already accounted for
           prof.prayers.forEach(pr => { if (pr.min + PRAYER_BUF_MIN <= cur) emittedPrayers.add(pr.id); });
           sinceBreak = 0;
           return true;
         }
         return false;
       }
-      // Mark earlier prayers before the day's first study window
       prof.prayers.forEach(pr => { if (pr.min + PRAYER_BUF_MIN <= cur) emittedPrayers.add(pr.id); });
 
       vids.forEach((v, idx) => {
@@ -1385,7 +1354,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidShaky:{}, faPins:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -1425,6 +1394,14 @@
 
       mergeBoolMap('vidDone', 'vd');
       mergeBoolMap('vidShaky', 'vs');
+      if (!state.vidDoneOn) state.vidDoneOn = {};
+      Object.entries(rem.vidDoneOn || {}).forEach(([k, val]) => {
+        const tk = 'vo:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) {
+          if (val) state.vidDoneOn[k] = val; else delete state.vidDoneOn[k];
+          lTs[tk] = rTs[tk] || 1; changed = true;
+        }
+      });
       mergeBoolMap('faPins', 'fp');
       mergeBoolMap('extraDone', 'ed');
       mergeBoolMap('lifeDone', 'ld');
@@ -1616,7 +1593,7 @@
         const exportObj = {
           v: 6, updatedAt: Date.now(),
           startDate: state.startDate, pace: state.pace,
-          vidDone: state.vidDone, vidShaky: state.vidShaky, faPins: state.faPins || {}, srs: state.srs || {},
+          vidDone: state.vidDone, vidDoneOn: state.vidDoneOn || {}, vidShaky: state.vidShaky, faPins: state.faPins || {}, srs: state.srs || {},
           drillStats: state.drillStats || { right:0, total:0, seen:{} },
           extraDone: state.extraDone,
           lifeDone: state.lifeDone, prayerDone: state.prayerDone,
@@ -1743,11 +1720,86 @@
     let scheduleDays = [], hideDoneDays = false, vidFilter = 'all', prevTab = 'today';
     function getSecUw(sec) { return (state.uwOverrides && state.uwOverrides[sec.id] !== undefined) ? Number(state.uwOverrides[sec.id]) : sec.uw; }
 
+    function getVidDoneDate(vidId) {
+      if (!state.vidDone || !state.vidDone[vidId]) return null;
+      if (state.vidDoneOn && state.vidDoneOn[vidId]) return state.vidDoneOn[vidId];
+      if (state.srs && state.srs[vidId] && state.srs[vidId].doneOn) return state.srs[vidId].doneOn;
+      return state.startDate || todayISO();
+    }
+
+    function summarizeVidsTopic(vids) {
+      if (!vids || !vids.length) return '';
+      const subs = [...new Set(vids.map(v => v.sub.replace(/^[IVX]+\.\s*/, '')))];
+      return subs.slice(0, 2).join(' + ');
+    }
+
+    function collectFaRange(vids) {
+      const pgs = [];
+      (vids || []).forEach(v => parseFaPages(v.fa, v.p).forEach(p => { if (!pgs.includes(p)) pgs.push(p); }));
+      pgs.sort((a, b) => a - b);
+      if (!pgs.length) return { fa: '330', p: 330 };
+      const shown = pgs.slice(0, 8).join(', ') + (pgs.length > 8 ? '…' : '');
+      return { fa: shown, p: pgs[0] };
+    }
+
+    // LIVE ADAPTIVE ROLLING SCHEDULE:
+    // - Past days (< today) show ONLY what you actually completed (NEVER skips unchecked videos!).
+    // - Today ALWAYS starts strictly from your exact next unfinished video (and keeps videos checked TODAY visible on Today!).
+    // - All future days ripple smoothly from where you really are!
     function generateSchedule() {
-      const cfg = PACES[state.pace] || PACES.sweetspot, isSweet = (state.pace === 'sweetspot' || !PACES[state.pace]), isFast = (state.pace === 'fast');
-      const queues = CURRICULUM.map(s => ({ id:s.id, name:s.name, uw:getSecUw(s), vids:s.videos.map(v => ({ ...v, secName:s.name, secColor:s.color })) }));
-      let sIdx = 0, uwQ = [], uwRemTotal = queues.reduce((sum, q) => sum + q.uw, 0), uwStartDay = null, dayNum = 0;
+      const cfg = PACES[state.pace] || PACES.sweetspot;
+      const isSweet = (state.pace === 'sweetspot' || !PACES[state.pace]);
+      const tISO = todayISO();
       const days = [];
+      let dayNum = 0;
+
+      // 1) Partition videos completed strictly BEFORE today (real completed history)
+      const doneBeforeToday = new Set();
+      const histByDate = new Map();
+      CURRICULUM.forEach(s => {
+        s.videos.forEach(v => {
+          if (state.vidDone && state.vidDone[v.id]) {
+            const dIso = getVidDoneDate(v.id);
+            if (dIso && dIso < tISO) {
+              doneBeforeToday.add(v.id);
+              if (!histByDate.has(dIso)) histByDate.set(dIso, []);
+              histByDate.get(dIso).push({ ...v, secName: s.name, secColor: s.color });
+            }
+          }
+        });
+      });
+
+      [...histByDate.keys()].sort().forEach(iso => {
+        const picked = histByDate.get(iso);
+        const dow = parseISO(iso).getDay();
+        const type = (dow === 3) ? 'work' : (dow === 5 ? 'flex' : 'full');
+        const mins = picked.reduce((s, v) => s + v.m, 0);
+        const isEndoOnly = picked.every(v => v.secName === 'Endocrinology');
+        days.push({ dayNum, week: Math.floor(dayNum / 7) + 1, iso, dow, type, phase: isEndoOnly ? 'Phase 0' : 'Phase 2', vids: picked, mins, uwPulls: [], uwTot: 0, extras: [], isHistory: true });
+        dayNum++;
+      });
+
+      // 2) Live Rolling Queue from max(startDate, todayISO()) onward:
+      // Includes ALL unchecked videos + any videos checked TODAY (so checking a box today never causes Today's list to jump!)
+      const liveAnchorISO = (state.startDate && state.startDate > tISO) ? state.startDate : tISO;
+      const queues = CURRICULUM.map(s => {
+        const liveVids = s.videos
+          .filter(v => !doneBeforeToday.has(v.id))
+          .map(v => ({ ...v, secName: s.name, secColor: s.color }));
+        return { id: s.id, name: s.name, uw: getSecUw(s), vids: liveVids, alreadyDoneAll: liveVids.length === 0 };
+      });
+
+      let sIdx = 0;
+      let uwQ = [];
+      // Any system 100% finished BEFORE today already unlocked its UWorld pool
+      while (sIdx < queues.length && queues[sIdx].vids.length === 0) {
+        uwQ.push({ name: queues[sIdx].name, rem: queues[sIdx].uw });
+        sIdx++;
+      }
+      let uwRemTotal = queues.reduce((sum, q) => sum + q.uw, 0);
+      let uwStartDay = (sIdx > 0) ? 0 : null;
+      let liveOffset = 0;
+
       function pullUw(n) {
         if (n <= 0 || uwRemTotal <= 0) return [];
         const takeTot = Math.min(n, uwRemTotal); let left = takeTot; const out = [];
@@ -1755,21 +1807,23 @@
         if (left > 0) out.push({ name: sIdx < queues.length ? 'Mixed Completed Systems' : 'Mixed Random Timed', count:left });
         uwRemTotal -= takeTot; return out;
       }
+
       while (sIdx < queues.length && dayNum < 300) {
-        const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
+        const iso = addISO(liveAnchorISO, liveOffset++);
+        const dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
+
+        // Smart natural sub-topic cap for Phase 0 Endocrinology so Thyroid/Adrenals/Pancreas group cleanly on the exact day you reach them!
         let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
-        if (isSweet) {
-          if (iso === '2026-12-15') targetMin = 116;
-          else if (iso === '2026-12-16') targetMin = 128;
-          else if (iso === '2026-12-17') targetMin = 139;
-          else if (iso === '2026-12-18') targetMin = 132;
-          else if (iso === '2026-12-19') targetMin = 155;
-        } else if (isFast) {
-          if (iso === '2026-12-15') targetMin = 220;
-          else if (iso === '2026-12-16') targetMin = 130;
-          else if (iso === '2026-12-17') targetMin = 165;
-          else if (iso === '2026-12-18') targetMin = 160;
+        if (isEndo && isSweet) {
+          const nextSub = queues[0].vids[0]?.sub || '';
+          if (nextSub.includes('Thyroid')) targetMin = 116;       // Clean 100% Thyroid day (fits Wed OR open day!)
+          else if (nextSub.includes('Adrenals')) targetMin = 128; // Clean 100% Adrenals day
+          else if (nextSub.includes('Pancreas')) targetMin = 139; // Clean 100% Pancreas day
+          else if (isWork) targetMin = 120;
+          else if (isFri) targetMin = 135;
+          else targetMin = 155;
         }
+
         const picked = []; let pickedMin = 0, finishedEndoToday = false;
         while (sIdx < queues.length) {
           const sec = queues[sIdx];
@@ -1779,14 +1833,15 @@
           picked.push(sec.vids.shift()); pickedMin += nxt.m;
           if (sec.vids.length === 0) { uwQ.push({ name:sec.name, rem:sec.uw }); sIdx++; if (sec.name === 'Endocrinology') { finishedEndoToday = true; break; } }
         }
+
         let phase = 'Phase 2', uwT = 0;
-        if (isEndo && !(isFast && finishedEndoToday && iso === '2026-12-17')) { phase = 'Phase 0'; uwT = 0; }
-        else if (isEndo && isFast && finishedEndoToday && iso === '2026-12-17') { phase = 'Phase 1'; uwStartDay = dayNum; uwT = 40; }
+        if (isEndo) { phase = 'Phase 0'; uwT = 0; }
         else {
           if (uwStartDay === null) uwStartDay = dayNum;
           if (dayNum - uwStartDay < 14) { phase = 'Phase 1'; uwT = isWork ? cfg.uwP1W : (isFri ? cfg.uwP1Fri : cfg.uwP1F); }
           else { phase = 'Phase 2'; uwT = isWork ? cfg.uwP2W : (isFri ? cfg.uwP2Fri : cfg.uwP2F); }
         }
+
         const uwPulls = pullUw(uwT), uwTot = uwPulls.reduce((s, x) => s + x.count, 0), type = isWork ? 'work' : (isFri ? 'flex' : 'full'), extras = [];
         const uwLabel = uwPulls.map(u => `${u.name} (${u.count})`).join(' + ');
         if (uwTot > 0) {
@@ -1799,23 +1854,29 @@
           }
         }
         if (isEndo && uwTot === 0) {
-          if (iso === '2026-12-16') {
-            extras.push({ id:'bshift_fa1', uwVal:0, dur:35, fa:'330, 335, 344–347, 352–355, 360', p:330, label:'Work Shift Silent FA 1 (4 PM–12 AM): R1 Thyroid + Adrenals ⭐ Margins + 👁 Veil', meta:'No videos! Use 👁 Veil & ⚡ 60s Drill silently on Tablet during loose work hours' });
-            extras.push({ id:'bshift_fa2', uwVal:0, dur:35, fa:'331, 337–338, 350–351, 357–359', p:331, label:'Work Shift Silent FA 2 (4 PM–12 AM): Pre-Read Pancreas & Diabetes FA', meta:'No videos! Skim tomorrow\x27s Pancreas FA pages on Tablet (halves Thursday video effort!)' });
-          } else if (iso === '2026-12-15') {
-            extras.push({ id:'recall', uwVal:0, dur:10, fa:'328, 330, 335, 344–347', p:330, label:'10m Exclusion Drill: 100% Thyroid Sweep (Before 10 PM Sleep)', meta:'Tap ⚡ 60s Drill (Thyroid MCQs — NO blank-page essay!) → Sleep 10 PM!' });
+          const todayTopic = summarizeVidsTopic(picked) || 'Endocrine';
+          const todayFa = collectFaRange(picked);
+          const upcomingVids = (queues[0]?.vids || []).slice(0, 6);
+          const nextTopic = summarizeVidsTopic(upcomingVids) || 'Next Topic';
+          const nextFa = collectFaRange(upcomingVids);
+          if (isWork) {
+            extras.push({ id:'bshift_fa1', uwVal:0, dur:35, fa:todayFa.fa, p:todayFa.p, label:`Work Shift Silent FA 1 (4 PM–12 AM): ${todayTopic} ⭐ Margins + 👁 Veil`, meta:'No videos! Use 👁 Veil & ⚡ 60s Drill silently on Tablet during loose shift hours' });
+            if (upcomingVids.length) {
+              extras.push({ id:'bshift_fa2', uwVal:0, dur:35, fa:nextFa.fa, p:nextFa.p, label:`Work Shift Silent FA 2 (4 PM–12 AM): Pre-Read ${nextTopic} FA`, meta:`No videos! Skim tomorrow's ${nextTopic} FA pages on Tablet (halves tomorrow's video effort!)` });
+            }
           } else if (finishedEndoToday) {
-            extras.push({ id:'recall', uwVal:0, dur:20, fa:'330–361', p:330, label:'20m Full Endocrinology Exclusion Drill & ⭐ Margin Scan', meta:'🏆 30/30 Endo done! Sweep all 45 Endo MCQs — UWorld unlocks tomorrow!' });
+            extras.push({ id:'recall', uwVal:0, dur:20, fa:'330–361', p:330, label:'20m Full Endocrinology Exclusion Drill & ⭐ Margin Scan', meta:'🏆 30/30 Endo done! Sweep Endo MCQs — UWorld unlocks tomorrow!' });
           } else {
-            extras.push({ id:'recall', uwVal:0, dur:10, label:'10m Recognition & Exclusion Sweep (No Essay Recall!)', meta:'Scan today\x27s ⭐ margin bold/red traps + tap ⚡ 60s Drill' });
+            extras.push({ id:'recall', uwVal:0, dur:10, fa:todayFa.fa, p:todayFa.p, label:`10m Exclusion Drill: ${todayTopic} Sweep (No Essay Recall!)`, meta:`Tap ⚡ 60s Drill (${todayTopic} MCQs) + quick ⭐ margin scan` });
           }
         }
         days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type, phase, vids:picked, mins:pickedMin, uwPulls, uwTot, extras });
         dayNum++;
       }
+
       const nbList = ['NBME Form 26','NBME Form 27','NBME Form 28','NBME Form 29','NBME Form 30','NBME Form 31']; let nbIdx = 0;
       while (uwRemTotal > 0 && dayNum < 300) {
-        const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5);
+        const iso = addISO(liveAnchorISO, liveOffset++), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5);
         if (isFri && nbIdx < nbList.length) {
           const ex = nbList[nbIdx++];
           days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:'nbme', phase:'Phase 3', vids:[], mins:0, uwPulls:[], uwTot:0, extras:[ { id:'n1', uwVal:0, dur:240, label:`Simulate ${ex} (200 Qs)`, meta:'Full exam simulation' }, { id:'n2', uwVal:0, dur:90, label:`Review ${ex} Weaknesses`, meta:'Log top 10 fixes in FA' } ] });
@@ -1838,7 +1899,7 @@
         { lbl:'Light 30m Visual Glance + Rest', fa:'707', p:707, meta:'Step 1 Ready!', dur:30 }
       ];
       polish.forEach((p, idx) => {
-        const iso = addISO(state.startDate, dayNum), dow = parseISO(iso).getDay();
+        const iso = addISO(liveAnchorISO, liveOffset++), dow = parseISO(iso).getDay();
         days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:(idx===2||idx===4)?'nbme':'flex', phase:'Phase 4', vids:[], mins:0, uwPulls:[], uwTot:0, extras:[ { id:'p1', uwVal:0, dur:p.dur, label:p.lbl, fa:p.fa, p:p.p, meta:p.meta }, { id:'p2', uwVal:0, dur:30, label:'Skim Visual Error Pearls (30m)', meta:'High-yield reinforcement' } ] });
         dayNum++;
       });
@@ -2139,18 +2200,25 @@
     function setVideoDone(vidId, done) {
       state.vidDone[vidId] = !!done;
       touchKey('vd:' + vidId);
+      if (!state.vidDoneOn) state.vidDoneOn = {};
       if (!state.srs) state.srs = {};
       if (done) {
         const t = todayISO();
+        if (!state.vidDoneOn[vidId]) { state.vidDoneOn[vidId] = t; touchKey('vo:' + vidId); }
         if (!state.srs[vidId]) {
           state.srs[vidId] = { doneOn:t, stage:0, nextDue:addISO(t, SRS_INTERVALS[0]), lastRev:null, lapses:0 };
           touchKey('sr:' + vidId);
           showToast(`Locked! Auto-review scheduled for ${fmtShort(state.srs[vidId].nextDue)} (+1d)`);
         }
       } else {
+        if (state.vidDoneOn[vidId]) { delete state.vidDoneOn[vidId]; touchKey('vo:' + vidId); }
         if (state.srs[vidId]) { delete state.srs[vidId]; touchKey('sr:' + vidId); }
       }
+      const prevIso = scheduleDays[state.selDay]?.iso || todayISO();
       save();
+      generateSchedule();
+      const keptIdx = scheduleDays.findIndex(d => d.iso === prevIso);
+      if (keptIdx >= 0) state.selDay = keptIdx;
       renderAll();
     }
 
@@ -2569,7 +2637,7 @@
       const day = scheduleDays[idx]; if (!day) return;
       const isB = !!state.bDays[day.dayNum], vids = getActiveDayVids(day), extras = getActiveDayExtras(day);
       const isToday = day.iso === todayISO();
-      const { profile, items } = buildStudyTimeline(day, vids, extras, isToday && fromNowMode);
+      const { profile, items } = buildStudyTimeline(day, vids, extras);
       const studyMins = items.reduce((s, it) => s + (it.dur || 0), 0);
       const totI = vids.length + extras.length;
       const doneI = vids.filter(v => !!state.vidDone[v.id]).length + extras.filter(e => !!state.extraDone[`${day.dayNum}:${e.id}`]).length;
@@ -2583,11 +2651,14 @@
       document.getElementById('bDayBtn').textContent = isB ? 'A-Day' : 'B-Day';
       document.getElementById('lifeTag').textContent = `${fmtShort(day.iso)} · Amman`;
 
-      // Morning Motivation Banner (rotates daily across the Weekly 7-Day Pack)
+      // Dynamic Live Focus Banner (always matches the EXACT topics on this live day!)
       const vq = WEEK_QUOTES[day.dayNum % WEEK_QUOTES.length];
-      document.getElementById('vibeTag').textContent = vq.tag;
+      const liveTopic = summarizeVidsTopic(vids);
+      document.getElementById('vibeTag').textContent = `WEEK ${day.week} · DAY ${day.dayNum + 1}${liveTopic ? ' · ' + liveTopic.toUpperCase() : ''}`;
       document.getElementById('vibeQuote').textContent = vq.q;
-      document.getElementById('vibeFocus').textContent = vq.f;
+      document.getElementById('vibeFocus').textContent = vids.length
+        ? `Live Queue: ${vids.length} video${vids.length>1?'s':''} (${liveTopic}) · ${fmtHM(studyMins)} + 20m Amman prayer blocks`
+        : vq.f;
       document.getElementById('vibeCard').classList.toggle('hidden', !!state.hideVibe);
       document.getElementById('showVibeBtn').style.display = state.hideVibe ? 'inline-block' : 'none';
 
@@ -2595,14 +2666,7 @@
       // UP NEXT Spotlight Card: shows ONLY the first unfinished study task!
       const nextIt = items.find(it => (it.kind === 'video' && !state.vidDone[it.v.id]) || (it.kind === 'extra' && !state.extraDone[`${day.dayNum}:${it.e.id}`]));
 
-      // Always show 'Start NOW' when viewing Today with any unfinished task (works early OR late!)
-      const fnBtn = document.getElementById('fromNowBtn');
-      if (fnBtn) {
-        const showFn = isToday && !!nextIt;
-        fnBtn.style.display = showFn ? 'inline-block' : 'none';
-        fnBtn.classList.toggle('active', fromNowMode);
-        fnBtn.textContent = fromNowMode ? '↺ Planned Clock' : '⏱ Start NOW';
-      }
+      // Live schedule always adapts to real progress on the planned Amman clock!
 
       // Zero-Missing Guard: Unfinished videos from earlier days
       const carried = getCarriedOverVideos(day.dayNum);
@@ -3824,25 +3888,25 @@
     document.getElementById('startDate').onchange = e => { if (e.target.value) { state.startDate = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); } };
     document.getElementById('paceSelect').value = state.pace;
     document.getElementById('paceSelect').onchange = e => { state.pace = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); };
-    // One-time upgrade to Calm Daylight main theme (keeping double-choice toggle to Slate Night!)
-    if (state.themeV !== 2) { state.theme = 'daylight'; state.themeV = 2; save(true); }
+    // One-time upgrade to Warm Studio Linen main theme (keeping double-choice toggle to Calm Night!)
+    if (state.themeV !== 3) { state.theme = 'daylight'; state.themeV = 3; save(true); }
     if (state.theme === 'light') state.theme = 'daylight';
     if (state.theme === 'dark') state.theme = 'night';
     function applyThemeUI() {
       const isNight = (state.theme === 'night');
       document.documentElement.setAttribute('data-theme', isNight ? 'night' : 'daylight');
       const tb = document.getElementById('themeBtn');
-      if (tb) tb.textContent = isNight ? '☀️ Daylight' : '🌙 Night';
+      if (tb) tb.textContent = isNight ? '☀️ Linen' : '🌙 Night';
       const mc = document.querySelector('meta[name="theme-color"]');
-      if (mc) mc.setAttribute('content', isNight ? '#0e1420' : '#eceff4');
+      if (mc) mc.setAttribute('content', isNight ? '#181a1f' : '#f3f1ec');
     }
     applyThemeUI();
     document.getElementById('themeBtn').onclick = () => {
       state.theme = (state.theme === 'night') ? 'daylight' : 'night';
-      state.themeV = 2;
+      state.themeV = 3;
       applyThemeUI();
       save(true);
-      showToast(state.theme === 'night' ? 'Slate Night mode' : 'Calm Daylight mode (Sharp Focus)');
+      showToast(state.theme === 'night' ? 'Calm Charcoal Night mode' : 'Warm Studio Linen mode (Eye Comfort)');
     };
     // Quick keyboard polish: press '/' in FA Atlas to jump into search, 'Esc' to clear
     document.addEventListener('keydown', e => {
@@ -3886,7 +3950,7 @@
       const btn = document.getElementById('resetAllBtn');
       if (!resetArm) { btn.textContent = 'Tap again to confirm'; resetArm = setTimeout(()=>{resetArm=null;btn.textContent='Reset Progress';}, 4000); return; }
       clearTimeout(resetArm); resetArm = null; btn.textContent = 'Reset Progress';
-      state.vidDone={}; state.vidShaky={}; state.faPins={}; state.srs={}; state.drillStats={ right:0, total:0, seen:{} }; state.extraDone={}; state.lifeDone={}; state.prayerDone={}; state.customLife={}; state.parkedLife=[]; state.bDays={}; state.notes={}; state.nbmes={}; state.tsMap={};
+      state.vidDone={}; state.vidDoneOn={}; state.vidShaky={}; state.faPins={}; state.srs={}; state.drillStats={ right:0, total:0, seen:{} }; state.extraDone={}; state.lifeDone={}; state.prayerDone={}; state.customLife={}; state.parkedLife=[]; state.bDays={}; state.notes={}; state.nbmes={}; state.tsMap={};
       save(); renderAll(); showToast('Progress reset');
     }
 
