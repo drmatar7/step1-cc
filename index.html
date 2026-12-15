@@ -2270,10 +2270,10 @@
       // UP NEXT Spotlight Card: shows ONLY the first unfinished study task!
       const nextIt = items.find(it => (it.kind === 'video' && !state.vidDone[it.v.id]) || (it.kind === 'extra' && !state.extraDone[`${day.dayNum}:${it.e.id}`]));
 
-      // Smart 'From NOW' Rescue Button when viewing Today and clock has passed first unfinished slot
+      // Always show 'Start NOW' when viewing Today with any unfinished task (works early OR late!)
       const fnBtn = document.getElementById('fromNowBtn');
       if (fnBtn) {
-        const showFn = isToday && !!nextIt && (fromNowMode || nowMin > (nextIt.s + 10));
+        const showFn = isToday && !!nextIt;
         fnBtn.style.display = showFn ? 'inline-block' : 'none';
         fnBtn.classList.toggle('active', fromNowMode);
         fnBtn.textContent = fromNowMode ? '↺ Planned Clock' : '⏱ Start NOW';
