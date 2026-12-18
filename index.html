@@ -337,12 +337,30 @@
     .f-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .sec-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
     .sec-head { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; cursor: pointer; }
-    .sec-body { display: none; padding: 8px 10px 10px; border-top: 1px solid var(--border); background: var(--bg); }
+    .sec-body { display: none; padding: 7px 9px 9px; border-top: 1px solid var(--border); background: var(--bg); }
     .sec-card.open .sec-body { display: block; }
-    .v-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 5px; }
+    .v-sub-grp { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; margin-bottom: 6px; overflow: hidden; }
+    .v-sub-grp:last-child { margin-bottom: 0; }
+    .v-sub-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; cursor: pointer; user-select: none; font-size: 0.82rem; font-weight: 700;
+      background: var(--surface); transition: background 0.1s ease;
+    }
+    .v-sub-head:hover, .v-sub-grp.open .v-sub-head { background: var(--primary-soft); }
+    .v-sub-grp.open .at-caret { transform: rotate(90deg); color: var(--primary); }
+    .v-sub-body { display: none; padding: 6px 8px 4px; border-top: 1px solid var(--border); background: var(--bg); }
+    .v-sub-grp.open .v-sub-body { display: block; }
+    .v-item { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 5px; }
     .v-item.done { opacity: 0.54; }
     .v-item.done .v-ttl { text-decoration: line-through; color: var(--muted); }
     .v-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--green); margin: 0; flex-shrink: 0; }
+    .v-acts { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .v-acts .shaky-btn { padding: 2px 5px; min-height: 25px; }
+    @media (max-width: 480px) {
+      .v-item { flex-wrap: wrap; row-gap: 4px; }
+      .v-item .v-inf { min-width: 175px; }
+      .v-acts { margin-left: auto; }
+    }
 
     /* TAB 5: CALENDAR */
     .wk-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
@@ -2955,7 +2973,10 @@
       const star = pages.some(p => ANNOTATED_PAGES.has(p));
       const b = document.createElement('button');
       b.className = 'fa-pill' + (star ? ' star' : '');
-      b.textContent = `${star ? '⭐' : '📖'} FA ${v.fa}`;
+      const rawFa = String(v.fa || '').trim();
+      const shortFa = (rawFa.length > 9 && pages.length > 1) ? `${pages[0]} +${pages.length - 1}` : rawFa;
+      b.textContent = `${star ? '⭐' : '📖'} FA ${shortFa}`;
+      b.title = `Open First Aid pp. ${rawFa}`;
       b.onclick = ev => { ev.stopPropagation(); openFaPage(v.p || pages[0], pages); };
       return b;
     }
@@ -3377,8 +3398,42 @@
       renderChecklist();
     }
 
+    let openVidSecs = new Set();
+    let openVidSubs = new Set();
+
+    function buildVideoRowEl(v, numLabel, hideSub) {
+      const ck = !!state.vidDone[v.id];
+      const srec = ck && state.srs ? state.srs[v.id] : null;
+      const sBadge = srec ? (srec.stage >= 4 ? '<span class="srs-stg ms">🏆</span>' : `<span class="srs-stg ${srec.nextDue<=todayISO()?'ov':''}">${SRS_LABELS[srec.stage]} · ${fmtShort(srec.nextDue).split(', ')[1]||srec.nextDue}</span>`) : '';
+      const row = document.createElement('div');
+      row.className = `v-item ${ck?'done':''}`;
+      row.innerHTML = `<input type="checkbox" ${ck?'checked':''} /><div class="v-inf" style="flex:1;min-width:0;cursor:pointer;"><div class="v-ttl" style="font-size:0.81rem;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${numLabel}. ${v.t}</span>${sBadge}</div><div class="small muted">${hideSub ? '' : (v.sub + ' · ')}${v.m}m → ${onePassMin(v.m)}m</div></div>`;
+      const acts = document.createElement('div');
+      acts.className = 'v-acts';
+      if (hasSpineForVideo(v.id)) {
+        const sb = document.createElement('button');
+        sb.className = 'shaky-btn'; sb.style.opacity = '0.88'; sb.textContent = '🧬'; sb.title = 'Whole-Topic 1% Scientist Spine';
+        sb.onclick = ev => { ev.stopPropagation(); openSpineModal(v.id); };
+        acts.appendChild(sb);
+      }
+      if (drillsForVideo(v.id).length) {
+        const qb = document.createElement('button');
+        qb.className = 'shaky-btn'; qb.style.opacity = '0.85'; qb.textContent = '⚡'; qb.title = '60s Exclusion MCQ';
+        qb.onclick = ev => { ev.stopPropagation(); openDrillModal('single', v.id); };
+        acts.appendChild(qb);
+      }
+      acts.appendChild(makeShakyBtn(v.id));
+      acts.appendChild(makeFaPill(v));
+      row.appendChild(acts);
+      const cb = row.querySelector('input');
+      cb.onchange = e => setVideoDone(v.id, e.target.checked);
+      row.querySelector('.v-inf').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
+      return row;
+    }
+
     function renderChecklist() {
       const q = (document.getElementById('videoSearch').value || '').trim().toLowerCase();
+      const isFiltered = !!(q || vidFilter !== 'all');
       const wrap = document.getElementById('sectionsContainer'); wrap.innerHTML = '';
       CURRICULUM.forEach((sec, i) => {
         const matched = sec.videos.filter(v => {
@@ -3389,11 +3444,12 @@
           if (!q) return true;
           return v.t.toLowerCase().includes(q) || v.sub.toLowerCase().includes(q) || sec.name.toLowerCase().includes(q) || v.fa.includes(q);
         });
-        if ((q || vidFilter !== 'all') && !matched.length) return;
+        if (isFiltered && !matched.length) return;
         const doneCount = sec.videos.filter(v => !!state.vidDone[v.id]).length;
         const totMin = sec.videos.reduce((s,v)=>s+v.m,0), pct = Math.round(doneCount/sec.videos.length*100), uwNum = getSecUw(sec);
+        const secOpen = isFiltered || openVidSecs.has(sec.id);
         const card = document.createElement('div');
-        card.className = 'sec-card' + ((q || vidFilter !== 'all' || i === 0) ? ' open' : '');
+        card.className = 'sec-card' + (secOpen ? ' open' : '');
         card.style.borderLeft = `3px solid ${sec.color}`;
         card.innerHTML = `
           <div class="sec-head">
@@ -3409,28 +3465,57 @@
           </div>
           <div class="sec-body"></div>
         `;
-        card.querySelector('.sec-head').onclick = () => card.classList.toggle('open');
+        card.querySelector('.sec-head').onclick = () => {
+          const w = !card.classList.contains('open');
+          if (w) openVidSecs.add(sec.id); else openVidSecs.delete(sec.id);
+          card.classList.toggle('open', w);
+        };
         card.querySelector('input[type="number"]').onchange = e => { state.uwOverrides[sec.id] = Math.max(0, Number(e.target.value)||0); touchKey('uw:' + sec.id); save(); generateSchedule(); renderAll(); };
         const body = card.querySelector('.sec-body');
-        matched.forEach((v, idx) => {
-          const ck = !!state.vidDone[v.id];
-          const srec = ck && state.srs ? state.srs[v.id] : null;
-          const sBadge = srec ? (srec.stage >= 4 ? '<span class="srs-stg ms">🏆</span>' : `<span class="srs-stg ${srec.nextDue<=todayISO()?'ov':''}">${SRS_LABELS[srec.stage]} · ${fmtShort(srec.nextDue).split(', ')[1]||srec.nextDue}</span>`) : '';
-          const row = document.createElement('div'); row.className = `v-item ${ck?'done':''}`;
-          row.innerHTML = `<input type="checkbox" ${ck?'checked':''} /><div class="v-inf" style="flex:1;min-width:0;cursor:pointer;"><div class="v-ttl" style="font-size:0.81rem;font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${idx+1}. ${v.t}</span>${sBadge}</div><div class="small muted">${v.sub} · ${v.m}m → ${onePassMin(v.m)}m</div></div>`;
-          if (hasSpineForVideo(v.id)) { const sb = document.createElement('button'); sb.className = 'shaky-btn'; sb.style.opacity = '0.88'; sb.textContent = '🧬'; sb.title = 'Whole-Topic 1% Scientist Spine'; sb.onclick = ev => { ev.stopPropagation(); openSpineModal(v.id); }; row.appendChild(sb); }
-          if (drillsForVideo(v.id).length) {
-            const qb = document.createElement('button'); qb.className = 'shaky-btn'; qb.style.opacity = '0.85'; qb.textContent = '⚡'; qb.title = '60s Exclusion MCQ';
-            qb.onclick = ev => { ev.stopPropagation(); openDrillModal('single', v.id); };
-            row.appendChild(qb);
-          }
-          row.appendChild(makeShakyBtn(v.id));
-          row.appendChild(makeFaPill(v));
-          const cb = row.querySelector('input');
-          cb.onchange = e => setVideoDone(v.id, e.target.checked);
-          row.querySelector('.v-inf').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
-          body.appendChild(row);
+
+        // Group large multi-subtopic systems (like Endocrine's 5 subtopics) into compact 1-line collapsible folders!
+        const subMap = new Map();
+        matched.forEach(v => {
+          const sk = v.sub || 'Videos';
+          if (!subMap.has(sk)) subMap.set(sk, []);
+          subMap.get(sk).push(v);
         });
+
+        if (!isFiltered && subMap.size > 1) {
+          let runningIdx = 0;
+          subMap.forEach((subVids, subName) => {
+            const subKey = `${sec.id}::${subName}`;
+            const subOpen = openVidSubs.has(subKey);
+            const subDone = subVids.filter(v => !!state.vidDone[v.id]).length;
+            const subMin = subVids.reduce((s, v) => s + v.m, 0);
+            const grp = document.createElement('div');
+            grp.className = 'v-sub-grp' + (subOpen ? ' open' : '');
+            grp.innerHTML = `<div class="v-sub-head">
+                <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                  <span class="at-caret">▸</span>
+                  <span>${escHtml(subName)}</span>
+                  <span class="small muted" style="font-weight:500;">${subVids.length} vids · ${fmtHM(subMin)}</span>
+                </div>
+                <span class="badge ${subDone === subVids.length ? 'b-flex' : 'b-full'}">${subDone}/${subVids.length}</span>
+              </div>
+              <div class="v-sub-body"></div>`;
+            const sBody = grp.querySelector('.v-sub-body');
+            subVids.forEach(v => {
+              runningIdx++;
+              sBody.appendChild(buildVideoRowEl(v, runningIdx, true));
+            });
+            grp.querySelector('.v-sub-head').onclick = () => {
+              const w = !grp.classList.contains('open');
+              if (w) openVidSubs.add(subKey); else openVidSubs.delete(subKey);
+              grp.classList.toggle('open', w);
+            };
+            body.appendChild(grp);
+          });
+        } else {
+          matched.forEach((v, idx) => {
+            body.appendChild(buildVideoRowEl(v, idx + 1, false));
+          });
+        }
         wrap.appendChild(card);
       });
     }
@@ -4336,18 +4421,18 @@
               <span class="at-sub-cnt">${uniqMatched.size} pp · ${shownCards} cards</span>
             </div>
             <div class="at-tree-acts">
-              <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.71rem;" class="sciGrpModeBtn">${atlasSciGroupBy === 'topic' ? '📁 By Study Topic' : '📚 By FA Section'}</button>
-              <button class="ghost small" style="padding:2px 8px; min-height:24px; font-size:0.72rem;" class="sciExpToggleBtn">${allGroupsOpen ? 'Collapse All' : 'Expand Topics'}</button>
+              <button class="z-btn sciGrpModeBtn" style="padding:2px 8px; min-height:24px; font-size:0.71rem;" title="Switch between BnB Study Topics and First Aid Sections">${atlasSciGroupBy === 'topic' ? '📁 By Study Topic ⇄' : '📚 By FA Section ⇄'}</button>
               <button class="at-pg-btn" onclick="openAtlasPage(${firstP}, [${sEntry.pages.join(',')}], '${escHtml(sEntry.sys)}')">Start p.${firstP} ↗</button>
             </div>`;
           const modeBtn = head.querySelector('.sciGrpModeBtn');
-          const expBtn = head.querySelector('.sciExpToggleBtn');
-          if (modeBtn) modeBtn.onclick = () => { atlasSciGroupBy = (atlasSciGroupBy === 'topic') ? 'chapter' : 'topic'; atlasOpenSciGroups = new Set(); renderAtlas(); };
-          if (expBtn) expBtn.onclick = () => {
-            if (allGroupsOpen) atlasOpenSciGroups = new Set();
-            else filteredGroups.forEach(g => atlasOpenSciGroups.add(g.key));
-            renderAtlas();
-          };
+          if (modeBtn) {
+            modeBtn.onclick = ev => {
+              ev.stopPropagation();
+              atlasSciGroupBy = (atlasSciGroupBy === 'topic') ? 'chapter' : 'topic';
+              atlasOpenSciGroups = new Set();
+              renderAtlas();
+            };
+          }
           box.appendChild(head);
 
           filteredGroups.forEach(g => {
