@@ -674,6 +674,10 @@
     .sci-card-mini.twin    { background: #f3ede8; border-color: #bba0ab; --sc-hdr: #eadbe1; --sc-acc: #7c2150; --sc-lane: #ece3e4; }
     .sci-card-mini.razor   { background: #f4eee7; border-color: #c49c92; --sc-hdr: #eedcd5; --sc-acc: #8e2323; --sc-lane: #eee4dd; }
     .sci-card-mini.bridge  { background: #f0eee9; border-color: #a6a1be; --sc-hdr: #e0deeb; --sc-acc: #3f348c; --sc-lane: #e7e5ec; }
+    .sci-card-mini.bnb     { background: #f6efe0; border-color: #cca86b; --sc-hdr: #efe0c1; --sc-acc: #9a5206; --sc-lane: #efe6d1; }
+    .sci-card-mini.board   { background: #f1edf7; border-color: #afa1cf; --sc-hdr: #e2daf2; --sc-acc: #532c96; --sc-lane: #e8e2f2; }
+    .sci-card-mini.uworld  { background: #edf3ef; border-color: #93b8ab; --sc-hdr: #d5e7e0; --sc-acc: #0d685e; --sc-lane: #e2ece7; }
+    .sci-card-mini.uworld_flag { background: #f4eee7; border-color: #c49c92; --sc-hdr: #eedcd5; --sc-acc: #8e2323; --sc-lane: #eee4dd; }
 
     [data-theme="night"] .sci-card-mini, [data-theme="dark"] .sci-card-mini {
       background: #232730; border-color: #3a404e; color: #eceae4; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
@@ -683,6 +687,25 @@
     [data-theme="night"] .sci-card-mini.twin,    [data-theme="dark"] .sci-card-mini.twin    { --sc-hdr: #382a35; --sc-acc: #f9a8d4; --sc-lane: #312730; }
     [data-theme="night"] .sci-card-mini.razor,   [data-theme="dark"] .sci-card-mini.razor   { --sc-hdr: #3a2929; --sc-acc: #fca5a5; --sc-lane: #332627; }
     [data-theme="night"] .sci-card-mini.bridge,  [data-theme="dark"] .sci-card-mini.bridge  { --sc-hdr: #2e2c40; --sc-acc: #c4b5fd; --sc-lane: #2a2938; }
+    [data-theme="night"] .sci-card-mini.bnb,     [data-theme="dark"] .sci-card-mini.bnb     { --sc-hdr: #3a3022; --sc-acc: #fbbf24; --sc-lane: #322a20; }
+    [data-theme="night"] .sci-card-mini.board,   [data-theme="dark"] .sci-card-mini.board   { --sc-hdr: #312a42; --sc-acc: #d8b4fe; --sc-lane: #2b2538; }
+    [data-theme="night"] .sci-card-mini.uworld,  [data-theme="dark"] .sci-card-mini.uworld  { --sc-hdr: #253835; --sc-acc: #6ee7b7; --sc-lane: #22312f; }
+    [data-theme="night"] .sci-card-mini.uworld_flag, [data-theme="dark"] .sci-card-mini.uworld_flag { --sc-hdr: #3a2929; --sc-acc: #fca5a5; --sc-lane: #332627; }
+
+    /* Side-by-Side Open-Book Spread Inside Atlas Drawer on Tablet/PC, 1-Col Stack on Phone */
+    .book-spread { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 11px; width: 100%; align-items: start; }
+    .book-col {
+      background: #e9e3d6; border: 1px solid #cfc7b6; border-radius: 10px; padding: 8px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    [data-theme="night"] .book-col, [data-theme="dark"] .book-col { background: #1c1f26; border-color: #343946; }
+    .book-col-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 10px; border-radius: 7px; font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase; color: #f6f3eb; background: #184e57;
+    }
+    .book-col-hdr.sci-hdr { background: #163d42; }
+    .book-col-hdr.uw-hdr  { background: #154c46; }
 
     .sci-c-hdr {
       display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
@@ -783,8 +806,6 @@
         <button id="themeBtn" class="theme-pill" title="Switch between Calm Daylight (Main) and Slate Night">🌙 Night</button>
       </div>
     </header>
-
-    
 
     <!-- PWA Install Banner --><div id='installBar' class='card' style='display:none; align-items:center; justify-content:space-between; gap:10px; border-color:rgba(56,189,248,0.45);'><div><strong style='font-size:0.84rem;'>📲 Install Step 1 Command Center</strong><div class='small muted'>Add to Home Screen for instant offline access on Phone &amp; Tablet</div></div><div style='display:flex; gap:6px;'><button id='installBtn' class='primary'>Install App</button><button onclick="document.getElementById('installBar').style.display='none'" class='ghost'>✕</button></div></div>
 
@@ -3422,6 +3443,8 @@
     const RECENT_FA_KEY = 'step1_recent_fa_v1';
     let atlasFilter = 'all', atlasUwFlagOnly = false;
     let atlasSelectedCh = null; // Focused single chapter ID (null = clean 1-screen 18-chapter grid!)
+    let atlasSelectedNotesSys = null; // Focused single system in ⭐ Notes (null = collapsed 1-System Book Shelf!)
+    let atlasSelectedSciSys = null;   // Focused single system in 🧬 1% Spines (null = collapsed 1-System Book Shelf!)
     let atlasOpenSubs = new Set(); // e.g. 'endo:2'
     let atlasOpenNotesTopics = new Set();
     let atlasOpenNotesVids = new Set();
@@ -3453,8 +3476,14 @@
 
     function renderSciCardHtml(sc, faPage) {
       const ty = sc.ty || 'spine';
-      const badgeMap = { spine:'3-ARROW SPINE', cluster:'CLUSTER MAP', twin:'TWIN HINGE', razor:'1% RAZOR', bridge:'STEP 2 BRIDGE' };
+      const badgeMap = {
+        bnb:'BnB', board:'BOARD PEARL', uworld:'UWORLD', uworld_flag:'🚩 UW FLAGGED',
+        spine:'3-ARROW SPINE', cluster:'CLUSTER MAP', twin:'TWIN HINGE', razor:'1% RAZOR', bridge:'STEP 2 BRIDGE'
+      };
       const rawLines = sc.l || [];
+      if (!rawLines.length) {
+        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr"><span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div></div>`;
+      }
       const blocks = [];
       let i = 0;
       while (i < rawLines.length) {
@@ -3609,7 +3638,17 @@
 
     function setAtlasFilter(f) {
       atlasFilter = f;
+      atlasSelectedNotesSys = null;
+      atlasSelectedSciSys = null;
       document.querySelectorAll('#tab-atlas .f-pill[data-af]').forEach(b => b.classList.toggle('active', b.dataset.af === f));
+      renderAtlas();
+    }
+    function selectAtlasNotesSys(sysName) {
+      atlasSelectedNotesSys = (atlasSelectedNotesSys === sysName) ? null : sysName;
+      renderAtlas();
+    }
+    function selectAtlasSciSys(sysName) {
+      atlasSelectedSciSys = (atlasSelectedSciSys === sysName) ? null : sysName;
       renderAtlas();
     }
     function clearAtlasSearch() {
@@ -3756,32 +3795,59 @@
         const det = document.createElement('div');
         det.className = 'at-detail';
         const sep = '<span class="at-sep">·</span>';
+        const onlySci = (opts.cardMode === 'sci');
         let dHtml = '';
-        if (opts.subline) {
+
+        if (!onlySci && opts.subline && !bnbAll.length && !sciCards.length && !uwCards.length) {
           const parts = opts.subline.split(' · ').map(x => escHtml(x)).join(sep);
           dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-sub">Subtopics</span><span class="at-d-txt">${parts}</span></div>`;
         }
-        if (bnbOnly.length) {
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-bnb">⭐ BnB</span><span class="at-d-txt">${bnbOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
+
+        // Open-Book Column Appearance Inside (Warm Parchment Book Spread — identical to the annotated PDF!)
+        const bookCols = [];
+        if (!onlySci && bnbAll.length) {
+          const hasFullBnb = bnbAll.some(c => Array.isArray(c.l) && c.l.length);
+          if (hasFullBnb) {
+            bookCols.push(`<div class="book-col">
+              <div class="book-col-hdr"><span>BnB + BOARD PEARLS (Not in FA)</span><span>p.${p}</span></div>
+              <div class="sci-cards-stack">${bnbAll.map(c => renderSciCardHtml(c, p)).join('')}</div>
+            </div>`);
+          } else {
+            if (bnbOnly.length) dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-bnb">⭐ BnB</span><span class="at-d-txt">${bnbOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
+            if (boardOnly.length) dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-board">💎 Pearl</span><span class="at-d-txt">${boardOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
+          }
         }
-        if (boardOnly.length) {
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-board">💎 Pearl</span><span class="at-d-txt">${boardOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
+        if (!onlySci && uwCards.length) {
+          const hasFullUw = uwCards.some(u => Array.isArray(u.l) && u.l.length);
+          if (hasFullUw) {
+            const uwNorm = uwCards.map(u => ({ ty: u.flag ? 'uworld_flag' : 'uworld', t: `${u.qid ? '[Q' + u.qid + '] ' : ''}${u.t}`, l: u.l || [] }));
+            bookCols.push(`<div class="book-col">
+              <div class="book-col-hdr uw-hdr"><span>UWORLD PEARLS</span><span>p.${p}</span></div>
+              <div class="sci-cards-stack">${uwNorm.map(c => renderSciCardHtml(c, p)).join('')}</div>
+            </div>`);
+          } else {
+            const uParts = uwCards.map(u => `${u.flag ? '<span class="at-d-flag">🚩 </span>' : ''}${u.qid ? `<strong>Q${escHtml(u.qid)}</strong> ` : ''}${escHtml(u.t)}`).join(sep);
+            dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-uw">📝 UWorld</span><span class="at-d-txt">${uParts}</span></div>`;
+          }
         }
         if (sciCards.length) {
-          const cardsHtml = `<div class="sci-cards-stack">${sciCards.map(sc => renderSciCardHtml(sc, p)).join('')}</div>`;
-          dHtml += `<div class="at-d-line" style="align-items:flex-start;"><span class="at-d-lbl at-d-sci" style="margin-top:3px;">🧬 1% Spine</span><div class="at-d-txt" style="width:100%;">${cardsHtml}</div></div>`;
+          bookCols.push(`<div class="book-col">
+            <div class="book-col-hdr sci-hdr"><span>1% SCIENTIST SPINE &amp; CLUSTER MAP</span><span>p.${p}</span></div>
+            <div class="sci-cards-stack">${sciCards.map(sc => renderSciCardHtml(sc, p)).join('')}</div>
+          </div>`);
         }
-        if (uwCards.length) {
-          const uParts = uwCards.map(u => `${u.flag ? '<span class="at-d-flag">🚩 </span>' : ''}${u.qid ? `<strong>Q${escHtml(u.qid)}</strong> ` : ''}${escHtml(u.t)}`).join(sep);
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-uw">📝 UWorld</span><span class="at-d-txt">${uParts}</span></div>`;
+        if (bookCols.length) {
+          dHtml += `<div class="book-spread">${bookCols.join('')}</div>`;
         }
+
+        const drillVid = opts.videoId || (vids.find(v => drillsForVideo(v.id).length) || {}).id;
+        const openBookBtn = `<button class="at-inline-btn" style="margin-left:0;" onclick="event.stopPropagation(); openAtlasPage(${p}, [${(opts.chips || [p]).join(',')}], '${escHtml(opts.title)}')">📖 Open 4-Col Book p.${p} ↗</button>`;
+        const mcqBtn = drillVid ? `<button class="at-inline-btn" onclick="event.stopPropagation(); openDrillModal('single', '${drillVid}')">⚡ 60s MCQ</button>` : '';
         if (vids.length) {
-          const drillVid = opts.videoId || (vids.find(v => drillsForVideo(v.id).length) || {}).id;
           const vTxt = vids.map(v => `${escHtml(v.t)}${state.vidDone[v.id] ? ' <span style="color:var(--green);font-weight:800;">✓</span>' : ''}${state.vidShaky && state.vidShaky[v.id] ? ' 🟡' : ''}`).join(sep);
-          const mcqBtn = drillVid ? `<button class="at-inline-btn" onclick="event.stopPropagation(); openDrillModal('single', '${drillVid}')">⚡ 60s MCQ</button>` : '';
-          dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-vid">🎬 Video</span><span class="at-d-txt">${vTxt}${mcqBtn}</span></div>`;
-        } else if (opts.videoId && drillsForVideo(opts.videoId).length) {
-          dHtml += `<div class="at-d-line"><button class="at-inline-btn" style="margin-left:0;" onclick="event.stopPropagation(); openDrillModal('single', '${opts.videoId}')">⚡ 60s MCQ Drill</button></div>`;
+          dHtml += `<div class="at-d-line" style="margin-top:2px;"><span class="at-d-lbl at-d-vid">🎬 Video</span><span class="at-d-txt">${vTxt} ${openBookBtn}${mcqBtn}</span></div>`;
+        } else if (bookCols.length || drillVid) {
+          dHtml += `<div class="at-d-line" style="margin-top:2px;">${openBookBtn}${mcqBtn}</div>`;
         }
         det.innerHTML = dHtml;
         wrap.appendChild(det);
@@ -3797,7 +3863,7 @@
       if (chName && chName.toLowerCase().includes(q)) return true;
       if (subName && subName.toLowerCase().includes(q)) return true;
       const pn = getPageNotes(p);
-      if ((pn.bnb || []).some(c => c.t.toLowerCase().includes(q))) return true;
+      if ((pn.bnb || []).some(c => (c.t || '').toLowerCase().includes(q) || (c.l || []).some(ln => ln.toLowerCase().includes(q)))) return true;
       if ((pn.sci || []).some(c => (c.t || '').toLowerCase().includes(q) || (c.l || []).some(ln => ln.toLowerCase().includes(q)))) return true;
       if ((pn.uw || []).some(u => (u.t || '').toLowerCase().includes(q) || (u.qid || '').toLowerCase().includes(q) || (u.top || '').toLowerCase().includes(q))) return true;
       const vids = VIDEOS_BY_FA_PAGE[p] || [];
@@ -3943,23 +4009,93 @@
       const sumEl = document.getElementById('atlasSummary');
       wrap.innerHTML = '';
 
-      // --- VIEW 1: ⭐ MY STUDY NOTES (Compact 3-Level Collapsible Mirror of PDF Outline!) ---
+      // --- VIEW 1: ⭐ MY STUDY NOTES (Book-Shelf Collapsed to 1 System → Book-Chapter Tree → Open-Book Cards Inside!) ---
       if (atlasFilter === 'notes') {
         const tree = atlasNotes.bnbTree || [];
         if (!tree.length && !ANNOTATED_PAGES.size) {
           wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No annotated notes loaded yet.</div>`;
           return;
         }
-        let totalEntries = 0;
-        tree.forEach(sysObj => {
+
+        // 1) Collapsed 1-System Book Shelf (matches 📚 Full Book appearance!)
+        if (!q && !atlasSelectedNotesSys) {
           const gh = document.createElement('div');
           gh.className = 'at-grp';
-          gh.textContent = `★ ${sysObj.sys}`;
+          gh.textContent = '★ My Study Notes — Annotated Systems';
+          wrap.appendChild(gh);
+          const grid = document.createElement('div');
+          grid.className = 'at-ch-grid';
+          wrap.appendChild(grid);
+          let totSysPages = 0;
+          tree.forEach(sysObj => {
+            const uniqP = new Set();
+            let vidCnt = 0;
+            (sysObj.topics || []).forEach(t => {
+              vidCnt += (t.videos || []).length;
+              (t.pages || []).forEach(p => uniqP.add(p));
+            });
+            totSysPages += uniqP.size;
+            const firstP = [...uniqP].sort((a, b) => a - b)[0] || 330;
+            const chColor = (findChapterForPage(firstP) || {}).c || '#0f6e6e';
+            const tile = document.createElement('div');
+            tile.className = 'at-ch-tile';
+            tile.style.borderLeft = `3.5px solid ${chColor}`;
+            tile.onclick = () => selectAtlasNotesSys(sysObj.sys);
+            tile.innerHTML = `<span class="at-ch-name">★ ${escHtml(sysObj.sys)}</span>
+              <span class="at-ch-meta">
+                <span class="at-m at-m-bnb">⭐${uniqP.size}p</span>
+                <span class="at-ch-span">${(sysObj.topics || []).length} topics · ${vidCnt} vids</span>
+                <span style="opacity:0.65;">›</span>
+              </span>`;
+            grid.appendChild(tile);
+          });
+          if (sumEl) sumEl.textContent = `★ My Study Notes · ${tree.length} annotated system${tree.length === 1 ? '' : 's'} (${totSysPages} FA pages) · tap a system to open its book outline`;
+          return;
+        }
+
+        // 2) Inside Selected System (or Live Search): Book-Chapter Tree with Open-Book Cards Inside!
+        const activeSystems = q ? tree : tree.filter(s => s.sys === atlasSelectedNotesSys);
+        let anyShown = false;
+        activeSystems.forEach(sysObj => {
+          const uniqP = new Set();
+          let vidCnt = 0;
+          (sysObj.topics || []).forEach(t => {
+            vidCnt += (t.videos || []).length;
+            (t.pages || []).forEach(p => uniqP.add(p));
+          });
+          const sortedSysPages = [...uniqP].sort((a, b) => a - b);
+          const firstP = sortedSysPages[0] || 330;
+          const chColor = (findChapterForPage(firstP) || {}).c || '#0f6e6e';
+
           const box = document.createElement('div');
           box.className = 'at-tree';
-          let sysHits = 0;
+          box.style.borderTop = `3px solid ${chColor}`;
+          box.style.marginBottom = '10px';
 
-          sysObj.topics.forEach(topic => {
+          const allTopicsOpen = (sysObj.topics || []).length > 0 && sysObj.topics.every(t => atlasOpenNotesTopics.has(t.key || t.name));
+          const head = document.createElement('div');
+          head.className = 'at-tree-head';
+          head.innerHTML = `<div class="at-tree-title">
+              ${!q ? `<button class="ghost small" style="padding:2px 7px;min-height:25px;" onclick="selectAtlasNotesSys(null)">← Systems</button>` : ''}
+              <span>★ ${escHtml(sysObj.sys)}</span>
+              <span class="at-sub-cnt">${(sysObj.topics || []).length} topics · ${vidCnt} vids · ${uniqP.size} pp</span>
+            </div>
+            <div class="at-tree-acts">
+              <button class="ghost small sysExpBtn" style="padding:2px 7px;min-height:24px;">${allTopicsOpen ? 'Collapse All' : 'Expand Topics'}</button>
+              <button class="at-pg-btn" onclick="openAtlasPage(${firstP}, [${sortedSysPages.join(',')}], '${escHtml(sysObj.sys)}')">Start p.${firstP} ↗</button>
+            </div>`;
+          const expBtn = head.querySelector('.at-tree-acts button');
+          if (expBtn) {
+            expBtn.onclick = () => {
+              if (allTopicsOpen) { atlasOpenNotesTopics = new Set(); atlasOpenNotesVids = new Set(); }
+              else (sysObj.topics || []).forEach(t => atlasOpenNotesTopics.add(t.key || t.name));
+              renderAtlas();
+            };
+          }
+          box.appendChild(head);
+
+          let sysHits = 0;
+          (sysObj.topics || []).forEach(topic => {
             const vidBlocks = [];
             topic.videos.forEach(v => {
               const pHits = (v.p || []).filter(pi => {
@@ -3974,14 +4110,18 @@
 
             const tKey = topic.key || topic.name;
             const tOpen = !!q || atlasOpenNotesTopics.has(tKey);
+            const tPages = topic.pages || [];
             const tRow = document.createElement('div');
             tRow.className = 'at-sub-row' + (tOpen ? ' open' : '');
             tRow.innerHTML = `<div class="at-sub-left">
                 <span class="at-caret">▸</span>
                 <span class="at-sub-name">${escHtml(topic.name)}</span>
-                <span class="at-sub-cnt">${topic.videos.length} vids · ${(topic.pages||[]).length} pp</span>
+                <span class="at-sub-cnt">${topic.videos.length} vids · ${tPages.length} pp</span>
               </div>
-              <span class="at-m at-m-bnb">⭐ ${(topic.pages||[]).length}</span>`;
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="at-m at-m-bnb">⭐ ${tPages.length}</span>
+                ${tPages.length ? `<button class="at-pg-btn" onclick="event.stopPropagation(); openAtlasPage(${tPages[0]}, [${tPages.join(',')}], '${escHtml(topic.name)}')">p.${tPages[0]}</button>` : ''}
+              </div>`;
 
             const tBody = document.createElement('div');
             tBody.className = 'at-sub-body' + (tOpen ? ' open' : '');
@@ -4003,7 +4143,7 @@
                 vRow.style.paddingLeft = '22px';
                 vRow.innerHTML = `<div class="at-sub-left">
                     <span class="at-caret">▸</span>
-                    <span class="at-sub-name" style="font-size:0.76rem; font-weight:600;">${escHtml(v.t)}${vDone ? ' <span style="color:var(--green);">✓</span>' : ''}${vShaky ? ' 🟡' : ''}</span>
+                    <span class="at-sub-name" style="font-size:0.80rem; font-weight:600;">${escHtml(v.t)}${vDone ? ' <span style="color:var(--green);">✓</span>' : ''}${vShaky ? ' 🟡' : ''}</span>
                     <span class="at-sub-cnt">${pHits.length}p</span>
                   </div>
                   <div style="display:flex; gap:4px; align-items:center;" onclick="event.stopPropagation()">
@@ -4026,7 +4166,8 @@
                       chips: topic.pages || [pi.fa],
                       videoId: matchedVid ? matchedVid.id : null,
                       hideVids: true,
-                      autoExpand: !!q
+                      accordionBox: vBody,
+                      autoExpand: !!(q && pHits.length <= 3)
                     });
                     row.querySelector('.at-bm-line').style.paddingLeft = '34px';
                     vBody.appendChild(row);
@@ -4042,7 +4183,6 @@
                 };
                 tBody.appendChild(vRow);
                 tBody.appendChild(vBody);
-                totalEntries += pHits.length;
               });
             }
             if (tOpen) buildTopicVids();
@@ -4058,15 +4198,16 @@
           });
 
           if (sysHits) {
-            wrap.appendChild(gh);
+            anyShown = true;
             wrap.appendChild(box);
           }
         });
-        if (sumEl) sumEl.textContent = `★ My Study Notes · tap any topic → video → page (tap row for pearls, p.XXX to open)`;
+        if (!anyShown) wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No study notes match "<strong>${escHtml(rawQ)}</strong>".</div>`;
+        if (sumEl) sumEl.textContent = `★ ${atlasSelectedNotesSys || 'My Study Notes'} · tap topic → video → page for open-book BnB + 1% Spine cards (or p.XXX for 4-Col Book)`;
         return;
       }
 
-      // --- VIEW 1B: 🧬 1% SCIENTIST SPINES, CLUSTERS & TELEPORTS (Compact Collapsed 1-Screen Tree!) ---
+      // --- VIEW 1B: 🧬 1% SCIENTIST SPINES (Book-Shelf Collapsed to 1 System → Book-Chapter Tree → Warm Parchment Cards Inside!) ---
       if (atlasFilter === 'sci') {
         const sciPages = (atlasNotes.sciPages || []).slice().sort((a, b) => a - b);
         if (!sciPages.length) {
@@ -4074,148 +4215,195 @@
           return;
         }
         const sciSet = new Set(sciPages);
-        const groups = [];
-        const covered = new Set();
+        const sysList = [];
+        const coveredPages = new Set();
 
-        if (atlasSciGroupBy === 'topic' && (atlasNotes.bnbTree || []).length) {
-          (atlasNotes.bnbTree || []).forEach(sysObj => {
-            (sysObj.topics || []).forEach(topic => {
-              const tPages = (topic.pages || []).filter(p => sciSet.has(p));
-              if (tPages.length) {
-                tPages.forEach(p => covered.add(p));
-                groups.push({
-                  key: `top:${topic.key || topic.name}`,
-                  title: `${sysObj.sys} › ${topic.name}`,
-                  color: '#115e58',
-                  pages: tPages
-                });
-              }
-            });
-          });
-          // Any remaining sciPages not inside bnbTree yet
-          const extraByCh = new Map();
-          sciPages.forEach(p => {
-            if (covered.has(p)) return;
-            const ch = findChapterForPage(p);
-            if (!extraByCh.has(ch.id)) extraByCh.set(ch.id, { ch, pages: [] });
-            extraByCh.get(ch.id).pages.push(p);
-          });
-          extraByCh.forEach(({ ch, pages }) => groups.push({ key: `ch:${ch.id}`, title: ch.n, color: ch.c, pages }));
-        } else {
-          const byChSub = new Map();
-          sciPages.forEach(p => {
-            const ch = findChapterForPage(p);
-            const meta = ATLAS_PAGE_META[p];
-            const sub = meta ? meta.subName : 'Pages';
-            const gk = `cs:${ch.id}:${sub}`;
-            if (!byChSub.has(gk)) byChSub.set(gk, { key: gk, title: `${ch.n} › ${sub}`, color: ch.c, pages: [] });
-            byChSub.get(gk).pages.push(p);
-          });
-          byChSub.forEach(g => groups.push(g));
-        }
-
-        const filteredGroups = [];
-        let shownPages = 0, shownCards = 0;
-        const uniqMatchedPages = new Set();
-        groups.forEach(g => {
-          const matchedPages = g.pages.filter(p => {
-            if (!q) return true;
-            const meta = ATLAS_PAGE_META[p];
-            return matchesAtlasSearch(q, p, meta ? meta.titles.join(' ') : '', g.title, g.title, meta ? meta.subName : '');
-          });
-          if (!matchedPages.length) return;
-          filteredGroups.push({ ...g, pages: matchedPages });
-          matchedPages.forEach(p => {
-            if (!uniqMatchedPages.has(p)) {
-              uniqMatchedPages.add(p);
-              shownPages++;
-              shownCards += (getPageNotes(p).sci || []).length;
+        (atlasNotes.bnbTree || []).forEach(sysObj => {
+          const tGroups = [];
+          const sysPagesSet = new Set();
+          (sysObj.topics || []).forEach(topic => {
+            const tPages = (topic.pages || []).filter(p => sciSet.has(p));
+            if (tPages.length) {
+              tPages.forEach(p => { coveredPages.add(p); sysPagesSet.add(p); });
+              tGroups.push({ key: `top:${topic.key || topic.name}`, title: topic.name, pages: tPages });
             }
+          });
+          if (sysPagesSet.size) {
+            const sortedP = [...sysPagesSet].sort((a, b) => a - b);
+            const col = (findChapterForPage(sortedP[0]) || {}).c || '#115e58';
+            sysList.push({ sys: sysObj.sys, color: col, pages: sortedP, topicGroups: tGroups });
+          }
+        });
+
+        // Fallback for any standalone sciPages outside bnbTree
+        const extraByCh = new Map();
+        sciPages.forEach(p => {
+          if (coveredPages.has(p)) return;
+          const ch = findChapterForPage(p);
+          if (!extraByCh.has(ch.id)) extraByCh.set(ch.id, { ch, pages: [] });
+          extraByCh.get(ch.id).pages.push(p);
+        });
+        extraByCh.forEach(({ ch, pages }) => {
+          sysList.push({
+            sys: `${ch.n} System`,
+            color: ch.c,
+            pages,
+            topicGroups: [{ key: `ch:${ch.id}`, title: ch.n, pages }]
           });
         });
 
-        if (!filteredGroups.length) {
-          wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No 1% Spines match "<strong>${escHtml(rawQ)}</strong>".</div>`;
+        // 1) Collapsed 1-System Book Shelf (matches 📚 Full Book appearance!)
+        if (!q && !atlasSelectedSciSys) {
+          const gh = document.createElement('div');
+          gh.className = 'at-grp';
+          gh.textContent = '🧬 1% Scientist Spines — Annotated Systems';
+          wrap.appendChild(gh);
+          const grid = document.createElement('div');
+          grid.className = 'at-ch-grid';
+          wrap.appendChild(grid);
+          sysList.forEach(sEntry => {
+            const cardCnt = sEntry.pages.reduce((acc, p) => acc + (getPageNotes(p).sci || []).length, 0);
+            const tile = document.createElement('div');
+            tile.className = 'at-ch-tile';
+            tile.style.borderLeft = `3.5px solid #115e58`;
+            tile.onclick = () => selectAtlasSciSys(sEntry.sys);
+            tile.innerHTML = `<span class="at-ch-name">🧬 ${escHtml(sEntry.sys)}</span>
+              <span class="at-ch-meta">
+                <span class="at-m at-m-sci">🧬${cardCnt}</span>
+                <span class="at-ch-span">${sEntry.topicGroups.length} topics · ${sEntry.pages.length} pp</span>
+                <span style="opacity:0.65;">›</span>
+              </span>`;
+            grid.appendChild(tile);
+          });
+          if (sumEl) sumEl.textContent = `🧬 1% Scientist Spines · ${sysList.length} annotated system${sysList.length === 1 ? '' : 's'} (${sciPages.length} FA pages) · tap a system to open its book outline`;
           return;
         }
 
-        const allGroupsOpen = filteredGroups.every(g => atlasOpenSciGroups.has(g.key));
-        const box = document.createElement('div');
-        box.className = 'at-tree';
+        // 2) Inside Selected System (or Live Search): Book-Chapter Tree!
+        const activeSysList = q ? sysList : sysList.filter(s => s.sys === atlasSelectedSciSys);
+        let anyShown = false;
 
-        const head = document.createElement('div');
-        head.className = 'at-tree-head';
-        head.innerHTML = `<div class="at-tree-title" style="font-size:0.81rem;">
-            <span>🧬 1% Scientist Spine Index</span>
-            <span class="at-sub-cnt">${shownPages} pp · ${shownCards} cards</span>
-          </div>
-          <div class="at-tree-acts">
-            <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.71rem;" id="sciGrpModeBtn">${atlasSciGroupBy === 'topic' ? '📁 By Study Topic' : '📚 By FA Section'}</button>
-            <button class="ghost small" style="padding:2px 8px; min-height:24px; font-size:0.72rem;" id="sciExpToggleBtn">${allGroupsOpen ? 'Collapse All' : 'Expand Topics'}</button>
-          </div>`;
-        head.querySelector('#sciGrpModeBtn').onclick = () => {
-          atlasSciGroupBy = (atlasSciGroupBy === 'topic') ? 'chapter' : 'topic';
-          atlasOpenSciGroups = new Set();
-          renderAtlas();
-        };
-        head.querySelector('#sciExpToggleBtn').onclick = () => {
-          if (allGroupsOpen) atlasOpenSciGroups = new Set();
-          else filteredGroups.forEach(g => atlasOpenSciGroups.add(g.key));
-          renderAtlas();
-        };
-        box.appendChild(head);
-
-        filteredGroups.forEach(g => {
-          const isOpen = !!q || atlasOpenSciGroups.has(g.key);
-          const gCardCnt = g.pages.reduce((s, p) => s + (getPageNotes(p).sci || []).length, 0);
-          const sRow = document.createElement('div');
-          sRow.className = 'at-sub-row' + (isOpen ? ' open' : '');
-          sRow.style.borderLeft = `3px solid ${g.color}`;
-          sRow.innerHTML = `<div class="at-sub-left">
-              <span class="at-caret">▸</span>
-              <span class="at-sub-name">${escHtml(g.title)}</span>
-              <span class="at-sub-cnt">${g.pages.length} pp</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:5px;">
-              <span class="at-m at-m-sci">🧬 ${gCardCnt}</span>
-              <button class="at-pg-btn" onclick="event.stopPropagation(); openAtlasPage(${g.pages[0]}, [${g.pages.join(',')}], '${escHtml(g.title)}')">p.${g.pages[0]}</button>
-            </div>`;
-          const sBody = document.createElement('div');
-          sBody.className = 'at-sub-body' + (isOpen ? ' open' : '');
-
-          function fillGroupPages() {
-            if (sBody.dataset.built) return;
-            sBody.dataset.built = '1';
-            g.pages.forEach(p => {
+        activeSysList.forEach(sEntry => {
+          let groups = [];
+          if (atlasSciGroupBy === 'topic') {
+            groups = sEntry.topicGroups.map(g => ({ ...g, color: '#115e58' }));
+          } else {
+            const byChSub = new Map();
+            sEntry.pages.forEach(p => {
+              const ch = findChapterForPage(p);
               const meta = ATLAS_PAGE_META[p];
-              const scList = (getPageNotes(p).sci || []);
-              const cardPreview = scList.map(c => c.t).slice(0, 2).join(' · ');
-              const ttl = meta ? meta.titles[0] : `FA p.${p}`;
-              const titleMatches = q && ttl.toLowerCase().includes(q);
-              sBody.appendChild(buildBookmarkRow({
-                p,
-                title: `${ttl}${cardPreview ? ' — ' + cardPreview : ''}`,
-                subline: meta ? meta.subName : '',
-                chips: g.pages,
-                accordionBox: sBody,
-                autoExpand: !!(q && !titleMatches && g.pages.length <= 4)
-              }));
+              const sub = meta ? meta.subName : 'Pages';
+              const gk = `cs:${sEntry.sys}:${ch.id}:${sub}`;
+              if (!byChSub.has(gk)) byChSub.set(gk, { key: gk, title: `${ch.n} › ${sub}`, color: ch.c, pages: [] });
+              byChSub.get(gk).pages.push(p);
             });
+            byChSub.forEach(g => groups.push(g));
           }
-          if (isOpen) fillGroupPages();
 
-          sRow.onclick = () => {
-            const w = !sBody.classList.contains('open');
-            if (w) { atlasOpenSciGroups.add(g.key); fillGroupPages(); } else atlasOpenSciGroups.delete(g.key);
-            sRow.classList.toggle('open', w);
-            sBody.classList.toggle('open', w);
+          const filteredGroups = [];
+          const uniqMatched = new Set();
+          let shownCards = 0;
+          groups.forEach(g => {
+            const matchedPages = g.pages.filter(p => {
+              if (!q) return true;
+              const meta = ATLAS_PAGE_META[p];
+              return matchesAtlasSearch(q, p, meta ? meta.titles.join(' ') : '', g.title, sEntry.sys, meta ? meta.subName : '');
+            });
+            if (!matchedPages.length) return;
+            filteredGroups.push({ ...g, pages: matchedPages });
+            matchedPages.forEach(p => {
+              if (!uniqMatched.has(p)) {
+                uniqMatched.add(p);
+                shownCards += (getPageNotes(p).sci || []).length;
+              }
+            });
+          });
+          if (!filteredGroups.length) return;
+          anyShown = true;
+
+          const allGroupsOpen = filteredGroups.every(g => atlasOpenSciGroups.has(g.key));
+          const box = document.createElement('div');
+          box.className = 'at-tree';
+          box.style.borderTop = `3px solid #115e58`;
+          box.style.marginBottom = '10px';
+
+          const firstP = sEntry.pages[0] || 328;
+          const head = document.createElement('div');
+          head.className = 'at-tree-head';
+          head.innerHTML = `<div class="at-tree-title">
+              ${!q ? `<button class="ghost small" style="padding:2px 7px;min-height:25px;" onclick="selectAtlasSciSys(null)">← Systems</button>` : ''}
+              <span>🧬 ${escHtml(sEntry.sys)}</span>
+              <span class="at-sub-cnt">${uniqMatched.size} pp · ${shownCards} cards</span>
+            </div>
+            <div class="at-tree-acts">
+              <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.71rem;" class="sciGrpModeBtn">${atlasSciGroupBy === 'topic' ? '📁 By Study Topic' : '📚 By FA Section'}</button>
+              <button class="ghost small" style="padding:2px 8px; min-height:24px; font-size:0.72rem;" class="sciExpToggleBtn">${allGroupsOpen ? 'Collapse All' : 'Expand Topics'}</button>
+              <button class="at-pg-btn" onclick="openAtlasPage(${firstP}, [${sEntry.pages.join(',')}], '${escHtml(sEntry.sys)}')">Start p.${firstP} ↗</button>
+            </div>`;
+          const modeBtn = head.querySelector('.sciGrpModeBtn');
+          const expBtn = head.querySelector('.sciExpToggleBtn');
+          if (modeBtn) modeBtn.onclick = () => { atlasSciGroupBy = (atlasSciGroupBy === 'topic') ? 'chapter' : 'topic'; atlasOpenSciGroups = new Set(); renderAtlas(); };
+          if (expBtn) expBtn.onclick = () => {
+            if (allGroupsOpen) atlasOpenSciGroups = new Set();
+            else filteredGroups.forEach(g => atlasOpenSciGroups.add(g.key));
+            renderAtlas();
           };
-          box.appendChild(sRow);
-          box.appendChild(sBody);
+          box.appendChild(head);
+
+          filteredGroups.forEach(g => {
+            const isOpen = !!q || atlasOpenSciGroups.has(g.key);
+            const gCardCnt = g.pages.reduce((s, p) => s + (getPageNotes(p).sci || []).length, 0);
+            const sRow = document.createElement('div');
+            sRow.className = 'at-sub-row' + (isOpen ? ' open' : '');
+            sRow.innerHTML = `<div class="at-sub-left">
+                <span class="at-caret">▸</span>
+                <span class="at-sub-name">${escHtml(g.title)}</span>
+                <span class="at-sub-cnt">${g.pages.length} pp</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span class="at-m at-m-sci">🧬 ${gCardCnt}</span>
+                <button class="at-pg-btn" onclick="event.stopPropagation(); openAtlasPage(${g.pages[0]}, [${g.pages.join(',')}], '${escHtml(g.title)}')">p.${g.pages[0]}</button>
+              </div>`;
+            const sBody = document.createElement('div');
+            sBody.className = 'at-sub-body' + (isOpen ? ' open' : '');
+
+            function fillGroupPages() {
+              if (sBody.dataset.built) return;
+              sBody.dataset.built = '1';
+              g.pages.forEach(p => {
+                const meta = ATLAS_PAGE_META[p];
+                const scList = (getPageNotes(p).sci || []);
+                const cardPreview = scList.map(c => c.t).slice(0, 2).join(' · ');
+                const ttl = meta ? meta.titles[0] : `FA p.${p}`;
+                const titleMatches = q && ttl.toLowerCase().includes(q);
+                sBody.appendChild(buildBookmarkRow({
+                  p,
+                  title: `${ttl}${cardPreview ? ' — ' + cardPreview : ''}`,
+                  subline: meta ? meta.subName : '',
+                  chips: g.pages,
+                  cardMode: 'sci',
+                  accordionBox: sBody,
+                  autoExpand: !!(q && !titleMatches && g.pages.length <= 3)
+                }));
+              });
+            }
+            if (isOpen) fillGroupPages();
+
+            sRow.onclick = () => {
+              const w = !sBody.classList.contains('open');
+              if (w) { atlasOpenSciGroups.add(g.key); fillGroupPages(); } else atlasOpenSciGroups.delete(g.key);
+              sRow.classList.toggle('open', w);
+              sBody.classList.toggle('open', w);
+            };
+            box.appendChild(sRow);
+            box.appendChild(sBody);
+          });
+
+          wrap.appendChild(box);
         });
 
-        wrap.appendChild(box);
-        if (sumEl) sumEl.textContent = `🧬 1% Scientist Index · tap a topic folder → tap any 1-line page to read its cards (or p.XXX for 4-Col FA Book)`;
+        if (!anyShown) wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No 1% Spines match "<strong>${escHtml(rawQ)}</strong>".</div>`;
+        if (sumEl) sumEl.textContent = `🧬 ${atlasSelectedSciSys || '1% Scientist Spines'} · tap a topic → tap any 1-line page for Warm Parchment cards (or p.XXX for 4-Col Book)`;
         return;
       }
 
