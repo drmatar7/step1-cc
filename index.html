@@ -2739,7 +2739,15 @@
       if (due.length) { openSpineQueueModal(); return; }
       const day = scheduleDays[state.selDay];
       const vids = day ? getActiveDayVids(day) : [];
-      const nextUn = vids.find(v => !state.vidDone[v.id]) || vids[0] || CURRICULUM[0].videos[0];
+      if (vids.length > 1) {
+        spineQueue = vids.map(v => v.id);
+        const firstUnIdx = vids.findIndex(v => !state.vidDone[v.id]);
+        spineIdx = firstUnIdx >= 0 ? firstUnIdx : 0;
+        renderSpineModal(`🧬 Today's Active Spines (${vids.length} Topics)`);
+        document.getElementById('spineModal').classList.add('open');
+        return;
+      }
+      const nextUn = vids[0] || CURRICULUM[0].videos[0];
       openSpineModal(nextUn.id, '🧬 Active 3-Arrow Spine Check');
     }
 
@@ -2800,27 +2808,47 @@
         { k:'⚖️ 2. Twin Hinge & Pertinent Negative', c:'#1d4ed8', txt:`Name its #1 look-alike twin on <strong>FA p.${escHtml(v.fa)}</strong> and the <strong>1 Flip-Word</strong> or <strong>Pertinent Negative</strong> that rules it out.` }
       ];
 
+      const vPages = parseFaPages(v.fa, pg);
+      const pageCardGroups = vPages.map(fp => ({ fp, cards: (getPageNotes(fp).sci || []) })).filter(g => g.cards.length);
+      const totalPageCards = pageCardGroups.reduce((s, g) => s + g.cards.length, 0);
+      const fullCardsDrawerHtml = totalPageCards ? `
+        <div style="margin-top:8px;">
+          <button class="z-btn" style="width:100%; justify-content:center; display:flex; align-items:center; gap:6px; background:var(--surface-2);" onclick="const d=document.getElementById('spineFullCardsDrawer'); const open=d.style.display==='none'; d.style.display=open?'flex':'none'; this.querySelector('span').textContent=open?'▾ Hide Full Page Cards (${totalPageCards} cards on FA p.${escHtml(v.fa)})':'▸ Show All Full Page Cards (${totalPageCards} cards on FA p.${escHtml(v.fa)})';">
+            <span>▸ Show All Full Page Cards (${totalPageCards} cards on FA p.${escHtml(v.fa)})</span>
+          </button>
+          <div id="spineFullCardsDrawer" style="display:none; flex-direction:column; gap:8px; margin-top:8px;">
+            ${pageCardGroups.map(g => `<div class="book-col">
+              <div class="book-col-hdr sci-hdr"><span>1% SCIENTIST CARDS · FA p.${g.fp}</span><button class="at-pg-btn" style="padding:1px 7px; min-height:20px; font-size:0.68rem;" onclick="event.stopPropagation(); closeSpineModal(); openFaPage(${g.fp}, [${vPages.join(',')}]);">Open p.${g.fp} ↗</button></div>
+              <div class="sci-cards-stack">${g.cards.map(sc => renderSciCardHtml(sc, g.fp)).join('')}</div>
+            </div>`).join('')}
+          </div>
+        </div>` : '';
+
       body.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:9px;">
           <span class="badge b-full">${escHtml(v.secName || '')} · ${escHtml(v.t)}</span>
           <div style="display:flex; gap:5px;">
-            <button class="z-btn" onclick="document.querySelectorAll('#spineModalBody .spine-veil-box').forEach(el=>el.classList.remove('veiled'))">👁 Reveal All</button>
+            <button class="z-btn" onclick="document.querySelectorAll('#spineModalBody .spine-veil-box').forEach(el=>el.classList.remove('veiled'))">👁 Reveal All 4</button>
             <button class="fa-pill star" onclick="closeSpineModal(); openFaPage(${pg}, parseFaPages('${v.fa}', ${pg})); if(veilMode===0) cycleFaVeil();">⭐ 4-Col FA p.${pg} + Veil</button>
           </div>
         </div>
         ${boxes.map(b => `
           <div class="spine-veil-box veiled" style="border-left:3.5px solid ${b.c};" onclick="this.classList.toggle('veiled')">
-            <div class="sv-kicker" style="color:${b.c};"><span>${b.k}</span><span class="small muted">Tap</span></div>
+            <div class="sv-kicker" style="color:${b.c};"><span>${b.k}</span><span class="small muted">Tap to reveal</span></div>
             <div class="sv-content small" style="line-height:1.56;">${b.txt}</div>
-            <div class="sv-hint">Fire it in your head (or out loud) → Tap to unveil!</div>
+            <div class="sv-hint">Say it in your head → Tap box to reveal!</div>
           </div>`).join('')}
+        ${fullCardsDrawerHtml}
         <div class="drill-foot" style="margin-top:10px;">
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="green" onclick="markSrsReview('${v.id}', true); stepSpineModal(1);">${dueEntry ? '✓ Lock ' + SRS_LABELS[dueEntry.stage] : '✓ Got It (SRS)'}</button>
+            <button class="green" onclick="markSrsReview('${v.id}', true); stepSpineModal(1);">${dueEntry ? '✓ Lock ' + SRS_LABELS[dueEntry.stage] : (spineIdx + 1 < spineQueue.length ? '✓ Got It → Next' : '✓ Got It (SRS)')}</button>
             <button class="amber" onclick="markSrsReview('${v.id}', false); stepSpineModal(1);">🔁 Fuzzy (+1d)</button>
             ${drillsForVideo(v.id).length ? `<button class="z-btn" onclick="closeSpineModal(); openDrillModal('single', '${v.id}')">⚡ 60s MCQ</button>` : ''}
           </div>
-          ${spineQueue.length > 1 ? `<button class="primary" onclick="stepSpineModal(1)">${spineIdx + 1 < spineQueue.length ? 'Next Spine →' : 'Done ✓'}</button>` : `<button onclick="closeSpineModal()">Close</button>`}
+          <div style="display:flex; gap:5px;">
+            ${spineQueue.length > 1 && spineIdx > 0 ? `<button class="z-btn" onclick="stepSpineModal(-1)">◀ Prev</button>` : ''}
+            ${spineQueue.length > 1 ? `<button class="primary" onclick="stepSpineModal(1)">${spineIdx + 1 < spineQueue.length ? `Next (${spineIdx + 2}/${spineQueue.length}) →` : 'Done ✓'}</button>` : `<button onclick="closeSpineModal()">Close</button>`}
+          </div>
         </div>`;
     }
 
