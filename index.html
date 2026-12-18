@@ -307,7 +307,7 @@
       display: flex; align-items: flex-start; justify-content: flex-start;
     }
     #faPageImg, #pdfCanvas {
-      display: none; background: #fff; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+      display: none; background: #f3eee4; border-radius: 6px; box-shadow: 0 6px 24px rgba(28, 25, 20, 0.28);
       max-width: none; transform-origin: top left;
     }
     .reader-msg { margin: auto; max-width: 430px; text-align: center; padding: 22px 16px; color: var(--muted); font-size: 0.8rem; }
@@ -648,29 +648,102 @@
     }
 
 
-    /* 1% SCIENTIST-DOCTOR SPINES, TELEPORT PILLS & WHOLE-TOPIC VISUAL SRS */
-    .at-m-sci { color: #0f6e6e; background: rgba(15, 110, 110, 0.13); border: 1px solid rgba(15, 110, 110, 0.25); }
+    /* 1% SCIENTIST-DOCTOR SPINES, TELEPORT PILLS & WHOLE-TOPIC VISUAL SRS (WARM PARCHMENT STUDIO — ZERO WHITE GLARE!) */
+    .at-m-sci { color: #115e58; background: rgba(17, 94, 88, 0.13); border: 1px solid rgba(17, 94, 88, 0.26); }
     [data-theme="night"] .at-m-sci, [data-theme="dark"] .at-m-sci { color: #5eead4; background: rgba(45, 212, 191, 0.14); border-color: rgba(94, 234, 212, 0.28); }
-    .at-d-sci { color: #0f6e6e; background: rgba(15, 110, 110, 0.13); }
+    .at-d-sci { color: #115e58; background: rgba(17, 94, 88, 0.13); }
     [data-theme="night"] .at-d-sci, [data-theme="dark"] .at-d-sci { color: #5eead4; background: rgba(45, 212, 191, 0.15); }
     .tp-pill {
       display: inline-flex; align-items: center; gap: 3px; font-family: ui-monospace, Consolas, monospace;
-      font-size: 0.72rem; font-weight: 700; padding: 1px 7px; min-height: 22px; border-radius: 999px;
-      background: rgba(29, 78, 216, 0.10); color: #1d4ed8; border: 1px solid rgba(29, 78, 216, 0.28);
+      font-size: 0.72rem; font-weight: 700; padding: 1px 7px; min-height: 21px; border-radius: 999px;
+      background: #dce3ef; color: #1e3f8a; border: 1px solid #aebdd6;
       cursor: pointer; margin: 1px 2px; vertical-align: baseline;
     }
-    [data-theme="night"] .tp-pill, [data-theme="dark"] .tp-pill { background: rgba(96, 165, 250, 0.15); color: #93c5fd; border-color: rgba(147, 197, 253, 0.3); }
+    [data-theme="night"] .tp-pill, [data-theme="dark"] .tp-pill { background: rgba(96, 165, 250, 0.16); color: #93c5fd; border-color: rgba(147, 197, 253, 0.32); }
     .tp-pill:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .sci-cards-stack { display: flex; flex-direction: column; gap: 9px; width: 100%; margin-top: 2px; }
     .sci-card-mini {
-      padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
-      margin-top: 4px; font-size: 0.81rem; line-height: 1.5;
+      border-radius: 10px; overflow: hidden;
+      background: #f1ede2; border: 1px solid #c6beae;
+      box-shadow: 0 2px 5px rgba(36, 31, 24, 0.07);
+      font-size: 0.82rem; line-height: 1.54; color: #24201b;
     }
-    .sci-card-mini.spine { border-left: 3.5px solid #0f766e; }
-    .sci-card-mini.cluster { border-left: 3.5px solid #1d4ed8; }
-    .sci-card-mini.twin { border-left: 3.5px solid #9d174d; }
-    .sci-card-mini.razor { border-left: 3.5px solid #b91c1c; }
-    .sci-card-mini.bridge { border-left: 3.5px solid #4338ca; }
-    .sci-trap { color: var(--rose); font-weight: 800; }
+    .sci-card-mini.spine   { background: #eff1e9; border-color: #9ab5ab; --sc-hdr: #d7e5de; --sc-acc: #115e58; --sc-lane: #e5ebe2; }
+    .sci-card-mini.cluster { background: #efeee9; border-color: #9aa9c0; --sc-hdr: #d8e0ec; --sc-acc: #204191; --sc-lane: #e5e8ee; }
+    .sci-card-mini.twin    { background: #f3ede8; border-color: #bba0ab; --sc-hdr: #eadbe1; --sc-acc: #7c2150; --sc-lane: #ece3e4; }
+    .sci-card-mini.razor   { background: #f4eee7; border-color: #c49c92; --sc-hdr: #eedcd5; --sc-acc: #8e2323; --sc-lane: #eee4dd; }
+    .sci-card-mini.bridge  { background: #f0eee9; border-color: #a6a1be; --sc-hdr: #e0deeb; --sc-acc: #3f348c; --sc-lane: #e7e5ec; }
+
+    [data-theme="night"] .sci-card-mini, [data-theme="dark"] .sci-card-mini {
+      background: #232730; border-color: #3a404e; color: #eceae4; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      --sc-hdr: #2c323e; --sc-acc: #5eead4; --sc-lane: #2a2f3a;
+    }
+    [data-theme="night"] .sci-card-mini.cluster, [data-theme="dark"] .sci-card-mini.cluster { --sc-hdr: #293244; --sc-acc: #93c5fd; --sc-lane: #272e3d; }
+    [data-theme="night"] .sci-card-mini.twin,    [data-theme="dark"] .sci-card-mini.twin    { --sc-hdr: #382a35; --sc-acc: #f9a8d4; --sc-lane: #312730; }
+    [data-theme="night"] .sci-card-mini.razor,   [data-theme="dark"] .sci-card-mini.razor   { --sc-hdr: #3a2929; --sc-acc: #fca5a5; --sc-lane: #332627; }
+    [data-theme="night"] .sci-card-mini.bridge,  [data-theme="dark"] .sci-card-mini.bridge  { --sc-hdr: #2e2c40; --sc-acc: #c4b5fd; --sc-lane: #2a2938; }
+
+    .sci-c-hdr {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      padding: 6px 11px; background: var(--sc-hdr);
+      border-bottom: 1px solid rgba(0,0,0,0.09);
+    }
+    .sci-c-badge {
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 5px; background: var(--sc-acc); color: #f7f4ec; white-space: nowrap;
+    }
+    [data-theme="night"] .sci-c-badge, [data-theme="dark"] .sci-c-badge { color: #14171c; }
+    .sci-c-ttl { font-size: 0.85rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .sci-c-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+
+    .sci-lane {
+      padding: 6px 9px; border-radius: 7px; background: var(--sc-lane);
+      border-left: 3px solid var(--sc-acc); font-size: 0.81rem; line-height: 1.52;
+    }
+    .sci-lane.step1 { border-left-color: #8e4717; }
+    .sci-lane.step2 { border-left-color: #204c8b; }
+    .sci-lane.step3 { border-left-color: #116352; }
+    .sci-lane.trap-lane { border-left-color: #8e2323; background: #f1e3dd; }
+    [data-theme="night"] .sci-lane.trap-lane, [data-theme="dark"] .sci-lane.trap-lane { background: #362628; border-left-color: #f87171; }
+
+    .sci-chip {
+      display: inline-block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 1px 6px; border-radius: 4px; margin-right: 6px; vertical-align: baseline;
+      background: rgba(17, 94, 88, 0.13); color: var(--sc-acc); border: 1px solid rgba(0,0,0,0.10);
+    }
+    .sci-lane.step1 .sci-chip { background: #ecdcc9; color: #7c3b10; }
+    .sci-lane.step2 .sci-chip { background: #dae3f0; color: #1d4682; }
+    .sci-lane.step3 .sci-chip { background: #d5e7df; color: #0e5848; }
+    .sci-lane.trap-lane .sci-chip { background: #efd2cd; color: #881823; }
+    [data-theme="night"] .sci-chip, [data-theme="dark"] .sci-chip { background: rgba(255,255,255,0.09); color: var(--sc-acc); border-color: rgba(255,255,255,0.14); }
+
+    .sci-tbl {
+      width: 100%; border-radius: 7px; overflow: hidden; border: 1px solid rgba(0,0,0,0.13);
+      font-size: 0.79rem; line-height: 1.46;
+    }
+    [data-theme="night"] .sci-tbl, [data-theme="dark"] .sci-tbl { border-color: #3d4352; }
+    .sci-tbl-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid rgba(0,0,0,0.08); }
+    .sci-tbl-row:last-child { border-bottom: none; }
+    .sci-tbl-row.hdr { background: var(--sc-hdr); font-weight: 800; color: var(--sc-acc); font-size: 0.76rem; }
+    .sci-tbl-row.even { background: #f4f0e6; }
+    .sci-tbl-row.odd  { background: #eae5d8; }
+    [data-theme="night"] .sci-tbl-row.even, [data-theme="dark"] .sci-tbl-row.even { background: #262a34; }
+    [data-theme="night"] .sci-tbl-row.odd,  [data-theme="dark"] .sci-tbl-row.odd  { background: #21252e; }
+    .sci-tbl-cell { padding: 5px 8px; }
+    .sci-tbl-cell:first-child { border-right: 1px solid rgba(0,0,0,0.09); }
+
+    .sci-bul { position: relative; padding-left: 12px; font-size: 0.81rem; }
+    .sci-bul::before {
+      content: ""; position: absolute; left: 2px; top: 0.56em; width: 5px; height: 5px;
+      border-radius: 50%; background: var(--sc-acc);
+    }
+    .sci-kicker { font-size: 0.78rem; font-weight: 800; color: var(--sc-acc); margin-top: 2px; }
+    .sci-trap {
+      color: #881823; font-weight: 800; background: #efd4cf;
+      padding: 0 5px; border-radius: 4px;
+    }
+    [data-theme="night"] .sci-trap, [data-theme="dark"] .sci-trap { color: #fecaca; background: rgba(220, 38, 38, 0.28); }
     .spine-veil-box {
       padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
       margin-bottom: 8px; cursor: pointer; position: relative; transition: 0.14s ease;
@@ -769,8 +842,24 @@
           <button class="z-btn" onclick="openSpineModalForCurrent()" title="Test Broken → Body → Bedside 3-Arrow Spine + Twin Hinge actively (zero Anki confetti!)">🧬 Active Spine</button>
           <button class="z-btn" onclick="openMicroTeach()" title="60-Second Car/Gym Out-Loud Teach: Explain 1 topic's 3-Arrow Spine out loud like a senior resident!">🎙️ 60s Teach</button>
           <button class="z-btn" onclick="openNightCliffhanger()" title="60-Second Nightly Sleep Primer: Preview tomorrow's first FA diagram & 1 curiosity question before 10 PM bed!">🌙 60s Cliffhanger</button>
-          <button class="z-btn" onclick="toggleDrawer('formulaBox')" title="All 1% Thinker & 1% Doctor Clinical Razors (Zero Missing)">🕵️ 1% Razors</button>
+          <button class="z-btn" onclick="toggleDrawer('formulaBox')" title="Pocket cheat-sheet of all 8 clinical & elite-thinker lenses (tap to open/hide)">🕵️ 1% Razors</button>
         </div>
+      </div>
+
+      <!-- Pocket 8-Trigger Cheat-Sheet (opens right beneath the button!) -->
+      <div id="formulaBox" class="card small" style="display:none; margin-bottom:10px; line-height:1.56; background:var(--surface-2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <strong style="color:var(--primary);">🕵️ Your 8 Pocket 1% Scientist-Doctor Lenses (Zero Need to Memorize — Glance Anytime):</strong>
+          <button class="ghost small" style="padding:2px 7px; min-height:24px;" onclick="toggleDrawer('formulaBox')">✕ Hide</button>
+        </div>
+        <div>• <strong>1) 3-Arrow Spine (1 Disease):</strong> <em>Broken → Body → Bedside + Fix</em> (≤15 words — deduce from mechanism, never memorize isolated facts).</div>
+        <div>• <strong>2) Twin Pivot Hinge (2 Look-Alikes):</strong> Ignore shared symptoms — circle the <strong>1 Flip-Word</strong> (<code>crosses midline vs doesn't</code>, <code>Spiro vs Amiloride</code>).</div>
+        <div>• <strong>3) Multi-Disease Cluster (3–7 Scattered Topics):</strong> Split with <strong>2 Yes/No Gates</strong> (<code>BP? → Aldo?</code>) + tap <code>→ p.XXX</code> teleports so distant chapters connect.</div>
+        <div>• <strong>4) Pertinent Negatives (The Missing Clue):</strong> Spot <strong>NO / NORMAL / CLEAR</strong> mismatches (<em>hypoxia + clear CXR = PE; HTN + ↑Aldo + NO edema = Conn</em>).</div>
+        <div>• <strong>5) 3s Clock/Vitals Triage &amp; 3D Neighbors:</strong> <em>Sec = vascular/elec · Hrs-Days = infx/metab · Mos = autoimm/tumor</em> + picture what gets compressed next door.</div>
+        <div>• <strong>6) Never-Never Kill-Switch &amp; Big-4 Bridge:</strong> Pause on <strong>NEVER / FIRST / BEFORE</strong> (how routine Rx kills!) &amp; check <strong>Heart · Brain · Kidney · Bone</strong>.</div>
+        <div>• <strong>7) Neuro 3-Q Wiring &amp; Behavioral Rule:</strong> Neuro = <em>1) UMN/LMN? 2) Where does it cross? 3) Which artery? (+ Rule of 4s)</em>. Behavioral = <em>Validate emotion + open Q</em>.</div>
+        <div>• <strong>8) Zero-Burnout Grit:</strong> <strong>2-Min Start</strong> + <strong>🟡 70% Clear = Move On</strong> + <strong>20m Prayer Resets</strong> + <strong>5-Day Gym</strong> + <strong>60s Car Teach</strong> + <strong>60s Sleep Cliffhanger</strong>.</div>
       </div>
 
       <!-- UP NEXT Spotlight Card -->
@@ -801,18 +890,6 @@
       <div id="anchorBox" class="card" style="display:none; margin-top:8px;">
         <div class="small muted" style="font-weight:700; margin-bottom:5px;">Today's Visual Anchors (Max 3 Arrows)</div>
         <textarea id="dayNote" placeholder="Example: 1° Hyperaldo (PAC↑, PRA↓, >20, no edema) vs SAME/Licorice (PAC↓, PRA↓)..."></textarea>
-      </div>
-
-      <div id="formulaBox" class="card small" style="display:none; margin-top:8px; line-height:1.58;">
-        <strong style="color:var(--primary); display:block; margin-bottom:5px;">🕵️ Zero-Missing 1% Scientist-Doctor &amp; Elite Thinker Razors:</strong>
-        <div>• <strong>1) 3-Arrow Spine (1 Disease):</strong> Ask <em>"Broken → Body → Bedside + Fix?"</em> (≤15 words — deduce from physics/trunk, never memorize leaves).</div>
-        <div>• <strong>2) Twin Pivot Hinge (2 Look-Alikes):</strong> Ignore shared symptoms — circle the <strong>1 Flip-Word</strong> (<code>2d vs 2wk</code>, <code>crosses midline vs doesn't</code>, <code>Spiro vs Amiloride</code>).</div>
-        <div>• <strong>3) Multi-Disease Cluster (3–7 Scattered Topics):</strong> Split with <strong>2 Yes/No Gates</strong> (e.g., <code>BP? → Aldo?</code>) + tap <code>→ p.XXX</code> teleports so overlapping facts never blur.</div>
-        <div>• <strong>4) Pertinent Negatives (Inversion):</strong> Circle <strong>NO / NORMAL / CLEAR</strong> — mismatch between sick vitals &amp; clean exam IS the diagnosis (<em>hypoxia + clear CXR = PE; soft belly + 10/10 pain = mesenteric ischemia</em>).</div>
-        <div>• <strong>5) 3s Triage &amp; 3D Dominoes:</strong> Check <strong>Age + Vitals + Clock</strong> (<em>Sec = vascular/elec · Hrs-Days = infx/metab · Mos = autoimm/cancer</em>) + picture what backs up behind, starves ahead, or gets crushed next door.</div>
-        <div>• <strong>6) Kill-Switch &amp; Big-4 Bridge:</strong> Pause on <strong>NEVER / FIRST / BEFORE</strong> (how routine Rx kills!) &amp; check which of <strong>Heart · Brain · Kidney · Bone</strong> reacts first.</div>
-        <div>• <strong>7) Neuro 3-Q Detective &amp; Behavioral Rule:</strong> Neuro = <em>1) UMN vs LMN? 2) Where does wire cross? 3) Which artery? (+ Rule of 4s)</em>. Behavioral = <em>Acknowledge emotion first + open-ended Q + never turf patient</em>.</div>
-        <div>• <strong>8) Frictionless Grit at 32:</strong> <strong>2-Min Ignition</strong> + <strong>10m Never-Zero Floor</strong> + <strong>20m Prayer Resets</strong> + <strong>5-Day Gym BDNF</strong> + <strong>60s Car Micro-Teach</strong> + <strong>60s Bedtime Cliffhanger</strong>.</div>
       </div>
     </section>
 
@@ -3348,6 +3425,9 @@
     let atlasOpenSubs = new Set(); // e.g. 'endo:2'
     let atlasOpenNotesTopics = new Set();
     let atlasOpenNotesVids = new Set();
+    let atlasOpenSciGroups = new Set();
+    let atlasSciGroupBy = 'topic'; // 'topic' (BnB folders) | 'chapter' (FA chapters)
+    let atlasOpenUwChs = new Set();
     let atlasNotes = { bnbPages: [], uwPages: [], sciPages: [], uwCount: 0, sciCount: 0, bnbTree: [], videoSpines: {}, pages: {} };
 
     function escHtml(s) {
@@ -3355,8 +3435,11 @@
     }
 
     function formatRichSciLine(rawLine, fromFaPage) {
-      let h = escHtml(rawLine);
-      h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      let h = escHtml(String(rawLine == null ? '' : rawLine).replace(/`/g, ''));
+      h = h.replace(/\*\*([^*]+)\*\*/g, (m, inner) => {
+        const withTraps = inner.replace(/!!([^!]+)!!/g, '<span class="sci-trap">$1</span>');
+        return `<strong>${withTraps}</strong>`;
+      });
       h = h.replace(/!!([^!]+)!!/g, '<span class="sci-trap">$1</span>');
       h = h.replace(/→\s*(?:FA\s*)?p\.?\s*(\d{1,3})/gi, (m, pgStr) => {
         const tp = Number(pgStr);
@@ -3366,6 +3449,59 @@
         return m;
       });
       return h;
+    }
+
+    function renderSciCardHtml(sc, faPage) {
+      const ty = sc.ty || 'spine';
+      const badgeMap = { spine:'3-ARROW SPINE', cluster:'CLUSTER MAP', twin:'TWIN HINGE', razor:'1% RAZOR', bridge:'STEP 2 BRIDGE' };
+      const rawLines = sc.l || [];
+      const blocks = [];
+      let i = 0;
+      while (i < rawLines.length) {
+        const raw = String(rawLines[i] || '');
+        const s = raw.trim();
+        if (!s || s === '---') { i++; continue; }
+        if (s.startsWith('|') && s.slice(1).includes('|')) {
+          const rows = [];
+          while (i < rawLines.length && String(rawLines[i] || '').trim().startsWith('|')) {
+            const cells = String(rawLines[i]).trim().replace(/^\||\|$/g, '').split('|').map(c => formatRichSciLine(c.trim(), faPage));
+            if (cells.length >= 2) rows.push([cells[0], cells[1]]);
+            i++;
+          }
+          if (rows.length) {
+            const tHtml = rows.map((r, rIdx) => {
+              const cls = rIdx === 0 ? 'hdr' : (rIdx % 2 === 1 ? 'even' : 'odd');
+              return `<div class="sci-tbl-row ${cls}"><div class="sci-tbl-cell">${r[0]}</div><div class="sci-tbl-cell">${r[1]}</div></div>`;
+            }).join('');
+            blocks.push(`<div class="sci-tbl">${tHtml}</div>`);
+          }
+          continue;
+        }
+        const mStep = s.match(/^[•\-]?\s*\*\*([1-4])\)\s*([^:*]{2,28}):?\*\*\s*(.*)$/);
+        if (mStep) {
+          const num = mStep[1], lbl = mStep[2].trim(), rest = mStep[3].trim();
+          blocks.push(`<div class="sci-lane step${num}"><span class="sci-chip">${escHtml(num + ' · ' + lbl)}</span>${formatRichSciLine(rest, faPage)}</div>`);
+          i++; continue;
+        }
+        const mLead = s.match(/^[•\-]\s*\*\*([^:*]{2,44}):\*\*\s*(.*)$/);
+        if (mLead) {
+          const lbl = mLead[1].replace(/`/g, '').trim(), rest = mLead[2].trim();
+          if (!rest) {
+            blocks.push(`<div class="sci-kicker">${escHtml(lbl)}</div>`);
+          } else {
+            const isTrap = /trap|kill|never|warning|danger/i.test(lbl);
+            blocks.push(`<div class="sci-lane${isTrap ? ' trap-lane' : ''}"><span class="sci-chip">${escHtml(lbl)}</span>${formatRichSciLine(rest, faPage)}</div>`);
+          }
+          i++; continue;
+        }
+        const cleanBul = s.replace(/^[•\-]\s*/, '');
+        blocks.push(`<div class="sci-bul">${formatRichSciLine(cleanBul, faPage)}</div>`);
+        i++;
+      }
+      return `<div class="sci-card-mini ${escHtml(ty)}">
+        <div class="sci-c-hdr"><span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>
+        <div class="sci-c-body">${blocks.join('')}</div>
+      </div>`;
     }
 
     function teleportToFaPage(targetPage, fromPage) {
@@ -3550,10 +3686,17 @@
       left.innerHTML = (hasDetails ? `<span class="at-caret">▸</span>` : `<span class="at-bm-dot ${dotCls}"></span>`)
         + `<span class="at-bm-ttl">${escHtml(opts.title)}</span>`;
 
-      // Clicking the row toggles details if any exist, otherwise jumps straight to FA Book!
+      // Clicking the row toggles details cleanly (accordion mode inside opts.accordionBox so screen stays compact!)
       left.onclick = () => {
-        if (hasDetails) wrap.classList.toggle('open');
-        else openAtlasPage(p, opts.chips || [p], opts.title);
+        if (hasDetails) {
+          const willOpen = !wrap.classList.contains('open');
+          if (willOpen && opts.accordionBox) {
+            opts.accordionBox.querySelectorAll('.at-bm.open').forEach(el => { if (el !== wrap) el.classList.remove('open'); });
+          }
+          wrap.classList.toggle('open', willOpen);
+        } else {
+          openAtlasPage(p, opts.chips || [p], opts.title);
+        }
       };
 
       const right = document.createElement('div');
@@ -3625,19 +3768,8 @@
           dHtml += `<div class="at-d-line"><span class="at-d-lbl at-d-board">💎 Pearl</span><span class="at-d-txt">${boardOnly.map(c => escHtml(c.t)).join(sep)}</span></div>`;
         }
         if (sciCards.length) {
-          const tagLabels = { spine:'3-ARROW SPINE', cluster:'CLUSTER + TELEPORT', twin:'TWIN HINGE + 3D', razor:'NEGATIVE + KILL-TRAP', bridge:'1% WARD + STEP 2' };
-          const cardsHtml = sciCards.map(sc => {
-            const linesHtml = (sc.l || []).filter(ln => ln.trim() !== '---').map(ln => {
-              const s = ln.trim();
-              if (s.startsWith('|')) {
-                const cells = s.replace(/^\||\|$/g, '').split('|').map(x => formatRichSciLine(x.trim(), p));
-                return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px 5px;background:var(--surface-2);border-radius:4px;margin:2px 0;font-size:0.77rem;"><div>${cells[0]||''}</div><div>${cells[1]||''}</div></div>`;
-              }
-              return `<div>${formatRichSciLine(s, p)}</div>`;
-            }).join('');
-            return `<div class="sci-card-mini ${escHtml(sc.ty||'spine')}"><div style="font-weight:800;font-size:0.78rem;margin-bottom:2px;"><span class="at-m at-m-sci" style="margin-right:5px;">${escHtml(tagLabels[sc.ty]||'1% SPINE')}</span>${formatRichSciLine(sc.t, p)}</div>${linesHtml}</div>`;
-          }).join('');
-          dHtml += `<div class="at-d-line" style="align-items:flex-start;"><span class="at-d-lbl at-d-sci">🧬 1% Spine</span><div class="at-d-txt">${cardsHtml}</div></div>`;
+          const cardsHtml = `<div class="sci-cards-stack">${sciCards.map(sc => renderSciCardHtml(sc, p)).join('')}</div>`;
+          dHtml += `<div class="at-d-line" style="align-items:flex-start;"><span class="at-d-lbl at-d-sci" style="margin-top:3px;">🧬 1% Spine</span><div class="at-d-txt" style="width:100%;">${cardsHtml}</div></div>`;
         }
         if (uwCards.length) {
           const uParts = uwCards.map(u => `${u.flag ? '<span class="at-d-flag">🚩 </span>' : ''}${u.qid ? `<strong>Q${escHtml(u.qid)}</strong> ` : ''}${escHtml(u.t)}`).join(sep);
@@ -3934,44 +4066,156 @@
         return;
       }
 
-      // --- VIEW 1B: 🧬 1% SCIENTIST SPINES, CLUSTERS & TELEPORTS ---
+      // --- VIEW 1B: 🧬 1% SCIENTIST SPINES, CLUSTERS & TELEPORTS (Compact Collapsed 1-Screen Tree!) ---
       if (atlasFilter === 'sci') {
         const sciPages = (atlasNotes.sciPages || []).slice().sort((a, b) => a - b);
         if (!sciPages.length) {
           wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No Column 4 Scientist Spines loaded yet.</div>`;
           return;
         }
+        const sciSet = new Set(sciPages);
+        const groups = [];
+        const covered = new Set();
+
+        if (atlasSciGroupBy === 'topic' && (atlasNotes.bnbTree || []).length) {
+          (atlasNotes.bnbTree || []).forEach(sysObj => {
+            (sysObj.topics || []).forEach(topic => {
+              const tPages = (topic.pages || []).filter(p => sciSet.has(p));
+              if (tPages.length) {
+                tPages.forEach(p => covered.add(p));
+                groups.push({
+                  key: `top:${topic.key || topic.name}`,
+                  title: `${sysObj.sys} › ${topic.name}`,
+                  color: '#115e58',
+                  pages: tPages
+                });
+              }
+            });
+          });
+          // Any remaining sciPages not inside bnbTree yet
+          const extraByCh = new Map();
+          sciPages.forEach(p => {
+            if (covered.has(p)) return;
+            const ch = findChapterForPage(p);
+            if (!extraByCh.has(ch.id)) extraByCh.set(ch.id, { ch, pages: [] });
+            extraByCh.get(ch.id).pages.push(p);
+          });
+          extraByCh.forEach(({ ch, pages }) => groups.push({ key: `ch:${ch.id}`, title: ch.n, color: ch.c, pages }));
+        } else {
+          const byChSub = new Map();
+          sciPages.forEach(p => {
+            const ch = findChapterForPage(p);
+            const meta = ATLAS_PAGE_META[p];
+            const sub = meta ? meta.subName : 'Pages';
+            const gk = `cs:${ch.id}:${sub}`;
+            if (!byChSub.has(gk)) byChSub.set(gk, { key: gk, title: `${ch.n} › ${sub}`, color: ch.c, pages: [] });
+            byChSub.get(gk).pages.push(p);
+          });
+          byChSub.forEach(g => groups.push(g));
+        }
+
+        const filteredGroups = [];
         let shownPages = 0, shownCards = 0;
+        const uniqMatchedPages = new Set();
+        groups.forEach(g => {
+          const matchedPages = g.pages.filter(p => {
+            if (!q) return true;
+            const meta = ATLAS_PAGE_META[p];
+            return matchesAtlasSearch(q, p, meta ? meta.titles.join(' ') : '', g.title, g.title, meta ? meta.subName : '');
+          });
+          if (!matchedPages.length) return;
+          filteredGroups.push({ ...g, pages: matchedPages });
+          matchedPages.forEach(p => {
+            if (!uniqMatchedPages.has(p)) {
+              uniqMatchedPages.add(p);
+              shownPages++;
+              shownCards += (getPageNotes(p).sci || []).length;
+            }
+          });
+        });
+
+        if (!filteredGroups.length) {
+          wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No 1% Spines match "<strong>${escHtml(rawQ)}</strong>".</div>`;
+          return;
+        }
+
+        const allGroupsOpen = filteredGroups.every(g => atlasOpenSciGroups.has(g.key));
         const box = document.createElement('div');
         box.className = 'at-tree';
-        const byCh = new Map();
-        sciPages.forEach(p => {
-          const cards = (getPageNotes(p).sci || []);
-          const meta = ATLAS_PAGE_META[p];
-          const ch = findChapterForPage(p);
-          if (q && !matchesAtlasSearch(q, p, meta ? meta.titles.join(' ') : '', '', ch ? ch.n : '', meta ? meta.subName : '')) return;
-          if (!byCh.has(ch.id)) byCh.set(ch.id, { ch, pages: [] });
-          byCh.get(ch.id).pages.push(p);
-          shownPages++;
-          shownCards += cards.length;
-        });
-        byCh.forEach(({ ch, pages }) => {
+
+        const head = document.createElement('div');
+        head.className = 'at-tree-head';
+        head.innerHTML = `<div class="at-tree-title" style="font-size:0.81rem;">
+            <span>🧬 1% Scientist Spine Index</span>
+            <span class="at-sub-cnt">${shownPages} pp · ${shownCards} cards</span>
+          </div>
+          <div class="at-tree-acts">
+            <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.71rem;" id="sciGrpModeBtn">${atlasSciGroupBy === 'topic' ? '📁 By Study Topic' : '📚 By FA Section'}</button>
+            <button class="ghost small" style="padding:2px 8px; min-height:24px; font-size:0.72rem;" id="sciExpToggleBtn">${allGroupsOpen ? 'Collapse All' : 'Expand Topics'}</button>
+          </div>`;
+        head.querySelector('#sciGrpModeBtn').onclick = () => {
+          atlasSciGroupBy = (atlasSciGroupBy === 'topic') ? 'chapter' : 'topic';
+          atlasOpenSciGroups = new Set();
+          renderAtlas();
+        };
+        head.querySelector('#sciExpToggleBtn').onclick = () => {
+          if (allGroupsOpen) atlasOpenSciGroups = new Set();
+          else filteredGroups.forEach(g => atlasOpenSciGroups.add(g.key));
+          renderAtlas();
+        };
+        box.appendChild(head);
+
+        filteredGroups.forEach(g => {
+          const isOpen = !!q || atlasOpenSciGroups.has(g.key);
+          const gCardCnt = g.pages.reduce((s, p) => s + (getPageNotes(p).sci || []).length, 0);
           const sRow = document.createElement('div');
-          sRow.className = 'at-sub-row open';
-          sRow.style.borderLeft = `3px solid ${ch.c}`;
-          sRow.innerHTML = `<div class="at-sub-left"><span class="at-caret">▸</span><span class="at-sub-name">${escHtml(ch.n)}</span><span class="at-sub-cnt">${pages.length} pp</span></div><span class="at-m at-m-sci">🧬 ${pages.length}</span>`;
+          sRow.className = 'at-sub-row' + (isOpen ? ' open' : '');
+          sRow.style.borderLeft = `3px solid ${g.color}`;
+          sRow.innerHTML = `<div class="at-sub-left">
+              <span class="at-caret">▸</span>
+              <span class="at-sub-name">${escHtml(g.title)}</span>
+              <span class="at-sub-cnt">${g.pages.length} pp</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <span class="at-m at-m-sci">🧬 ${gCardCnt}</span>
+              <button class="at-pg-btn" onclick="event.stopPropagation(); openAtlasPage(${g.pages[0]}, [${g.pages.join(',')}], '${escHtml(g.title)}')">p.${g.pages[0]}</button>
+            </div>`;
           const sBody = document.createElement('div');
-          sBody.className = 'at-sub-body open';
-          pages.forEach(p => {
-            const meta = ATLAS_PAGE_META[p];
-            sBody.appendChild(buildBookmarkRow({ p, title: meta ? meta.titles[0] : `FA p.${p}`, subline: meta ? meta.subName : '', chips: pages, autoExpand: true }));
-          });
-          sRow.onclick = () => { const w = !sBody.classList.contains('open'); sRow.classList.toggle('open', w); sBody.classList.toggle('open', w); };
+          sBody.className = 'at-sub-body' + (isOpen ? ' open' : '');
+
+          function fillGroupPages() {
+            if (sBody.dataset.built) return;
+            sBody.dataset.built = '1';
+            g.pages.forEach(p => {
+              const meta = ATLAS_PAGE_META[p];
+              const scList = (getPageNotes(p).sci || []);
+              const cardPreview = scList.map(c => c.t).slice(0, 2).join(' · ');
+              const ttl = meta ? meta.titles[0] : `FA p.${p}`;
+              const titleMatches = q && ttl.toLowerCase().includes(q);
+              sBody.appendChild(buildBookmarkRow({
+                p,
+                title: `${ttl}${cardPreview ? ' — ' + cardPreview : ''}`,
+                subline: meta ? meta.subName : '',
+                chips: g.pages,
+                accordionBox: sBody,
+                autoExpand: !!(q && !titleMatches && g.pages.length <= 4)
+              }));
+            });
+          }
+          if (isOpen) fillGroupPages();
+
+          sRow.onclick = () => {
+            const w = !sBody.classList.contains('open');
+            if (w) { atlasOpenSciGroups.add(g.key); fillGroupPages(); } else atlasOpenSciGroups.delete(g.key);
+            sRow.classList.toggle('open', w);
+            sBody.classList.toggle('open', w);
+          };
           box.appendChild(sRow);
           box.appendChild(sBody);
         });
-        wrap.appendChild(byCh.size ? box : Object.assign(document.createElement('div'), { className:'card small muted', textContent:`No 1% Spines match "${rawQ}".` }));
-        if (sumEl) sumEl.textContent = `🧬 1% Scientist Column 4 · ${shownCards} synthesis cards across ${shownPages} FA pages · tap any → p.XXX pill to teleport!`;
+
+        wrap.appendChild(box);
+        if (sumEl) sumEl.textContent = `🧬 1% Scientist Index · tap a topic folder → tap any 1-line page to read its cards (or p.XXX for 4-Col FA Book)`;
         return;
       }
 
@@ -4005,16 +4249,21 @@
         });
         byCh.forEach(({ ch, rows }) => {
           const chPages = rows.map(r => r.p);
+          const isOpen = !!q || byCh.size <= 2 || atlasOpenUwChs.has(ch.id);
           const sRow = document.createElement('div');
-          sRow.className = 'at-sub-row open';
+          sRow.className = 'at-sub-row' + (isOpen ? ' open' : '');
           sRow.innerHTML = `<div class="at-sub-left"><span class="at-caret">▸</span><span class="at-sub-name">${escHtml(ch.n)}</span><span class="at-sub-cnt">${rows.length} pp</span></div><span class="at-m at-m-uw">📝${rows.reduce((s,r)=>s+r.cards.length,0)}</span>`;
           const sBody = document.createElement('div');
-          sBody.className = 'at-sub-body open';
+          sBody.className = 'at-sub-body' + (isOpen ? ' open' : '');
           rows.forEach(({ p }) => {
             const meta = ATLAS_PAGE_META[p];
-            sBody.appendChild(buildBookmarkRow({ p, title: meta ? meta.titles[0] : `FA p.${p}`, subline: meta ? meta.subName : '', chips: chPages, autoExpand: true }));
+            sBody.appendChild(buildBookmarkRow({ p, title: meta ? meta.titles[0] : `FA p.${p}`, subline: meta ? meta.subName : '', chips: chPages, accordionBox: sBody, autoExpand: !!q }));
           });
-          sRow.onclick = () => { const w = !sBody.classList.contains('open'); sRow.classList.toggle('open', w); sBody.classList.toggle('open', w); };
+          sRow.onclick = () => {
+            const w = !sBody.classList.contains('open');
+            if (w) atlasOpenUwChs.add(ch.id); else atlasOpenUwChs.delete(ch.id);
+            sRow.classList.toggle('open', w); sBody.classList.toggle('open', w);
+          };
           box.appendChild(sRow);
           box.appendChild(sBody);
         });
