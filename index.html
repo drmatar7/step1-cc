@@ -2139,13 +2139,13 @@
         const iso = addISO(liveAnchorISO, liveOffset++);
         const dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
 
-        // 3-Day Endocrinology Sprint (Dec 19–21): balanced Thyroid+Adrenals (244m) → Pancreas+Repro 1-4 (221m) → Repro 5-7+Other (205m)
+        // 3-Day Endocrinology Sprint (Dec 19–21): Today capped at 188m raw (v1..v8 = finishes 11:45 PM @ 2.0x, ZERO midnight overflow!)
         let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
         if (isEndo) {
           const nextId = queues[0].vids[0]?.id || '';
-          if (nextId === 'v1' || iso === '2026-12-19') targetMin = 244;       // Day 1: 100% Thyroid + 100% Adrenals (v1..v11, 244m raw)
-          else if (iso === '2026-12-20') targetMin = 221;                    // Day 2: 100% Pancreas + Repro 1–4 (v12..v21, 221m raw)
-          else if (iso === '2026-12-21') targetMin = 215;                    // Day 3: Repro 5–7 + 100% Other Topics (v22..v30, 205m raw)
+          if (nextId === 'v1' || iso === '2026-12-19') targetMin = 188;       // Day 1 (4:30 PM–12:00 AM): v1..v8 (188m raw → 11:45 PM @ 2.0x!)
+          else if (iso === '2026-12-20') targetMin = 240;                    // Day 2 (7:30 AM–5:00 PM): v9..v19 (240m raw)
+          else if (iso === '2026-12-21') targetMin = 250;                    // Day 3 (7:30 AM–5:00 PM): v20..v30 (242m raw → 30/30 Endo done!)
           else if (isSweet) targetMin = isWork ? 120 : (isFri ? 135 : 225);
         }
 
