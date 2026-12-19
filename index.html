@@ -493,6 +493,37 @@
     }
     .fa-note-pin:hover { border-color: var(--primary); }
 
+    /* FA PAGE REAL INLINE TEXT EDITOR (NOT A PICTURE — 2-WAY SYNCED) */
+    .fa-text-editor {
+      display: none; padding: 14px 16px; background: var(--bg);
+      max-height: calc(100vh - 205px); min-height: 430px; overflow-y: auto;
+    }
+    .fa-text-editor.show { display: block; }
+    .fte-head {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .fte-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 9px; box-shadow: var(--card-shadow);
+    }
+    .fte-col-tag {
+      display: inline-block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em;
+      padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
+    }
+    .fte-col-bnb { background: rgba(245,158,11,0.16); color: #b45309; }
+    .fte-col-uw  { background: rgba(59,130,246,0.15); color: #1d4ed8; }
+    .fte-col-sci { background: rgba(15,110,110,0.15); color: #0f6e6e; }
+    .fte-title-inp {
+      width: 100%; font-weight: 800; font-size: 0.86rem; margin: 6px 0 5px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px;
+    }
+    .fte-body-inp {
+      width: 100%; min-height: 78px; font-family: inherit; font-size: 0.8rem; line-height: 1.48;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; resize: vertical;
+    }
+
     /* SCROLL-KILLER EXCLUSION MCQ DRILL MODAL */
     .drill-box { max-width: 560px; }
     .drill-scopes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
@@ -1041,7 +1072,8 @@
             <button id="zUw" class="z-btn" onclick="setReaderZoom('uw')">UW</button>
             <button id="zSci" class="z-btn" onclick="setReaderZoom('sci')" title="Zoom to Column 4: 1% Scientist Spine & Cluster Map">1%</button>
             <button id="veilBtn" class="z-btn" onclick="cycleFaVeil()" title="Cover margin/page to test recognition — tap veil to peek!">👁 Veil</button>
-            <button id="faEditBtn" class="z-btn" onclick="toggleFaEditMode()" title="Highlight, draw, or add sticky notes on this FA page (2-way synced!)">✏️ Edit</button>
+            <button id="faEditBtn" class="z-btn" onclick="toggleFaEditMode()" title="Highlight, draw, or add sticky notes on the page image">✏️ Draw</button>
+            <button id="faTextBtn" class="z-btn" onclick="toggleFaTextMode()" title="Edit the actual text & cards on this FA page directly (2-way synced!)">📝 Text</button>
             <button class="z-btn" onclick="nudgeReaderZoom(-0.2)">−</button>
             <button class="z-btn" onclick="nudgeReaderZoom(0.2)">+</button>
             
@@ -1079,6 +1111,7 @@
             Tap any <strong>⭐ FA</strong> pill in Study or choose an annotated page below.
           </div>
         </div>
+        <div id="faTextEditor" class="fa-text-editor"></div>
       </div>
 
       <div class="card" style="margin-top:10px;">
@@ -1730,7 +1763,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, faEdits:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, faEdits:{}, faTextEdits:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -1793,6 +1826,14 @@
         const tk = 'fe:' + k;
         if ((rTs[tk] || 1) > (lTs[tk] || 0)) {
           if (val) state.faEdits[k] = val; else delete state.faEdits[k];
+          lTs[tk] = rTs[tk] || 1; changed = true;
+        }
+      });
+      if (!state.faTextEdits) state.faTextEdits = {};
+      Object.entries(rem.faTextEdits || {}).forEach(([k, val]) => {
+        const tk = 'ft:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) {
+          if (val) state.faTextEdits[k] = val; else delete state.faTextEdits[k];
           lTs[tk] = rTs[tk] || 1; changed = true;
         }
       });
@@ -2484,6 +2525,7 @@
       } else chipBar.classList.remove('show');
 
       const img = document.getElementById('faPageImg'), canvas = document.getElementById('pdfCanvas'), msg = document.getElementById('readerMsg');
+      if (faTextMode) renderFaTextEditor();
       img.style.display = 'none'; canvas.style.display = 'none';
       msg.style.display = 'block'; msg.textContent = `Loading FA p.${readerFaPage}...`;
 
@@ -2970,6 +3012,160 @@
       cvs.addEventListener('pointerup', finishStroke);
       cvs.addEventListener('pointercancel', finishStroke);
     })();
+
+    // --- FA PAGE REAL INLINE TEXT EDITOR (NOT A PICTURE — 2-WAY SYNCED) ---
+    let faTextMode = false;
+    function getEditablePageData(p) {
+      const key = String(p || readerFaPage);
+      const custom = state.faTextEdits && state.faTextEdits[key];
+      if (custom) return JSON.parse(JSON.stringify(custom));
+      const base = (atlasNotes.pages && atlasNotes.pages[key]) || {};
+      return {
+        customText: '',
+        bnb: JSON.parse(JSON.stringify(base.bnb || [])),
+        uw:  JSON.parse(JSON.stringify(base.uw  || [])),
+        sci: JSON.parse(JSON.stringify(base.sci || []))
+      };
+    }
+    function saveEditablePageData(p, data) {
+      if (!state.faTextEdits) state.faTextEdits = {};
+      const key = String(p || readerFaPage);
+      state.faTextEdits[key] = data;
+      touchKey('ft:' + key);
+      save();
+      if (typeof renderAtlas === 'function') renderAtlas();
+    }
+    function toggleFaTextMode(force) {
+      faTextMode = (typeof force === 'boolean') ? force : !faTextMode;
+      const ed = document.getElementById('faTextEditor');
+      const st = document.getElementById('readerStage');
+      const btn = document.getElementById('faTextBtn');
+      if (btn) btn.classList.toggle('active', faTextMode);
+      if (ed) ed.classList.toggle('show', faTextMode);
+      if (st) st.style.display = faTextMode ? 'none' : 'flex';
+      if (faTextMode) {
+        if (faEditMode) toggleFaEditMode(false);
+        renderFaTextEditor();
+      }
+    }
+    function renderFaTextEditor() {
+      const ed = document.getElementById('faTextEditor');
+      if (!ed) return;
+      const p = readerFaPage;
+      const data = getEditablePageData(p);
+      ed.innerHTML = '';
+
+      const hdr = document.createElement('div');
+      hdr.className = 'fte-head';
+      hdr.innerHTML = `
+        <div>
+          <strong style="font-size:0.9rem;">📝 Editable Text — FA p.${p}</strong>
+          <span class="small muted" style="margin-left:6px;">Auto-saves &amp; syncs across all devices</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="z-btn" onclick="addFaTextCard('bnb')">+ BnB Card</button>
+          <button class="z-btn" onclick="addFaTextCard('uw')">+ UWorld Card</button>
+          <button class="z-btn" onclick="addFaTextCard('sci')">+ 1% Spine</button>
+          <button class="z-btn" onclick="resetFaTextPage()">↺ Reset</button>
+          <button class="primary" style="padding:4px 10px; min-height:28px; font-size:0.75rem;" onclick="toggleFaTextMode(false)">🖼️ Picture View</button>
+        </div>
+      `;
+      ed.appendChild(hdr);
+
+      const myBox = document.createElement('div');
+      myBox.className = 'fte-card';
+      myBox.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="fte-col-tag fte-col-sci">MY FA p.${p} TEXT / SUMMARY</span><span class="small muted">Edit directly</span></div>`;
+      const myTa = document.createElement('textarea');
+      myTa.className = 'fte-body-inp';
+      myTa.style.marginTop = '6px';
+      myTa.placeholder = `Type or paste your own editable notes / key lines for FA p.${p}...`;
+      myTa.value = data.customText || '';
+      myTa.oninput = () => {
+        const cur = getEditablePageData(p);
+        cur.customText = myTa.value;
+        saveEditablePageData(p, cur);
+      };
+      myBox.appendChild(myTa);
+      ed.appendChild(myBox);
+
+      const cols = [
+        { key:'bnb', label:'Col 2 · BnB + Board Pearl', cls:'fte-col-bnb' },
+        { key:'uw',  label:'Col 3 · UWorld Pearl',      cls:'fte-col-uw' },
+        { key:'sci', label:'Col 4 · 1% Scientist Spine', cls:'fte-col-sci' }
+      ];
+      let totalCards = 0;
+      cols.forEach(col => {
+        (data[col.key] || []).forEach((card, idx) => {
+          totalCards++;
+          const box = document.createElement('div');
+          box.className = 'fte-card';
+          const top = document.createElement('div');
+          top.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:6px;';
+          top.innerHTML = `<span class="fte-col-tag ${col.cls}">${col.label}${card.ty ? ' · ' + escapeHtml(String(card.ty).toUpperCase()) : ''}</span>`;
+          const delBtn = document.createElement('button');
+          delBtn.className = 'ghost';
+          delBtn.style.cssText = 'padding:2px 7px; min-height:24px; font-size:0.72rem; color:var(--rose);';
+          delBtn.textContent = '✕ Delete';
+          delBtn.onclick = () => {
+            const cur = getEditablePageData(p);
+            cur[col.key].splice(idx, 1);
+            saveEditablePageData(p, cur);
+            renderFaTextEditor();
+          };
+          top.appendChild(delBtn);
+          box.appendChild(top);
+
+          const tInp = document.createElement('input');
+          tInp.type = 'text';
+          tInp.className = 'fte-title-inp';
+          tInp.value = card.t || '';
+          tInp.placeholder = 'Card title...';
+          tInp.oninput = () => {
+            const cur = getEditablePageData(p);
+            if (cur[col.key][idx]) cur[col.key][idx].t = tInp.value;
+            saveEditablePageData(p, cur);
+          };
+          box.appendChild(tInp);
+
+          const bInp = document.createElement('textarea');
+          bInp.className = 'fte-body-inp';
+          bInp.value = Array.isArray(card.l) ? card.l.join('\n') : (card.l || '');
+          bInp.placeholder = 'Card text lines...';
+          bInp.oninput = () => {
+            const cur = getEditablePageData(p);
+            if (cur[col.key][idx]) cur[col.key][idx].l = bInp.value.split('\n');
+            saveEditablePageData(p, cur);
+          };
+          box.appendChild(bInp);
+          ed.appendChild(box);
+        });
+      });
+      if (totalCards === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'small muted';
+        empty.style.padding = '8px 2px';
+        empty.textContent = `No pre-annotated margin cards on FA p.${p} yet — use "+ BnB Card", "+ UWorld Card", or "+ 1% Spine" above to add editable text cards!`;
+        ed.appendChild(empty);
+      }
+    }
+    function addFaTextCard(colKey) {
+      const p = readerFaPage;
+      const cur = getEditablePageData(p);
+      const ty = colKey === 'bnb' ? 'bnb' : (colKey === 'uw' ? 'uw' : 'spine');
+      cur[colKey].unshift({ ty, t: 'New Note', l: ['• '] });
+      saveEditablePageData(p, cur);
+      renderFaTextEditor();
+    }
+    function resetFaTextPage() {
+      const p = String(readerFaPage);
+      if (!confirm(`Reset FA p.${p} text back to the original annotations?`)) return;
+      if (state.faTextEdits) delete state.faTextEdits[p];
+      touchKey('ft:' + p);
+      save();
+      renderFaTextEditor();
+      if (typeof renderAtlas === 'function') renderAtlas();
+      showToast(`Reset FA p.${p} text`);
+    }
 
     // --- SCROLL-KILLER 60s EXCLUSION MCQ DRILL ENGINE ---
     let drillQueue = [], drillIdx = 0, drillScope = 'smart', drillAnswered = false, drillStreak = 0, drillStruck = new Set();
@@ -4421,7 +4617,9 @@
     }
 
     function getPageNotes(p) {
-      return (atlasNotes.pages && atlasNotes.pages[String(p)]) || {};
+      const key = String(p);
+      if (state.faTextEdits && state.faTextEdits[key]) return state.faTextEdits[key];
+      return (atlasNotes.pages && atlasNotes.pages[key]) || {};
     }
 
     function buildPageChipsAround(p, subPages) {
