@@ -508,21 +508,26 @@
     .flc-col:last-child { border-right: none; background: #e9e3d6; }
     .flc-hdr {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
-      padding: 3px 5px; border-radius: 5px; flex-shrink: 0;
+      font-size: 0.65rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 4px 8px; border-radius: 6px; flex-shrink: 0; color: #f6f3eb;
     }
-    .flc-hdr-bnb { background: rgba(245,158,11,0.16); color: #92400e; }
-    .flc-hdr-uw  { background: rgba(37,99,235,0.14); color: #1e40af; }
-    .flc-hdr-sci { background: rgba(15,110,110,0.15); color: #0f6e6e; }
+    .flc-hdr-bnb { background: #9a5206; }
+    .flc-hdr-uw  { background: #0d685e; }
+    .flc-hdr-sci { background: #184e57; }
     .flc-add {
-      border: 1px solid currentColor; background: transparent; color: inherit;
-      font-size: 0.66rem; font-weight: 800; padding: 1px 6px; min-height: 18px; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.14); color: #fff;
+      font-size: 0.64rem; font-weight: 800; padding: 1px 6px; min-height: 18px; border-radius: 999px; cursor: pointer;
     }
     .flc-card {
       position: relative; border-radius: 7px; cursor: text; transition: box-shadow 0.12s ease;
     }
     .flc-card:hover { box-shadow: 0 0 0 2px #0f6e6e; }
-    .flc-card .sci-card-mini { margin: 0; }
+    .flc-card .sci-card-mini { margin: 0; border-radius: 7px; font-size: 0.68rem; line-height: 1.36; }
+    .flc-card .sci-c-hdr { padding: 4px 7px; gap: 5px; }
+    .flc-card .sci-c-ttl { font-size: 0.70rem; }
+    .flc-card .sci-c-badge { font-size: 0.56rem; padding: 1px 5px; }
+    .flc-card .sci-c-body { padding: 5px 7px 6px; }
+    .flc-card.readonly:hover { box-shadow: none; }
     .flc-card.editing { border: 2px solid #0f6e6e; background: #fffefb; padding: 6px 7px; box-shadow: 0 2px 8px rgba(15,110,110,0.2); }
     .flc-card-t { font-weight: 800; font-size: 0.75rem; margin-bottom: 3px; color: #1c1b18; padding-right: 18px; }
     .flc-card-b { font-size: 0.71rem; line-height: 1.38; white-space: pre-wrap; color: #2d2a24; }
@@ -3117,9 +3122,12 @@
         colEl.appendChild(hdr);
 
         (data[col.key] || []).forEach((card, idx) => {
+          const bodyStr = Array.isArray(card.l) ? card.l.join('') : String(card.l || '');
+          const isEmptyNew = card.t === 'New Note' && bodyStr.replace(/•/g, '').trim() === '';
+          if (!faTextMode && isEmptyNew) return;
           const isEd = faTextMode && faActiveCard && faActiveCard.p === p && faActiveCard.col === col.key && faActiveCard.idx === idx;
           const box = document.createElement('div');
-          box.className = 'flc-card' + (isEd ? ' editing' : '');
+          box.className = 'flc-card' + (isEd ? ' editing' : '') + (!faTextMode ? ' readonly' : '');
           if (!faTextMode) box.style.cursor = 'default';
 
           if (isEd) {
