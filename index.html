@@ -467,6 +467,32 @@
     .fa-veil.peeking { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-color: rgba(34, 211, 238, 0.28); }
     .fa-veil.peeking > * { opacity: 0; }
 
+    /* FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, STICKY NOTES — 2-WAY SYNCED) */
+    .fa-edit-bar {
+      display: none; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+    }
+    .fa-edit-bar.show { display: flex; }
+    .fa-swatch {
+      width: 20px; height: 20px; min-height: 20px; padding: 0; border-radius: 999px;
+      border: 2px solid transparent; cursor: pointer; flex-shrink: 0;
+    }
+    .fa-swatch.active { border-color: var(--text); transform: scale(1.12); }
+    .fa-edit-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12;
+      pointer-events: none; mix-blend-mode: multiply;
+    }
+    .fa-edit-canvas.editing { pointer-events: auto; touch-action: none; cursor: crosshair; }
+    .fa-edit-canvas.editing.eraser { cursor: cell; }
+    .fa-text-layer { position: absolute; inset: 0; z-index: 13; pointer-events: none; overflow: hidden; }
+    .fa-note-pin {
+      position: absolute; pointer-events: auto; max-width: 210px;
+      padding: 4px 7px; border-radius: 7px; font-size: 0.72rem; line-height: 1.32; font-weight: 600;
+      background: rgba(254, 243, 199, 0.94); color: #1c1917; border: 1px solid #d97706;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.16); cursor: pointer; user-select: none; white-space: pre-wrap;
+    }
+    .fa-note-pin:hover { border-color: var(--primary); }
+
     /* SCROLL-KILLER EXCLUSION MCQ DRILL MODAL */
     .drill-box { max-width: 560px; }
     .drill-scopes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
@@ -1015,16 +1041,36 @@
             <button id="zUw" class="z-btn" onclick="setReaderZoom('uw')">UW</button>
             <button id="zSci" class="z-btn" onclick="setReaderZoom('sci')" title="Zoom to Column 4: 1% Scientist Spine & Cluster Map">1%</button>
             <button id="veilBtn" class="z-btn" onclick="cycleFaVeil()" title="Cover margin/page to test recognition — tap veil to peek!">👁 Veil</button>
+            <button id="faEditBtn" class="z-btn" onclick="toggleFaEditMode()" title="Highlight, draw, or add sticky notes on this FA page (2-way synced!)">✏️ Edit</button>
             <button class="z-btn" onclick="nudgeReaderZoom(-0.2)">−</button>
             <button class="z-btn" onclick="nudgeReaderZoom(0.2)">+</button>
             
           </div>
+        </div>
+        <div id="faEditBar" class="fa-edit-bar">
+          <button id="feToolHl" class="z-btn active" onclick="setFaEditTool('hl')">🖍️ Highlight</button>
+          <button id="feToolPen" class="z-btn" onclick="setFaEditTool('pen')">🖊️ Pen</button>
+          <button id="feToolTxt" class="z-btn" onclick="setFaEditTool('text')">T Note</button>
+          <button id="feToolEr" class="z-btn" onclick="setFaEditTool('erase')">🧹 Erase</button>
+          <span style="width:1px; height:18px; background:var(--border); margin:0 2px;"></span>
+          <button class="fa-swatch active" data-col="#facc15" style="background:#facc15;" title="Yellow" onclick="setFaEditColor('#facc15', this)"></button>
+          <button class="fa-swatch" data-col="#4ade80" style="background:#4ade80;" title="Green" onclick="setFaEditColor('#4ade80', this)"></button>
+          <button class="fa-swatch" data-col="#f472b6" style="background:#f472b6;" title="Pink" onclick="setFaEditColor('#f472b6', this)"></button>
+          <button class="fa-swatch" data-col="#dc2626" style="background:#dc2626;" title="Crimson Trap" onclick="setFaEditColor('#dc2626', this)"></button>
+          <button class="fa-swatch" data-col="#0f6e6e" style="background:#0f6e6e;" title="Teal" onclick="setFaEditColor('#0f6e6e', this)"></button>
+          <button class="fa-swatch" data-col="#1d4ed8" style="background:#1d4ed8;" title="Blue" onclick="setFaEditColor('#1d4ed8', this)"></button>
+          <span style="width:1px; height:18px; background:var(--border); margin:0 2px;"></span>
+          <button class="z-btn" onclick="undoFaEdit()">↩ Undo</button>
+          <button class="z-btn" onclick="clearFaEdits()">🗑️ Clear</button>
+          <button class="primary" style="padding:3px 10px; min-height:27px; font-size:0.74rem; margin-left:auto;" onclick="toggleFaEditMode(false)">✓ Done</button>
         </div>
         <div id="readerChips" class="chip-strip"></div>
         <div id="readerStage" class="reader-stage">
           <div id="readerWrap" class="reader-wrap">
             <img id="faPageImg" alt="First Aid Page" />
             <canvas id="pdfCanvas"></canvas>
+            <canvas id="faEditCanvas" class="fa-edit-canvas"></canvas>
+            <div id="faTextLayer" class="fa-text-layer"></div>
             <div id="faVeil" class="fa-veil" onclick="peekFaVeil(event)">
               <div><div style="font-size:0.9rem;">👁 Active-Recall Veil</div><div style="font-size:0.7rem; opacity:0.85; margin-top:3px;">Tap to PEEK · Tap again to cover</div></div>
             </div>
@@ -1684,7 +1730,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, faEdits:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -1741,6 +1787,14 @@
       Object.entries(rem.notes || {}).forEach(([k, val]) => {
         const tk = 'nt:' + k;
         if ((rTs[tk] || 1) > (lTs[tk] || 0)) { state.notes[k] = val; lTs[tk] = rTs[tk] || 1; changed = true; }
+      });
+      if (!state.faEdits) state.faEdits = {};
+      Object.entries(rem.faEdits || {}).forEach(([k, val]) => {
+        const tk = 'fe:' + k;
+        if ((rTs[tk] || 1) > (lTs[tk] || 0)) {
+          if (val) state.faEdits[k] = val; else delete state.faEdits[k];
+          lTs[tk] = rTs[tk] || 1; changed = true;
+        }
       });
       Object.entries(rem.uwOverrides || {}).forEach(([k, val]) => {
         const tk = 'uw:' + k;
@@ -2684,6 +2738,7 @@
       const img = document.getElementById('faPageImg');
       const canvas = document.getElementById('pdfCanvas');
       if (!veil || !btn) return;
+      syncFaEditLayer();
       const activeEl = img.style.display === 'block' ? img : (canvas.style.display === 'block' ? canvas : null);
       if (veilMode === 0 || !activeEl) {
         veil.classList.remove('show', 'peeking');
@@ -2727,6 +2782,194 @@
       const veil = document.getElementById('faVeil');
       if (veil) veil.classList.toggle('peeking');
     }
+
+    // --- FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, STICKY NOTES — 2-WAY SYNCED) ---
+    let faEditMode = false, faEditTool = 'hl', faEditColor = '#facc15', faDrawActive = null;
+
+    function getFaPageEdits(p) {
+      if (!state.faEdits) state.faEdits = {};
+      const key = String(p || readerFaPage);
+      if (!state.faEdits[key]) state.faEdits[key] = { strokes: [], notes: [] };
+      return state.faEdits[key];
+    }
+    function saveFaPageEdits(p) {
+      touchKey('fe:' + String(p || readerFaPage));
+      save();
+    }
+    function toggleFaEditMode(force) {
+      faEditMode = (typeof force === 'boolean') ? force : !faEditMode;
+      const bar = document.getElementById('faEditBar');
+      const btn = document.getElementById('faEditBtn');
+      const cvs = document.getElementById('faEditCanvas');
+      if (bar) bar.classList.toggle('show', faEditMode);
+      if (btn) btn.classList.toggle('active', faEditMode);
+      if (cvs) {
+        cvs.classList.toggle('editing', faEditMode);
+        cvs.classList.toggle('eraser', faEditMode && faEditTool === 'erase');
+      }
+      if (faEditMode) showToast('Edit mode ON — highlight, draw, or tap T Note to drop a sticky note!');
+    }
+    function setFaEditTool(tool) {
+      faEditTool = tool;
+      const map = { hl:'feToolHl', pen:'feToolPen', text:'feToolTxt', erase:'feToolEr' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === tool);
+      });
+      const cvs = document.getElementById('faEditCanvas');
+      if (cvs) cvs.classList.toggle('eraser', faEditMode && tool === 'erase');
+    }
+    function setFaEditColor(col, btnEl) {
+      faEditColor = col;
+      document.querySelectorAll('.fa-swatch').forEach(b => b.classList.toggle('active', b === btnEl || b.dataset.col === col));
+    }
+    function syncFaEditLayer() {
+      const cvs = document.getElementById('faEditCanvas');
+      const img = document.getElementById('faPageImg');
+      const pdfC = document.getElementById('pdfCanvas');
+      const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
+      if (!cvs || !activeEl) return;
+      const w = activeEl.clientWidth || parseInt(activeEl.style.width, 10) || 800;
+      const h = activeEl.clientHeight || parseInt(activeEl.style.height, 10) || 600;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cvs.width = Math.max(1, Math.round(w * dpr));
+      cvs.height = Math.max(1, Math.round(h * dpr));
+      cvs.style.width = `${w}px`;
+      cvs.style.height = `${h}px`;
+      renderFaEdits();
+    }
+    function renderFaEdits() {
+      const cvs = document.getElementById('faEditCanvas');
+      const txtLayer = document.getElementById('faTextLayer');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
+      const allStrokes = faDrawActive ? [...ed.strokes, faDrawActive] : ed.strokes;
+      allStrokes.forEach(s => {
+        if (!s.pts || !s.pts.length) return;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = s.col || '#facc15';
+        ctx.globalAlpha = s.kind === 'hl' ? 0.38 : 0.92;
+        ctx.lineWidth = Math.max(2, (s.kind === 'hl' ? 0.014 : 0.0028) * cvs.width);
+        ctx.beginPath();
+        s.pts.forEach((pt, idx) => {
+          const px = pt[0] * cvs.width, py = pt[1] * cvs.height;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * cvs.width + 0.5, s.pts[0][1] * cvs.height);
+        ctx.stroke();
+        ctx.restore();
+      });
+      if (txtLayer) {
+        txtLayer.innerHTML = '';
+        (ed.notes || []).forEach((n, idx) => {
+          const pin = document.createElement('div');
+          pin.className = 'fa-note-pin';
+          pin.style.left = `${(n.x * 100).toFixed(2)}%`;
+          pin.style.top = `${(n.y * 100).toFixed(2)}%`;
+          pin.textContent = n.txt;
+          pin.onclick = ev => {
+            ev.stopPropagation();
+            if (faEditMode && faEditTool === 'erase') {
+              const cur = getFaPageEdits();
+              cur.notes.splice(idx, 1);
+              saveFaPageEdits(); renderFaEdits();
+              return;
+            }
+            const updated = prompt('Edit note on FA p.' + readerFaPage + ' (leave blank to delete):', n.txt);
+            if (updated === null) return;
+            const cur = getFaPageEdits();
+            if (!updated.trim()) cur.notes.splice(idx, 1);
+            else cur.notes[idx].txt = updated.trim();
+            saveFaPageEdits(); renderFaEdits();
+          };
+          txtLayer.appendChild(pin);
+        });
+      }
+    }
+    function undoFaEdit() {
+      const ed = getFaPageEdits();
+      if (ed.strokes.length) ed.strokes.pop();
+      else if (ed.notes.length) ed.notes.pop();
+      else { showToast('Nothing to undo on this page'); return; }
+      saveFaPageEdits(); renderFaEdits();
+    }
+    function clearFaEdits() {
+      if (!confirm(`Clear all highlights, drawings & notes on FA p.${readerFaPage}?`)) return;
+      if (state.faEdits) state.faEdits[String(readerFaPage)] = { strokes: [], notes: [] };
+      saveFaPageEdits(); renderFaEdits();
+      showToast(`Cleared edits on FA p.${readerFaPage}`);
+    }
+    (function initFaEditPointer() {
+      const cvs = document.getElementById('faEditCanvas');
+      if (!cvs) return;
+      function normPt(ev) {
+        const r = cvs.getBoundingClientRect();
+        return [
+          Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))),
+          Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)))
+        ];
+      }
+      function eraseNear(pt) {
+        const ed = getFaPageEdits();
+        const tol = 0.025;
+        let hit = false;
+        ed.strokes = ed.strokes.filter(s => {
+          const near = s.pts.some(p => Math.hypot(p[0] - pt[0], p[1] - pt[1]) < tol);
+          if (near) hit = true;
+          return !near;
+        });
+        if (hit) { saveFaPageEdits(); renderFaEdits(); }
+      }
+      cvs.addEventListener('pointerdown', ev => {
+        if (!faEditMode) return;
+        ev.preventDefault();
+        const pt = normPt(ev);
+        if (faEditTool === 'text') {
+          const txt = prompt('Add sticky note on FA p.' + readerFaPage + ':');
+          if (txt && txt.trim()) {
+            const ed = getFaPageEdits();
+            ed.notes.push({ x: pt[0], y: pt[1], txt: txt.trim() });
+            saveFaPageEdits(); renderFaEdits();
+          }
+          return;
+        }
+        if (faEditTool === 'erase') {
+          faDrawActive = { kind: 'erase' };
+          eraseNear(pt);
+          cvs.setPointerCapture(ev.pointerId);
+          return;
+        }
+        faDrawActive = { kind: faEditTool, col: faEditColor, pts: [pt] };
+        cvs.setPointerCapture(ev.pointerId);
+        renderFaEdits();
+      });
+      cvs.addEventListener('pointermove', ev => {
+        if (!faEditMode || !faDrawActive) return;
+        const pt = normPt(ev);
+        if (faDrawActive.kind === 'erase') { eraseNear(pt); return; }
+        const last = faDrawActive.pts[faDrawActive.pts.length - 1];
+        if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.0025) {
+          faDrawActive.pts.push(pt);
+          renderFaEdits();
+        }
+      });
+      function finishStroke() {
+        if (!faDrawActive) return;
+        if (faDrawActive.kind !== 'erase' && faDrawActive.pts && faDrawActive.pts.length) {
+          const ed = getFaPageEdits();
+          ed.strokes.push(faDrawActive);
+          saveFaPageEdits();
+        }
+        faDrawActive = null;
+        renderFaEdits();
+      }
+      cvs.addEventListener('pointerup', finishStroke);
+      cvs.addEventListener('pointercancel', finishStroke);
+    })();
 
     // --- SCROLL-KILLER 60s EXCLUSION MCQ DRILL ENGINE ---
     let drillQueue = [], drillIdx = 0, drillScope = 'smart', drillAnswered = false, drillStreak = 0, drillStruck = new Set();
