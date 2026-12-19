@@ -519,12 +519,11 @@
       font-size: 0.66rem; font-weight: 800; padding: 1px 6px; min-height: 18px; border-radius: 999px; cursor: pointer;
     }
     .flc-card {
-      position: relative; background: #fbf9f4; border: 1px solid #ddd5c5; border-radius: 7px;
-      padding: 6px 8px; box-shadow: 0 1px 3px rgba(28,25,20,0.08);
-      font-size: 0.72rem; color: #1c1b18; cursor: text; transition: border-color 0.12s ease, box-shadow 0.12s ease;
+      position: relative; border-radius: 7px; cursor: text; transition: box-shadow 0.12s ease;
     }
-    .flc-card:hover { border-color: #0f6e6e; box-shadow: 0 2px 6px rgba(15,110,110,0.16); }
-    .flc-card.editing { border: 2px solid #0f6e6e; background: #fffefb; padding: 6px 7px; }
+    .flc-card:hover { box-shadow: 0 0 0 2px #0f6e6e; }
+    .flc-card .sci-card-mini { margin: 0; }
+    .flc-card.editing { border: 2px solid #0f6e6e; background: #fffefb; padding: 6px 7px; box-shadow: 0 2px 8px rgba(15,110,110,0.2); }
     .flc-card-t { font-weight: 800; font-size: 0.75rem; margin-bottom: 3px; color: #1c1b18; padding-right: 18px; }
     .flc-card-b { font-size: 0.71rem; line-height: 1.38; white-space: pre-wrap; color: #2d2a24; }
     .flc-del {
@@ -3170,6 +3169,7 @@
             box.appendChild(doneRow);
             setTimeout(() => { try { bInp.focus(); } catch (e) {} }, 10);
           } else {
+            box.innerHTML = renderSciCardHtml(card, p);
             const delBtn = document.createElement('button');
             delBtn.className = 'flc-del';
             delBtn.textContent = '✕';
@@ -3181,16 +3181,9 @@
               saveEditablePageData(p, cur);
               renderFaTextEditor();
             };
-            const tDiv = document.createElement('div');
-            tDiv.className = 'flc-card-t';
-            tDiv.textContent = card.t || 'Untitled';
-            const bDiv = document.createElement('div');
-            bDiv.className = 'flc-card-b';
-            bDiv.textContent = Array.isArray(card.l) ? card.l.join('\n') : (card.l || '');
             box.appendChild(delBtn);
-            box.appendChild(tDiv);
-            box.appendChild(bDiv);
             box.onclick = ev => {
+              if (ev.target && ev.target.closest('.tp-pill')) return;
               ev.stopPropagation();
               faActiveCard = { p, col: col.key, idx };
               renderFaTextEditor();
