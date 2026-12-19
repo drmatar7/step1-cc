@@ -67,8 +67,11 @@
       text-rendering: optimizeLegibility;
     }
     .shell {
-      max-width: 960px; margin: 0 auto;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+      width: 100%; max-width: 100%; margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 1024px) {
+      .shell { padding-left: 24px; padding-right: 24px; }
     }
 
     /* Minimalist 1-Line Header */
