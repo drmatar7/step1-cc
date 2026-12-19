@@ -1544,24 +1544,24 @@
         out = {
           tag: 'Endo 3-Day Sprint (1/3) • 4:30 PM–12:00 AM',
           windows: [
-            { s:990, e:1440, gap:`4:30 PM–12:00 AM Sprint Block (20m breaks for Maghrib ${pMagh} & Isha ${pIsha}) → Bed 12:00 AM` }
+            { s:990, e:1440, gap:`4:30 PM–12:00 AM Block (20m breaks for Maghrib ${pMagh} & Isha ${pIsha}) → Bed 12:00 AM` }
           ],
           life: [
-            { id:'l_gym19',  label:'Gym before sprint (or optional rest to hit 4:30 PM fresh)', time:'Before 4:30 PM' },
-            { id:'l_slp19',  label:'Sleep by 12:00 AM (fresh 7:30 AM start tomorrow)', time:'12:00 AM' }
+            { id:'l_gym19',  label:'Gym before sprint (or optional rest to start 4:30 PM fresh)', time:'Before 4:30 PM' },
+            { id:'l_slp19',  label:'Sleep by 12:00 AM (fresh 7:30 AM–5:00 PM tomorrow)', time:'12:00 AM' }
           ]
         };
       } else if (dow === 5) {
         out = {
-          tag: "Friday • 7:30 AM Start • Jumu'ah + Gym + Eve OFF",
+          tag: "Friday • 7:30 AM–3:35 PM • Jumu'ah + Gym + Eve OFF",
           windows: [ { s:450, e:690, gap:null }, { s:800, e:935, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
-          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
+          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:00 PM+' } ]
         };
       } else if (dow === 2) {
         out = {
-          tag: 'Open Day (Gym Rest Day) • 7:30 AM–12:00 AM',
-          windows: [ { s:450, e:750, gap:null }, { s:810, e:1060, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1160, e:1440, gap:`Maghrib ${pMagh} • Dinner & Isha ${pIsha} → Bed 12:00 AM` } ],
-          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Sleep by 12:00 AM (fresh 7:30 AM start)', time:'12:00 AM' } ]
+          tag: 'Sweet Spot (Gym Rest Day) • 7:30 AM–5:00 PM',
+          windows: [ { s:450, e:750, gap:null }, { s:795, e:1020, gap:`Dhuhr ${pDhuhr} (20m) • Lunch` } ],
+          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Evening 100% FREE after 5:00 PM • Bed 10–11 PM', time:'5:00 PM+' } ]
         };
       } else if (dow === 3) {
         out = {
@@ -1571,9 +1571,9 @@
         };
       } else {
         out = {
-          tag: 'Open Day + Gym (5-Day Routine) • 7:30 AM–12:00 AM',
-          windows: [ { s:450, e:750, gap:null }, { s:810, e:935, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1080, e:1440, gap:`Asr ${pAsr} → 🏋️ Gym (3:35–5:15 PM) • Maghrib ${pMagh} → Evening Block (to 12 AM)` } ],
-          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free', label:'Sleep by 12:00 AM (fresh 7:30 AM start)', time:'12:00 AM' } ]
+          tag: 'Sweet Spot + Gym • 7:30 AM–5:00 PM (Evenings FREE!)',
+          windows: [ { s:450, e:750, gap:null }, { s:795, e:1020, gap:`Dhuhr ${pDhuhr} (20m) • Lunch` } ],
+          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'After 5:00 PM' }, { id:'l_free', label:'Evening FREE after 5:00 PM • No Burnout!', time:'5:00 PM+' } ]
         };
       }
       out.prayers = prayers;
