@@ -1540,35 +1540,40 @@
             { id:'l_slp17',  label:'Sleep by 10:00 PM', time:'10:00 PM' }
           ]
         };
-      } else if (iso === '2026-12-18' || dow === 5) {
-        out = {
-          tag: "Friday • Jumu'ah + Gym + Eve OFF",
-          windows: [ { s:420, e:675, gap:null }, { s:800, e:915, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
-          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
-        };
       } else if (iso === '2026-12-19') {
         out = {
-          tag: 'Open Day + Gym (5-Day Routine) • 7 AM Start',
-          windows: [ { s:420, e:745, gap:null }, { s:810, e:920, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` } ],
-          life: [ { id:'l_gym19', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free19', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
+          tag: 'Endo 3-Day Sprint (1/3) • 4:30 PM–12:00 AM',
+          windows: [
+            { s:990, e:1440, gap:`4:30 PM–12:00 AM Sprint Block (20m breaks for Maghrib ${pMagh} & Isha ${pIsha}) → Bed 12:00 AM` }
+          ],
+          life: [
+            { id:'l_gym19',  label:'Gym before sprint (or optional rest to hit 4:30 PM fresh)', time:'Before 4:30 PM' },
+            { id:'l_slp19',  label:'Sleep by 12:00 AM (fresh 7:30 AM start tomorrow)', time:'12:00 AM' }
+          ]
+        };
+      } else if (dow === 5) {
+        out = {
+          tag: "Friday • 7:30 AM Start • Jumu'ah + Gym + Eve OFF",
+          windows: [ { s:450, e:690, gap:null }, { s:800, e:935, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
+          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:45 PM+' } ]
         };
       } else if (dow === 2) {
         out = {
-          tag: 'Open Day (Gym Rest Day) • 7 AM Start',
-          windows: [ { s:420, e:745, gap:null }, { s:800, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1095, e:1140, gap:`Asr ${pAsr} • Maghrib ${pMagh}` } ],
-          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
+          tag: 'Open Day (Gym Rest Day) • 7:30 AM–12:00 AM',
+          windows: [ { s:450, e:750, gap:null }, { s:810, e:1060, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1160, e:1440, gap:`Maghrib ${pMagh} • Dinner & Isha ${pIsha} → Bed 12:00 AM` } ],
+          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Sleep by 12:00 AM (fresh 7:30 AM start)', time:'12:00 AM' } ]
         };
       } else if (dow === 3) {
         out = {
-          tag: 'Work Shift Day • 7–11 AM & 2–4 PM • 4 PM–12 AM Silent FA',
-          windows: [ { s:420, e:660, gap:null }, { s:840, e:960, gap:`Drive to Work (11:00 AM–2:00 PM) • Dhuhr ${pDhuhr}` }, { s:960, e:1440, gap:`Asr ${pAsr} → Work Shift (4 PM–12 AM · Silent Tablet FA)` } ],
+          tag: 'Work Shift Day • 7:30–11 AM & 2–4 PM • 4 PM–12 AM Silent FA',
+          windows: [ { s:450, e:660, gap:null }, { s:840, e:960, gap:`Drive to Work (11:00 AM–2:00 PM) • Dhuhr ${pDhuhr}` }, { s:960, e:1440, gap:`Asr ${pAsr} → Work Shift (4 PM–12 AM · Silent Tablet FA)` } ],
           life: [ { id:'l_shw', label:'Work Shift (Silent FA Reading & ⚡ Drill on Tablet)', time:'4:00 PM–12:00 AM' }, { id:'l_cslp', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' } ]
         };
       } else {
         out = {
-          tag: 'Open Day + Gym (5-Day Routine) • 7 AM Start',
-          windows: [ { s:420, e:745, gap:null }, { s:800, e:915, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1095, e:1140, gap:`Asr ${pAsr} → 🏋️ Gym (3:35–5:15 PM) • Maghrib ${pMagh}` } ],
-          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free', label:'Evening FREE after Isha • Bed 10 PM', time:'7:05 PM+' } ]
+          tag: 'Open Day + Gym (5-Day Routine) • 7:30 AM–12:00 AM',
+          windows: [ { s:450, e:750, gap:null }, { s:810, e:935, gap:`Dhuhr ${pDhuhr} • Lunch & 25m Nap` }, { s:1080, e:1440, gap:`Asr ${pAsr} → 🏋️ Gym (3:35–5:15 PM) • Maghrib ${pMagh} → Evening Block (to 12 AM)` } ],
+          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_free', label:'Sleep by 12:00 AM (fresh 7:30 AM start)', time:'12:00 AM' } ]
         };
       }
       out.prayers = prayers;
@@ -2134,16 +2139,14 @@
         const iso = addISO(liveAnchorISO, liveOffset++);
         const dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
 
-        // Smart natural sub-topic cap for Phase 0 Endocrinology so Thyroid/Adrenals/Pancreas group cleanly on the exact day you reach them!
+        // 3-Day Endocrinology Sprint (Dec 19–21): balanced Thyroid+Adrenals (244m) → Pancreas+Repro 1-4 (221m) → Repro 5-7+Other (205m)
         let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
-        if (isEndo && isSweet) {
-          const nextSub = queues[0].vids[0]?.sub || '';
-          if (nextSub.includes('Thyroid')) targetMin = 116;       // Clean 100% Thyroid day (fits Wed OR open day!)
-          else if (nextSub.includes('Adrenals')) targetMin = 128; // Clean 100% Adrenals day
-          else if (nextSub.includes('Pancreas')) targetMin = 139; // Clean 100% Pancreas day
-          else if (isWork) targetMin = 120;
-          else if (isFri) targetMin = 135;
-          else targetMin = 155;
+        if (isEndo) {
+          const nextId = queues[0].vids[0]?.id || '';
+          if (nextId === 'v1' || iso === '2026-12-19') targetMin = 244;       // Day 1: 100% Thyroid + 100% Adrenals (v1..v11, 244m raw)
+          else if (iso === '2026-12-20') targetMin = 221;                    // Day 2: 100% Pancreas + Repro 1–4 (v12..v21, 221m raw)
+          else if (iso === '2026-12-21') targetMin = 215;                    // Day 3: Repro 5–7 + 100% Other Topics (v22..v30, 205m raw)
+          else if (isSweet) targetMin = isWork ? 120 : (isFri ? 135 : 225);
         }
 
         const picked = []; let pickedMin = 0, finishedEndoToday = false;
