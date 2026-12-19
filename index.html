@@ -857,12 +857,6 @@
       margin-top: 6px; padding: 7px 10px; border-radius: 8px; font-size: 0.78rem; line-height: 1.48;
       background: var(--surface); border-left: 3px solid #204191;
     }
-    .audio-bar {
-      display: none; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 7px 11px; margin-bottom: 10px; border-radius: 10px;
-      background: rgba(15,110,110,0.10); border: 1px solid rgba(15,110,110,0.32); font-size: 0.79rem;
-    }
-    .audio-bar.on { display: flex; }
   </style>
 </head>
 <body>
@@ -944,19 +938,8 @@
           <button class="z-btn" onclick="openSpineModalForCurrent()" title="Test Broken → Body → Bedside 3-Arrow Spine + Twin Hinge actively (zero Anki confetti!)">🧬 Active Spine</button>
           <button class="z-btn" onclick="openMicroTeach()" title="60-Second Car/Gym Out-Loud Teach: Explain 1 topic's 3-Arrow Spine out loud like a senior resident!">🎙️ 60s Teach</button>
           <button class="z-btn" onclick="openNightCliffhanger()" title="60-Second Nightly Sleep Primer: Preview tomorrow's first FA diagram & 1 curiosity question before 10 PM bed!">🌙 60s Cliffhanger</button>
-          <button class="z-btn" onclick="toggleTodayAudioSpine()" title="Hands-free offline Audio Spine for Wed/Thu driving & 5-day gym sessions">🎧 Audio Spine</button>
           <button class="z-btn" onclick="openArrowDrill()" title="NBME Up/Down/Unchanged Arrow-Table Simulator (derive from physics/physiology!)">⬆️⬇️ Arrows</button>
           <button class="z-btn" onclick="toggleDrawer('formulaBox')" title="Pocket cheat-sheet of all 9 clinical & elite-thinker lenses (tap to open/hide)">🕵️ 1% Razors</button>
-        </div>
-      </div>
-
-      <!-- Hands-Free Audio Spine Live Player Bar (auto-shows when playing!) -->
-      <div id="audioSpineBar" class="audio-bar">
-        <strong id="audioBarLabel">🎧 Playing Audio Spine...</strong>
-        <div style="display:flex; gap:5px; align-items:center;">
-          <button class="z-btn" id="audioRateBtn" style="padding:2px 8px; min-height:24px; font-size:0.74rem;" onclick="cycleAudioRate()">1.1x</button>
-          <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.74rem;" onclick="speakAudioIndex(audioIdx + 1)">Next ⏭</button>
-          <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.74rem;" onclick="stopAudioSpine()">⏹ Stop</button>
         </div>
       </div>
 
@@ -974,7 +957,7 @@
         <div>• <strong>6) Never-Never Kill-Switch &amp; Big-4 Bridge:</strong> Pause on <strong>NEVER / FIRST / BEFORE</strong> (how routine Rx kills!) &amp; check <strong>Heart · Brain · Kidney · Bone</strong>.</div>
         <div>• <strong>7) Neuro 3-Q Wiring &amp; Behavioral Rule:</strong> Neuro = <em>1) UMN/LMN? 2) Where does it cross? 3) Which artery? (+ Rule of 4s)</em>. Behavioral = <em>Validate emotion + open Q</em>.</div>
         <div>• <strong>8) ⚙️ 1-Equation / Curve Shift (Pharm &amp; Physio):</strong> Anchor the <strong>1 governing formula</strong> (<code>CL = kₑ×Vd</code>, <code>Competitive = ↑Km/↔Vmax</code>, <code>R ∝ 1/r⁴</code>) &amp; drill <strong>⬆️⬇️ Arrows</strong> to derive 10 questions from 1 law!</div>
-        <div>• <strong>9) Zero-Burnout Grit:</strong> <strong>2-Min Start</strong> + <strong>🟡 70% Clear = Move On</strong> + <strong>20m Prayer Resets</strong> + <strong>5-Day Gym</strong> + <strong>🎧 Audio Spine</strong> + <strong>🗺️ Mind Map</strong> + <strong>60s Sleep Cliffhanger</strong>.</div>
+        <div>• <strong>9) Zero-Burnout Grit:</strong> <strong>2-Min Start</strong> + <strong>🟡 70% Clear = Move On</strong> + <strong>20m Prayer Resets</strong> + <strong>5-Day Gym</strong> + <strong>🗺️ Mind Map</strong> + <strong>60s Sleep Cliffhanger</strong>.</div>
       </div>
 
       <!-- UP NEXT Spotlight Card -->
@@ -2930,7 +2913,6 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:9px;">
           <span class="badge b-full">${escHtml(v.secName || '')} · ${escHtml(v.t)}</span>
           <div style="display:flex; gap:5px;">
-            ${sp ? `<button class="z-btn" onclick="speakSingleVideoSpine('${vidId}')" title="Read this 3-Arrow Spine, Hinge & Kill-Trap aloud offline">🎧 Listen</button>` : ''}
             <button class="z-btn" onclick="document.querySelectorAll('#spineModalBody .spine-veil-box').forEach(el=>el.classList.remove('veiled'))">👁 Reveal All 4</button>
             <button class="fa-pill star" onclick="closeSpineModal(); openFaPage(${pg}, parseFaPages('${v.fa}', ${pg})); if(veilMode===0) cycleFaVeil();">⭐ 4-Col FA p.${pg} + Veil</button>
           </div>
@@ -2963,115 +2945,13 @@
 
 
     // =========================================================================
-    // 1% SCIENTIST UPGRADES: HANDS-FREE AUDIO SPINE, MIND MAP, ARROW SIM, MUTATION
+    // 1% SCIENTIST UPGRADES: INTERACTIVE MIND MAP, ARROW SIMULATOR, 1-WORD MUTATION
     // =========================================================================
-    let audioQueue = [], audioIdx = 0, audioRate = 1.1, audioPlaying = false;
     let atlasSelectedMapSys = null;
     let mmOpenNodes = new Set();
     let drillMode = 'mcq'; // 'mcq' | 'arrows'
     let arrowQueue = [], arrowIdx = 0, arrowPicks = {}, arrowChecked = false;
     let drillMutOpen = false;
-
-    function cleanSpeechText(s) {
-      return String(s || '')
-        .replace(/!!|\*\*|`/g, '')
-        .replace(/→\s*(?:FA\s*)?p\.?\s*\d+/gi, '')
-        .replace(/→/g, ', leads to ')
-        .replace(/↑↑/g, ' markedly increased ')
-        .replace(/↓↓/g, ' markedly decreased ')
-        .replace(/↑/g, ' increased ')
-        .replace(/↓/g, ' decreased ')
-        .replace(/↔/g, ' unchanged ')
-        .replace(/\|/g, '. Contrast with: ')
-        .replace(/\s+/g, ' ').trim();
-    }
-
-    function stopAudioSpine() {
-      audioPlaying = false;
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
-      const bar = document.getElementById('audioSpineBar');
-      if (bar) bar.classList.remove('on');
-    }
-
-    function cycleAudioRate() {
-      audioRate = (audioRate < 1.15) ? 1.25 : (audioRate < 1.35 ? 1.45 : 1.0);
-      const b = document.getElementById('audioRateBtn');
-      if (b) b.textContent = audioRate.toFixed(2).replace(/\.00$/, '') + 'x';
-      if (audioPlaying) speakAudioIndex(audioIdx);
-    }
-
-    function startAudioSpineQueue(vidIds, label) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Audio speech not supported in this browser.');
-        return;
-      }
-      const items = (vidIds || []).map(id => {
-        const v = VIDEO_BY_ID[id];
-        const sp = getSpineForVideo(id);
-        return (v && sp) ? { id, v, sp } : null;
-      }).filter(Boolean);
-      if (!items.length) {
-        showToast('No annotated spines available in this queue yet!');
-        return;
-      }
-      stopAudioSpine();
-      audioQueue = items;
-      audioIdx = 0;
-      audioPlaying = true;
-      const bar = document.getElementById('audioSpineBar');
-      if (bar) bar.classList.add('on');
-      const lblEl = document.getElementById('audioBarLabel');
-      if (lblEl) lblEl.dataset.base = label || 'Audio Spine';
-      speakAudioIndex(0);
-    }
-
-    function speakAudioIndex(idx) {
-      if (!audioPlaying || idx >= audioQueue.length) {
-        stopAudioSpine();
-        showToast('🎧 Audio Spine session complete!');
-        return;
-      }
-      audioIdx = idx;
-      const { v, sp } = audioQueue[idx];
-      const lblEl = document.getElementById('audioBarLabel');
-      if (lblEl) lblEl.textContent = `🎧 ${idx + 1}/${audioQueue.length} · ${v.t} (FA p.${v.fa})`;
-      const script = [
-        `Topic ${idx + 1}: ${v.t}.`,
-        `3-Arrow Spine: ${cleanSpeechText(sp.spine)}.`,
-        `Key Hinge: ${cleanSpeechText(sp.hinge)}.`,
-        `Kill Trap: ${cleanSpeechText(sp.trap)}.`
-      ].join(' ');
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(script);
-        u.lang = 'en-US';
-        u.rate = audioRate;
-        u.onend = () => { if (audioPlaying) speakAudioIndex(audioIdx + 1); };
-        u.onerror = () => { if (audioPlaying) stopAudioSpine(); };
-        window.speechSynthesis.speak(u);
-      } catch (_) {
-        stopAudioSpine();
-      }
-    }
-
-    function toggleTodayAudioSpine() {
-      if (audioPlaying) { stopAudioSpine(); return; }
-      const day = scheduleDays[state.selDay];
-      let vids = day ? getActiveDayVids(day).map(v => v.id).filter(id => getSpineForVideo(id)) : [];
-      if (!vids.length) {
-        const watched = Object.keys(state.vidDone || {}).filter(id => state.vidDone[id] && getSpineForVideo(id));
-        vids = watched.length ? watched : Object.keys((atlasNotes && atlasNotes.videoSpines) || {}).slice(0, 6);
-      }
-      startAudioSpineQueue(vids, "Today's Audio Spines");
-    }
-
-    function speakSingleVideoSpine(vidId) {
-      if (audioPlaying && audioQueue.length === 1 && audioQueue[0].id === vidId) {
-        stopAudioSpine();
-        return;
-      }
-      startAudioSpineQueue([vidId], 'Single Spine');
-    }
 
     function selectAtlasMapSys(sysName) {
       atlasSelectedMapSys = (atlasSelectedMapSys === sysName) ? null : sysName;
@@ -3128,7 +3008,7 @@
     }
 
     function renderMindMapView(wrap, sumEl, q, rawQ) {
-      const tree = atlasNotes.bnbTree || [];
+      const tree = (atlasNotes && atlasNotes.bnbTree) || [];
       if (!tree.length) {
         wrap.innerHTML = `<div class="card small muted" style="text-align:center; padding:18px;">No annotated systems loaded yet.</div>`;
         return;
@@ -3168,6 +3048,7 @@
       }
 
       // 2) Active Interactive Mind Map for Selected System (or Search)
+      const allCurrVideos = Object.values(VIDEO_BY_ID || {});
       const activeSystems = q ? tree : tree.filter(s => s.sys === atlasSelectedMapSys);
       const mmWrap = document.createElement('div');
       mmWrap.className = 'mm-wrap';
@@ -3183,23 +3064,22 @@
       let renderedNodes = 0;
       activeSystems.forEach(sysObj => {
         const sysAllKeys = [];
-        const sysVidIds = [];
         const subBlocks = [];
 
         (sysObj.topics || []).forEach((t, tIdx) => {
           const vMatches = [];
           (t.videos || []).forEach((vid, vIdx) => {
             const cleanT = String(vid.t || '').replace(/^\d+\.\s*/, '').trim().toLowerCase();
-            const matchedV = ALL_VIDEOS.find(cv => cv.t.toLowerCase() === cleanT)
-              || ALL_VIDEOS.find(cv => cleanT && cv.t.toLowerCase().includes(cleanT));
+            const matchedV = allCurrVideos.find(cv => cv.t.toLowerCase() === cleanT)
+              || allCurrVideos.find(cv => cleanT && cv.t.toLowerCase().includes(cleanT));
             const vidId = matchedV ? matchedV.id : null;
             const sp = vidId ? getSpineForVideo(vidId) : null;
-            const hay = `${sysObj.sys} ${t.name} ${vid.t} ${sp ? sp.spine + ' ' + sp.hinge + ' ' + sp.trap + ' ' + sp.bridge : ''}`.toLowerCase();
+            const vidPgs = (vid.p || []).map(x => Number(x.fa)).filter(Boolean);
+            const hay = `${sysObj.sys} ${t.name} ${vid.t} ${(vid.p || []).map(x => x.s || '').join(' ')} ${sp ? sp.spine + ' ' + sp.hinge + ' ' + sp.trap + ' ' + sp.bridge : ''}`.toLowerCase();
             if (q && !hay.includes(q)) return;
             const nodeKey = `mm:${sysObj.sys}:${tIdx}:${vIdx}`;
             sysAllKeys.push(nodeKey);
-            if (vidId && sp) sysVidIds.push(vidId);
-            vMatches.push({ vid, vidId, sp, nodeKey });
+            vMatches.push({ vid, vidId, sp, vidPgs, nodeKey });
           });
           if (vMatches.length) subBlocks.push({ t, vMatches });
         });
@@ -3212,12 +3092,16 @@
         hub.className = 'mm-hub';
         hub.style.borderColor = chColor;
         const allOpen = sysAllKeys.length > 0 && sysAllKeys.every(k => mmOpenNodes.has(k));
-        hub.innerHTML = `
-          <div class="mm-hub-title"><span>🗺️ ${escHtml(sysObj.sys)}</span> <span class="badge b-full">${sysAllKeys.length} Video Nodes</span></div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button class="z-btn" style="padding:3px 8px; min-height:26px; font-size:0.72rem;" onclick="expandAllMindNodes(${JSON.stringify(sysAllKeys).replace(/"/g, '&quot;')}, ${!allOpen})">${allOpen ? '▴ Collapse All' : '▾ Expand All'}</button>
-            ${sysVidIds.length ? `<button class="z-btn" style="padding:3px 8px; min-height:26px; font-size:0.72rem;" onclick="startAudioSpineQueue(${JSON.stringify(sysVidIds).replace(/"/g, '&quot;')}, '${escHtml(sysObj.sys)} Map')">🎧 Play Map</button>` : ''}
-          </div>`;
+        const hubLeft = document.createElement('div');
+        hubLeft.className = 'mm-hub-title';
+        hubLeft.innerHTML = `<span>🗺️ ${escHtml(sysObj.sys)}</span> <span class="badge b-full">${sysAllKeys.length} Video Nodes</span>`;
+        const expBtn = document.createElement('button');
+        expBtn.className = 'z-btn';
+        expBtn.style.cssText = 'padding:3px 8px; min-height:26px; font-size:0.72rem;';
+        expBtn.textContent = allOpen ? '▴ Collapse All' : '▾ Expand All';
+        expBtn.onclick = () => expandAllMindNodes(sysAllKeys, !allOpen);
+        hub.appendChild(hubLeft);
+        hub.appendChild(expBtn);
         mmWrap.appendChild(hub);
 
         const treeEl = document.createElement('div');
@@ -3228,35 +3112,47 @@
         subBlocks.forEach(({ t, vMatches }) => {
           const subDiv = document.createElement('div');
           subDiv.className = 'mm-sub';
-          const pagesSpan = (t.pages || []).length ? `FA p.${t.pages[0]}–${t.pages[t.pages.length - 1]}` : '';
+          const sortedT = (t.pages || []).slice().sort((a, b) => a - b);
+          const pagesSpan = sortedT.length ? `FA p.${sortedT[0]}–${sortedT[sortedT.length - 1]}` : '';
           subDiv.innerHTML = `<div class="mm-sub-hdr"><span>📂 ${escHtml(t.name)}</span><span class="small muted">${escHtml(pagesSpan)} · ${vMatches.length} nodes</span></div>`;
           const nodesEl = document.createElement('div');
           nodesEl.className = 'mm-nodes';
           subDiv.appendChild(nodesEl);
 
-          vMatches.forEach(({ vid, vidId, sp, nodeKey }) => {
+          vMatches.forEach(({ vid, vidId, sp, vidPgs, nodeKey }) => {
             renderedNodes++;
             const isOpen = !!q || mmOpenNodes.has(nodeKey);
-            const pgs = (vid.pages || []).map(p => p.p);
-            const mainP = (sp && sp.fa) || pgs[0] || firstP;
+            const uniqPgs = [...new Set(vidPgs)];
+            const mainP = (sp && sp.fa) || uniqPgs[0] || firstP;
             const node = document.createElement('div');
             node.className = 'mm-node' + (isOpen ? ' open' : '');
             const doneMark = (vidId && state.vidDone[vidId]) ? '✅ ' : '';
-            node.innerHTML = `
-              <div class="mm-node-head" onclick="toggleMindNode('${escHtml(nodeKey)}')">
-                <span class="mm-node-title">${doneMark}${escHtml(vid.t)}</span>
-                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-                  ${pgs.length ? `<button class="at-pg-btn" style="padding:1px 6px; min-height:20px; font-size:0.68rem;" onclick="event.stopPropagation(); openFaPage(${mainP}, [${pgs.join(',')}]);">FA p.${mainP}${pgs.length > 1 ? '+' + (pgs.length - 1) : ''} ↗</button>` : ''}
-                  ${vidId && sp ? `<button class="at-pg-btn" style="padding:1px 6px; min-height:20px; font-size:0.68rem;" onclick="event.stopPropagation(); speakSingleVideoSpine('${vidId}')" title="Listen to this node aloud">🎧</button>` : ''}
-                  <span style="font-size:0.76rem; opacity:0.65;">${isOpen ? '▾' : '▸'}</span>
-                </div>
-              </div>
-              ${isOpen && sp ? `<div class="mm-leaves">
-                <div class="mm-leaf"><strong>🧬 3-Arrow Spine:</strong> ${formatRichSciLine(sp.spine, mainP)}</div>
-                <div class="mm-leaf hinge"><strong>⚖️ Flip-Word Hinge:</strong> ${formatRichSciLine(sp.hinge, mainP)}</div>
-                <div class="mm-leaf trap"><strong>🚨 Kill-Trap:</strong> ${formatRichSciLine(sp.trap, mainP)}</div>
-                <div class="mm-leaf bridge"><strong>🔗 Cross-Organ Bridge:</strong> ${formatRichSciLine(sp.bridge, mainP)}</div>
-              </div>` : ''}`;
+
+            const head = document.createElement('div');
+            head.className = 'mm-node-head';
+            head.onclick = () => toggleMindNode(nodeKey);
+            head.innerHTML = `
+              <span class="mm-node-title">${doneMark}${escHtml(vid.t)}</span>
+              <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                ${uniqPgs.length ? `<button class="at-pg-btn" style="padding:1px 6px; min-height:20px; font-size:0.68rem;" onclick="event.stopPropagation(); openFaPage(${mainP}, [${uniqPgs.join(',')}]);">FA p.${mainP}${uniqPgs.length > 1 ? '+' + (uniqPgs.length - 1) : ''} ↗</button>` : ''}
+                <span style="font-size:0.76rem; opacity:0.65;">${isOpen ? '▾' : '▸'}</span>
+              </div>`;
+            node.appendChild(head);
+
+            if (isOpen) {
+              const leaves = document.createElement('div');
+              leaves.className = 'mm-leaves';
+              if (sp) {
+                leaves.innerHTML = `
+                  <div class="mm-leaf"><strong>🧬 3-Arrow Spine:</strong> ${formatRichSciLine(sp.spine, mainP)}</div>
+                  <div class="mm-leaf hinge"><strong>⚖️ Flip-Word Hinge:</strong> ${formatRichSciLine(sp.hinge, mainP)}</div>
+                  <div class="mm-leaf trap"><strong>🚨 Kill-Trap:</strong> ${formatRichSciLine(sp.trap, mainP)}</div>
+                  <div class="mm-leaf bridge"><strong>🔗 Cross-Organ Bridge:</strong> ${formatRichSciLine(sp.bridge, mainP)}</div>`;
+              } else if (vid.p && vid.p.length) {
+                leaves.innerHTML = vid.p.map(x => `<div class="mm-leaf"><strong>FA p.${x.fa}:</strong> ${escHtml(x.s || '')}</div>`).join('');
+              }
+              node.appendChild(leaves);
+            }
             nodesEl.appendChild(node);
           });
           treeEl.appendChild(subDiv);
