@@ -493,43 +493,53 @@
     }
     .fa-note-pin:hover { border-color: var(--primary); }
 
-    /* FA PAGE REAL INLINE TEXT EDITOR — SIDE-BY-SIDE WITH FA PICTURE */
-    .reader-split { display: flex; align-items: stretch; gap: 0; }
-    .reader-split .reader-stage { flex: 1 1 54%; min-width: 0; }
-    .fa-text-editor {
-      display: none; flex: 0 0 420px; max-width: 46%; border-left: 1px solid var(--border);
-      padding: 10px 12px; background: var(--bg);
-      height: calc(100vh - 205px); min-height: 430px; overflow-y: auto;
+    /* FA PAGE LIVE EDITABLE MARGIN COLUMNS (CLICK ANY BOX IN COL 2/3/4 TO EDIT IN PLACE!) */
+    .fa-live-cols {
+      display: none; position: absolute; top: 0; bottom: 0; left: 47.37%; width: 52.63%; z-index: 11;
+      grid-template-columns: 33.33% 30.50% 36.17%;
+      background: #f5f1e8; border-left: 1px solid #d6cfc2;
+      line-height: 1.35; overflow: hidden;
     }
-    .fa-text-editor.show { display: block; }
-    @media (max-width: 820px) {
-      .reader-split { flex-direction: column; }
-      .reader-split .reader-stage { height: 52vh; min-height: 280px; }
-      .fa-text-editor { flex: none; max-width: 100%; width: 100%; border-left: none; border-top: 1px solid var(--border); height: auto; max-height: 48vh; min-height: 240px; }
+    .fa-live-cols.show { display: grid; }
+    .flc-col {
+      display: flex; flex-direction: column; gap: 6px; padding: 8px 7px;
+      overflow-y: auto; border-right: 1px solid #dfd8ca; background: #f5f1e8;
     }
-    .fte-head {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    .flc-col:last-child { border-right: none; background: #e9e3d6; }
+    .flc-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 3px 5px; border-radius: 5px; flex-shrink: 0;
     }
-    .fte-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
-      padding: 8px 10px; margin-bottom: 8px; box-shadow: var(--card-shadow);
+    .flc-hdr-bnb { background: rgba(245,158,11,0.16); color: #92400e; }
+    .flc-hdr-uw  { background: rgba(37,99,235,0.14); color: #1e40af; }
+    .flc-hdr-sci { background: rgba(15,110,110,0.15); color: #0f6e6e; }
+    .flc-add {
+      border: 1px solid currentColor; background: transparent; color: inherit;
+      font-size: 0.66rem; font-weight: 800; padding: 1px 6px; min-height: 18px; border-radius: 999px; cursor: pointer;
     }
-    .fte-col-tag {
-      display: inline-block; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.04em;
-      padding: 2px 6px; border-radius: 999px; text-transform: uppercase;
+    .flc-card {
+      position: relative; background: #fbf9f4; border: 1px solid #ddd5c5; border-radius: 7px;
+      padding: 6px 8px; box-shadow: 0 1px 3px rgba(28,25,20,0.08);
+      font-size: 0.72rem; color: #1c1b18; cursor: text; transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
-    .fte-col-bnb { background: rgba(245,158,11,0.16); color: #b45309; }
-    .fte-col-uw  { background: rgba(59,130,246,0.15); color: #1d4ed8; }
-    .fte-col-sci { background: rgba(15,110,110,0.15); color: #0f6e6e; }
-    .fte-title-inp {
-      width: 100%; font-weight: 800; font-size: 0.82rem; margin: 5px 0 4px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 7px;
+    .flc-card:hover { border-color: #0f6e6e; box-shadow: 0 2px 6px rgba(15,110,110,0.16); }
+    .flc-card.editing { border: 2px solid #0f6e6e; background: #fffefb; padding: 6px 7px; }
+    .flc-card-t { font-weight: 800; font-size: 0.75rem; margin-bottom: 3px; color: #1c1b18; padding-right: 18px; }
+    .flc-card-b { font-size: 0.71rem; line-height: 1.38; white-space: pre-wrap; color: #2d2a24; }
+    .flc-del {
+      position: absolute; top: 4px; right: 4px; border: none; background: transparent;
+      color: #b91c1c; font-size: 0.7rem; font-weight: 800; padding: 0 4px; min-height: 18px;
+      cursor: pointer; opacity: 0.45;
     }
-    .fte-body-inp {
-      width: 100%; min-height: 68px; font-family: inherit; font-size: 0.78rem; line-height: 1.44;
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 8px; resize: vertical;
+    .flc-card:hover .flc-del { opacity: 1; }
+    .flc-inp-t {
+      width: 100%; font-weight: 800; font-size: 0.75rem; margin-bottom: 4px;
+      background: #fff; color: #1c1b18; border: 1px solid #cbd5e1; border-radius: 5px; padding: 3px 6px;
+    }
+    .flc-inp-b {
+      width: 100%; min-height: 82px; font-family: inherit; font-size: 0.71rem; line-height: 1.38;
+      background: #fff; color: #1c1b18; border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 6px; resize: vertical;
     }
 
     /* SCROLL-KILLER EXCLUSION MCQ DRILL MODAL */
@@ -1081,7 +1091,7 @@
             <button id="zSci" class="z-btn" onclick="setReaderZoom('sci')" title="Zoom to Column 4: 1% Scientist Spine & Cluster Map">1%</button>
             <button id="veilBtn" class="z-btn" onclick="cycleFaVeil()" title="Cover margin/page to test recognition — tap veil to peek!">👁 Veil</button>
             <button id="faEditBtn" class="z-btn" onclick="toggleFaEditMode()" title="Highlight, draw, or add sticky notes on the page image">✏️ Draw</button>
-            <button id="faTextBtn" class="z-btn" onclick="toggleFaTextMode()" title="Edit the actual text & cards on this FA page directly (2-way synced!)">📝 Text</button>
+            <button id="faTextBtn" class="z-btn active" onclick="toggleFaTextMode()" title="Click any box in Col 2, Col 3, or Col 4 to edit it live!">📝 Live Cols</button>
             <button class="z-btn" onclick="nudgeReaderZoom(-0.2)">−</button>
             <button class="z-btn" onclick="nudgeReaderZoom(0.2)">+</button>
             
@@ -1105,11 +1115,11 @@
           <button class="primary" style="padding:3px 10px; min-height:27px; font-size:0.74rem; margin-left:auto;" onclick="toggleFaEditMode(false)">✓ Done</button>
         </div>
         <div id="readerChips" class="chip-strip"></div>
-        <div class="reader-split">
         <div id="readerStage" class="reader-stage">
           <div id="readerWrap" class="reader-wrap">
             <img id="faPageImg" alt="First Aid Page" />
             <canvas id="pdfCanvas"></canvas>
+            <div id="faLiveCols" class="fa-live-cols"></div>
             <canvas id="faEditCanvas" class="fa-edit-canvas"></canvas>
             <div id="faTextLayer" class="fa-text-layer"></div>
             <div id="faVeil" class="fa-veil" onclick="peekFaVeil(event)">
@@ -1119,8 +1129,6 @@
           <div id="readerMsg" class="reader-msg">
             Tap any <strong>⭐ FA</strong> pill in Study or choose an annotated page below.
           </div>
-        </div>
-        <div id="faTextEditor" class="fa-text-editor"></div>
         </div>
       </div>
 
@@ -3023,15 +3031,14 @@
       cvs.addEventListener('pointercancel', finishStroke);
     })();
 
-    // --- FA PAGE REAL INLINE TEXT EDITOR (NOT A PICTURE — 2-WAY SYNCED) ---
-    let faTextMode = false;
+    // --- FA PAGE LIVE EDITABLE MARGIN COLUMNS (CLICK ANY BOX IN COL 2/3/4 TO EDIT IN PLACE!) ---
+    let faTextMode = true, faActiveCard = null;
     function getEditablePageData(p) {
       const key = String(p || readerFaPage);
       const custom = state.faTextEdits && state.faTextEdits[key];
       if (custom) return JSON.parse(JSON.stringify(custom));
       const base = (atlasNotes.pages && atlasNotes.pages[key]) || {};
       return {
-        customText: '',
         bnb: JSON.parse(JSON.stringify(base.bnb || [])),
         uw:  JSON.parse(JSON.stringify(base.uw  || [])),
         sci: JSON.parse(JSON.stringify(base.sci || []))
@@ -3047,116 +3054,152 @@
     }
     function toggleFaTextMode(force) {
       faTextMode = (typeof force === 'boolean') ? force : !faTextMode;
-      const ed = document.getElementById('faTextEditor');
       const btn = document.getElementById('faTextBtn');
       if (btn) btn.classList.toggle('active', faTextMode);
-      if (ed) ed.classList.toggle('show', faTextMode);
-      if (faTextMode) {
-        setReaderZoom('fa');
-        renderFaTextEditor();
-      } else {
-        applyImageZoom();
+      renderFaTextEditor();
+    }
+    function syncFaEditLayer() {
+      const cvs = document.getElementById('faEditCanvas');
+      const img = document.getElementById('faPageImg');
+      const pdfC = document.getElementById('pdfCanvas');
+      const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
+      if (cvs && activeEl) {
+        const w = activeEl.clientWidth || parseInt(activeEl.style.width, 10) || 800;
+        const h = activeEl.clientHeight || parseInt(activeEl.style.height, 10) || 600;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cvs.width = Math.max(1, Math.round(w * dpr));
+        cvs.height = Math.max(1, Math.round(h * dpr));
+        cvs.style.width = `${w}px`;
+        cvs.style.height = `${h}px`;
+        renderFaEdits();
       }
+      renderFaTextEditor();
     }
     function renderFaTextEditor() {
-      const ed = document.getElementById('faTextEditor');
-      if (!ed) return;
+      const wrap = document.getElementById('faLiveCols');
+      const img = document.getElementById('faPageImg');
+      const pdfC = document.getElementById('pdfCanvas');
+      const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
+      if (!wrap) return;
+      if (!faTextMode || !activeEl) { wrap.classList.remove('show'); return; }
+      const ratio = activeEl.tagName === 'IMG'
+        ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
+        : (activeEl.width / Math.max(1, activeEl.height));
+      if (ratio <= 1.15) { wrap.classList.remove('show'); return; }
+      const isFour = ratio > 1.55;
+      wrap.style.left = isFour ? '47.37%' : '58.6%';
+      wrap.style.width = isFour ? '52.63%' : '41.4%';
+      wrap.classList.add('show');
+
       const p = readerFaPage;
       const data = getEditablePageData(p);
-      ed.innerHTML = '';
-
-      const hdr = document.createElement('div');
-      hdr.className = 'fte-head';
-      hdr.innerHTML = `
-        <div>
-          <strong style="font-size:0.84rem;">📝 FA p.${p} Annotations</strong>
-          <span class="small muted" style="margin-left:4px;">(auto-saved)</span>
-        </div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button class="z-btn" onclick="addFaTextCard('bnb')">+ BnB</button>
-          <button class="z-btn" onclick="addFaTextCard('uw')">+ UW</button>
-          <button class="z-btn" onclick="addFaTextCard('sci')">+ 1%</button>
-          <button class="z-btn" onclick="resetFaTextPage()" title="Reset page">↺</button>
-          <button class="z-btn" onclick="toggleFaTextMode(false)" title="Close">✕</button>
-        </div>
-      `;
-      ed.appendChild(hdr);
-
-      const myBox = document.createElement('div');
-      myBox.className = 'fte-card';
-      myBox.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span class="fte-col-tag fte-col-sci">MY FA p.${p} TEXT / SUMMARY</span><span class="small muted">Edit directly</span></div>`;
-      const myTa = document.createElement('textarea');
-      myTa.className = 'fte-body-inp';
-      myTa.style.marginTop = '6px';
-      myTa.placeholder = `Type or paste your own editable notes / key lines for FA p.${p}...`;
-      myTa.value = data.customText || '';
-      myTa.oninput = () => {
-        const cur = getEditablePageData(p);
-        cur.customText = myTa.value;
-        saveEditablePageData(p, cur);
-      };
-      myBox.appendChild(myTa);
-      ed.appendChild(myBox);
+      wrap.innerHTML = '';
 
       const cols = [
-        { key:'bnb', label:'Col 2 · BnB + Board Pearl', cls:'fte-col-bnb' },
-        { key:'uw',  label:'Col 3 · UWorld Pearl',      cls:'fte-col-uw' },
-        { key:'sci', label:'Col 4 · 1% Scientist Spine', cls:'fte-col-sci' }
+        { key:'bnb', label:'Col 2 · BnB', cls:'flc-hdr-bnb' },
+        { key:'uw',  label:'Col 3 · UWorld', cls:'flc-hdr-uw' },
+        { key:'sci', label:'Col 4 · 1% Spine', cls:'flc-hdr-sci' }
       ];
-      let totalCards = 0;
       cols.forEach(col => {
+        const colEl = document.createElement('div');
+        colEl.className = 'flc-col';
+
+        const hdr = document.createElement('div');
+        hdr.className = `flc-hdr ${col.cls}`;
+        hdr.innerHTML = `<span>${col.label}</span>`;
+        const addBtn = document.createElement('button');
+        addBtn.className = 'flc-add';
+        addBtn.textContent = '+ Add';
+        addBtn.onclick = ev => { ev.stopPropagation(); addFaTextCard(col.key); };
+        hdr.appendChild(addBtn);
+        colEl.appendChild(hdr);
+
         (data[col.key] || []).forEach((card, idx) => {
-          totalCards++;
+          const isEd = faActiveCard && faActiveCard.p === p && faActiveCard.col === col.key && faActiveCard.idx === idx;
           const box = document.createElement('div');
-          box.className = 'fte-card';
-          const top = document.createElement('div');
-          top.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:6px;';
-          top.innerHTML = `<span class="fte-col-tag ${col.cls}">${col.label}${card.ty ? ' · ' + escapeHtml(String(card.ty).toUpperCase()) : ''}</span>`;
-          const delBtn = document.createElement('button');
-          delBtn.className = 'ghost';
-          delBtn.style.cssText = 'padding:2px 7px; min-height:24px; font-size:0.72rem; color:var(--rose);';
-          delBtn.textContent = '✕ Delete';
-          delBtn.onclick = () => {
-            const cur = getEditablePageData(p);
-            cur[col.key].splice(idx, 1);
-            saveEditablePageData(p, cur);
-            renderFaTextEditor();
-          };
-          top.appendChild(delBtn);
-          box.appendChild(top);
+          box.className = 'flc-card' + (isEd ? ' editing' : '');
 
-          const tInp = document.createElement('input');
-          tInp.type = 'text';
-          tInp.className = 'fte-title-inp';
-          tInp.value = card.t || '';
-          tInp.placeholder = 'Card title...';
-          tInp.oninput = () => {
-            const cur = getEditablePageData(p);
-            if (cur[col.key][idx]) cur[col.key][idx].t = tInp.value;
-            saveEditablePageData(p, cur);
-          };
-          box.appendChild(tInp);
+          if (isEd) {
+            const tInp = document.createElement('input');
+            tInp.type = 'text';
+            tInp.className = 'flc-inp-t';
+            tInp.value = card.t || '';
+            tInp.placeholder = 'Title...';
 
-          const bInp = document.createElement('textarea');
-          bInp.className = 'fte-body-inp';
-          bInp.value = Array.isArray(card.l) ? card.l.join('\n') : (card.l || '');
-          bInp.placeholder = 'Card text lines...';
-          bInp.oninput = () => {
-            const cur = getEditablePageData(p);
-            if (cur[col.key][idx]) cur[col.key][idx].l = bInp.value.split('\n');
-            saveEditablePageData(p, cur);
-          };
-          box.appendChild(bInp);
-          ed.appendChild(box);
+            const bInp = document.createElement('textarea');
+            bInp.className = 'flc-inp-b';
+            bInp.value = Array.isArray(card.l) ? card.l.join('\n') : (card.l || '');
+            bInp.placeholder = 'Type notes...';
+
+            const doneRow = document.createElement('div');
+            doneRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-top:4px;';
+            const saveFn = () => {
+              const cur = getEditablePageData(p);
+              if (cur[col.key][idx]) {
+                cur[col.key][idx].t = tInp.value;
+                cur[col.key][idx].l = bInp.value.split('\n');
+                saveEditablePageData(p, cur);
+              }
+            };
+            tInp.oninput = saveFn;
+            bInp.oninput = saveFn;
+
+            const doneBtn = document.createElement('button');
+            doneBtn.className = 'primary';
+            doneBtn.style.cssText = 'padding:2px 8px; min-height:22px; font-size:0.68rem;';
+            doneBtn.textContent = '✓ Save';
+            doneBtn.onclick = ev => { ev.stopPropagation(); saveFn(); faActiveCard = null; renderFaTextEditor(); };
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'ghost';
+            delBtn.style.cssText = 'padding:2px 6px; min-height:22px; font-size:0.68rem; color:#b91c1c;';
+            delBtn.textContent = 'Delete';
+            delBtn.onclick = ev => {
+              ev.stopPropagation();
+              const cur = getEditablePageData(p);
+              cur[col.key].splice(idx, 1);
+              saveEditablePageData(p, cur);
+              faActiveCard = null;
+              renderFaTextEditor();
+            };
+
+            doneRow.appendChild(delBtn);
+            doneRow.appendChild(doneBtn);
+            box.appendChild(tInp);
+            box.appendChild(bInp);
+            box.appendChild(doneRow);
+            setTimeout(() => { try { bInp.focus(); } catch (e) {} }, 10);
+          } else {
+            const delBtn = document.createElement('button');
+            delBtn.className = 'flc-del';
+            delBtn.textContent = '✕';
+            delBtn.title = 'Delete box';
+            delBtn.onclick = ev => {
+              ev.stopPropagation();
+              const cur = getEditablePageData(p);
+              cur[col.key].splice(idx, 1);
+              saveEditablePageData(p, cur);
+              renderFaTextEditor();
+            };
+            const tDiv = document.createElement('div');
+            tDiv.className = 'flc-card-t';
+            tDiv.textContent = card.t || 'Untitled';
+            const bDiv = document.createElement('div');
+            bDiv.className = 'flc-card-b';
+            bDiv.textContent = Array.isArray(card.l) ? card.l.join('\n') : (card.l || '');
+            box.appendChild(delBtn);
+            box.appendChild(tDiv);
+            box.appendChild(bDiv);
+            box.onclick = ev => {
+              ev.stopPropagation();
+              faActiveCard = { p, col: col.key, idx };
+              renderFaTextEditor();
+            };
+          }
+          colEl.appendChild(box);
         });
+        wrap.appendChild(colEl);
       });
-      if (totalCards === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'small muted';
-        empty.style.padding = '8px 2px';
-        empty.textContent = `No pre-annotated margin cards on FA p.${p} yet — use "+ BnB Card", "+ UWorld Card", or "+ 1% Spine" above to add editable text cards!`;
-        ed.appendChild(empty);
-      }
     }
     function addFaTextCard(colKey) {
       const p = readerFaPage;
@@ -3164,17 +3207,8 @@
       const ty = colKey === 'bnb' ? 'bnb' : (colKey === 'uw' ? 'uw' : 'spine');
       cur[colKey].unshift({ ty, t: 'New Note', l: ['• '] });
       saveEditablePageData(p, cur);
+      faActiveCard = { p, col: colKey, idx: 0 };
       renderFaTextEditor();
-    }
-    function resetFaTextPage() {
-      const p = String(readerFaPage);
-      if (!confirm(`Reset FA p.${p} text back to the original annotations?`)) return;
-      if (state.faTextEdits) delete state.faTextEdits[p];
-      touchKey('ft:' + p);
-      save();
-      renderFaTextEditor();
-      if (typeof renderAtlas === 'function') renderAtlas();
-      showToast(`Reset FA p.${p} text`);
     }
 
     // --- SCROLL-KILLER 60s EXCLUSION MCQ DRILL ENGINE ---
