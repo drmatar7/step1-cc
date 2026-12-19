@@ -2035,7 +2035,7 @@
         const exportObj = {
           v: 6, updatedAt: Date.now(),
           startDate: state.startDate, pace: state.pace,
-          vidDone: state.vidDone, vidDoneOn: state.vidDoneOn || {}, vidShaky: state.vidShaky, faPins: state.faPins || {}, srs: state.srs || {},
+          vidDone: state.vidDone, vidDoneOn: state.vidDoneOn || {}, vidShaky: state.vidShaky, faPins: state.faPins || {}, faEdits: state.faEdits || {}, faTextEdits: state.faTextEdits || {}, srs: state.srs || {},
           drillStats: state.drillStats || { right:0, total:0, seen:{} },
           extraDone: state.extraDone,
           lifeDone: state.lifeDone, prayerDone: state.prayerDone,
@@ -3080,7 +3080,9 @@
       const pdfC = document.getElementById('pdfCanvas');
       const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
       if (!wrap) return;
-      if (!faTextMode || !activeEl) { wrap.classList.remove('show'); return; }
+      const p = readerFaPage;
+      const hasEdits = !!(state.faTextEdits && state.faTextEdits[String(p)]);
+      if ((!faTextMode && !hasEdits) || !activeEl) { wrap.classList.remove('show'); return; }
       const ratio = activeEl.tagName === 'IMG'
         ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
         : (activeEl.width / Math.max(1, activeEl.height));
@@ -3090,7 +3092,6 @@
       wrap.style.width = isFour ? '52.63%' : '41.4%';
       wrap.classList.add('show');
 
-      const p = readerFaPage;
       const data = getEditablePageData(p);
       wrap.innerHTML = '';
 
@@ -3106,17 +3107,20 @@
         const hdr = document.createElement('div');
         hdr.className = `flc-hdr ${col.cls}`;
         hdr.innerHTML = `<span>${col.label}</span>`;
-        const addBtn = document.createElement('button');
-        addBtn.className = 'flc-add';
-        addBtn.textContent = '+ Add';
-        addBtn.onclick = ev => { ev.stopPropagation(); addFaTextCard(col.key); };
-        hdr.appendChild(addBtn);
+        if (faTextMode) {
+          const addBtn = document.createElement('button');
+          addBtn.className = 'flc-add';
+          addBtn.textContent = '+ Add';
+          addBtn.onclick = ev => { ev.stopPropagation(); addFaTextCard(col.key); };
+          hdr.appendChild(addBtn);
+        }
         colEl.appendChild(hdr);
 
         (data[col.key] || []).forEach((card, idx) => {
-          const isEd = faActiveCard && faActiveCard.p === p && faActiveCard.col === col.key && faActiveCard.idx === idx;
+          const isEd = faTextMode && faActiveCard && faActiveCard.p === p && faActiveCard.col === col.key && faActiveCard.idx === idx;
           const box = document.createElement('div');
           box.className = 'flc-card' + (isEd ? ' editing' : '');
+          if (!faTextMode) box.style.cursor = 'default';
 
           if (isEd) {
             const tInp = document.createElement('input');
@@ -3170,24 +3174,26 @@
             setTimeout(() => { try { bInp.focus(); } catch (e) {} }, 10);
           } else {
             box.innerHTML = renderSciCardHtml(card, p);
-            const delBtn = document.createElement('button');
-            delBtn.className = 'flc-del';
-            delBtn.textContent = '✕';
-            delBtn.title = 'Delete box';
-            delBtn.onclick = ev => {
-              ev.stopPropagation();
-              const cur = getEditablePageData(p);
-              cur[col.key].splice(idx, 1);
-              saveEditablePageData(p, cur);
-              renderFaTextEditor();
-            };
-            box.appendChild(delBtn);
-            box.onclick = ev => {
-              if (ev.target && ev.target.closest('.tp-pill')) return;
-              ev.stopPropagation();
-              faActiveCard = { p, col: col.key, idx };
-              renderFaTextEditor();
-            };
+            if (faTextMode) {
+              const delBtn = document.createElement('button');
+              delBtn.className = 'flc-del';
+              delBtn.textContent = '✕';
+              delBtn.title = 'Delete box';
+              delBtn.onclick = ev => {
+                ev.stopPropagation();
+                const cur = getEditablePageData(p);
+                cur[col.key].splice(idx, 1);
+                saveEditablePageData(p, cur);
+                renderFaTextEditor();
+              };
+              box.appendChild(delBtn);
+              box.onclick = ev => {
+                if (ev.target && ev.target.closest('.tp-pill')) return;
+                ev.stopPropagation();
+                faActiveCard = { p, col: col.key, idx };
+                renderFaTextEditor();
+              };
+            }
           }
           colEl.appendChild(box);
         });
