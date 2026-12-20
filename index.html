@@ -2872,6 +2872,7 @@
         cvs.classList.toggle('eraser', faEditMode && faEditTool === 'erase');
       }
       if (faEditMode) showToast('Edit mode ON — highlight, draw, or tap T Note to drop a sticky note!');
+      if (typeof renderFaTextEditor === 'function') renderFaTextEditor();
     }
     function setFaEditTool(tool) {
       faEditTool = tool;
@@ -3086,8 +3087,9 @@
       const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
       if (!wrap) return;
       const p = readerFaPage;
-      const hasEdits = !!(state.faTextEdits && state.faTextEdits[String(p)]);
-      if ((!faTextMode && !hasEdits) || !activeEl) { wrap.classList.remove('show'); return; }
+      const baseP = (atlasNotes.pages && atlasNotes.pages[String(p)]) || {};
+      const hasNotes = !!((state.faTextEdits && state.faTextEdits[String(p)]) || (baseP.bnb && baseP.bnb.length) || (baseP.uw && baseP.uw.length) || (baseP.sci && baseP.sci.length));
+      if ((!faTextMode && !hasNotes) || faEditMode || !activeEl) { wrap.classList.remove('show'); return; }
       const ratio = activeEl.tagName === 'IMG'
         ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
         : (activeEl.width / Math.max(1, activeEl.height));
