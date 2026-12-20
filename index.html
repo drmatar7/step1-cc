@@ -1556,9 +1556,9 @@
     }
 
     const PACES = {
-      sweetspot: { name:'Sweet Spot (~13 Wks • 2.0×)', endoFull:170, endoWork:96,  full:142, work:80,  fri:110, uwP1F:40, uwP1W:40, uwP1Fri:40, uwP2F:40, uwP2W:40, uwP2Fri:40, uwP3F:80, uwP3W:40 },
-      fast:      { name:'Fast Track (~10 Wks • 1.5×)', endoFull:244, endoWork:121, full:185, work:105, fri:145, uwP1F:80, uwP1W:60, uwP1Fri:40, uwP2F:60, uwP2W:60, uwP2Fri:40, uwP3F:80, uwP3W:60 },
-      steady:    { name:'Steady (~14 Wks • 2.0×)',     endoFull:140, endoWork:75,  full:105, work:55,  fri:85,  uwP1F:40, uwP1W:20, uwP1Fri:40, uwP2F:40, uwP2W:40, uwP2Fri:40, uwP3F:60, uwP3W:40 }
+      sweetspot: { name:'Sweet Spot (9h/7h/3.5h • 2.0×)', endoFull:224, endoTue:175, endoWork:90, full:160, tue:115, work:40, fri:140, uwP1F:40, uwP1Tue:40, uwP1W:30, uwP1Fri:40, uwP2F:40, uwP2Tue:40, uwP2W:30, uwP2Fri:40, uwP3F:80, uwP3W:40 },
+      fast:      { name:'Fast Track (~8 Wks • 1.5×)',       endoFull:244, endoTue:190, endoWork:110, full:195, tue:140, work:60, fri:165, uwP1F:80, uwP1Tue:60, uwP1W:40, uwP1Fri:40, uwP2F:60, uwP2Tue:60, uwP2W:40, uwP2Fri:40, uwP3F:80, uwP3W:60 },
+      steady:    { name:'Steady (~13 Wks • 2.0×)',         endoFull:170, endoTue:130, endoWork:65,  full:120, tue:90,  work:30, fri:105, uwP1F:40, uwP1Tue:20, uwP1W:20, uwP1Fri:40, uwP2F:40, uwP2Tue:40, uwP2W:20, uwP2Fri:40, uwP3F:60, uwP3W:40 }
     };
 
     const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1657,27 +1657,27 @@
         };
       } else if (dow === 5) {
         out = {
-          tag: "Friday • 7:30 AM–3:35 PM • Jumu'ah + Gym + Eve OFF",
-          windows: [ { s:450, e:690, gap:null }, { s:800, e:935, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
-          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'3:35–5:15 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'5:00 PM+' } ]
+          tag: "Friday (9h) • 7:30 AM–4:30 PM • Jumu'ah + Gym + Eve OFF",
+          windows: [ { s:450, e:690, gap:null }, { s:795, e:990, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
+          life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'After 4:30 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'4:30 PM+' } ]
         };
       } else if (dow === 2) {
         out = {
-          tag: 'Sweet Spot (Gym Rest Day) • 7:30 AM–5:00 PM',
-          windows: [ { s:450, e:750, gap:null }, { s:795, e:1020, gap:`Dhuhr ${pDhuhr} (20m) • Lunch` } ],
-          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Evening 100% FREE after 5:00 PM • Bed 10–11 PM', time:'5:00 PM+' } ]
+          tag: 'Tuesday (7h Morning) • 7:30 AM–2:30 PM (Gym Rest)',
+          windows: [ { s:450, e:750, gap:null }, { s:790, e:870, gap:`Dhuhr ${pDhuhr} (20m) • Quick Lunch` } ],
+          life: [ { id:'l_restt', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_freet', label:'Afternoon & Evening FREE / Shift Window', time:'2:30 PM+' } ]
         };
       } else if (dow === 3) {
         out = {
-          tag: 'Work Shift Day • 7:30–11 AM & 2–4 PM • 4 PM–12 AM Silent FA',
-          windows: [ { s:450, e:660, gap:null }, { s:840, e:960, gap:`Drive to Work (11:00 AM–2:00 PM) • Dhuhr ${pDhuhr}` }, { s:960, e:1440, gap:`Asr ${pAsr} → Work Shift (4 PM–12 AM · Silent Tablet FA)` } ],
-          life: [ { id:'l_shw', label:'Work Shift (Silent FA Reading & ⚡ Drill on Tablet)', time:'4:00 PM–12:00 AM' }, { id:'l_cslp', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' } ]
+          tag: 'Wednesday (3–4h Evening) • 6:30–10:00 PM (Post-Shift)',
+          windows: [ { s:1110, e:1320, gap:`Daytime Shift → Start 6:30 PM (includes 20m Isha ${pIsha})` } ],
+          life: [ { id:'l_shw', label:'Work Shift (Daytime) • Study 6:30–10:00 PM (3.5h)', time:'6:30–10:00 PM' }, { id:'l_cslp', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' } ]
         };
       } else {
         out = {
-          tag: 'Sweet Spot + Gym • 7:30 AM–5:00 PM (Evenings FREE!)',
-          windows: [ { s:450, e:750, gap:null }, { s:795, e:1020, gap:`Dhuhr ${pDhuhr} (20m) • Lunch` } ],
-          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'After 5:00 PM' }, { id:'l_free', label:'Evening FREE after 5:00 PM • No Burnout!', time:'5:00 PM+' } ]
+          tag: 'Main Day (9h) • 7:30 AM–4:30 PM (Evenings FREE!)',
+          windows: [ { s:450, e:750, gap:null }, { s:795, e:990, gap:`Dhuhr ${pDhuhr} (20m) • Lunch` } ],
+          life: [ { id:'l_gym', label:'🏋️ Gym (5-Day Routine: Thu–Mon · 1h 40m)', time:'After 4:30 PM' }, { id:'l_free', label:'Evening FREE after 4:30 PM • Sleep 10–10:30 PM', time:'4:30 PM+' } ]
         };
       }
       out.prayers = prayers;
@@ -2257,17 +2257,12 @@
 
       while (sIdx < queues.length && dayNum < 300) {
         const iso = addISO(liveAnchorISO, liveOffset++);
-        const dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5), isEndo = (sIdx === 0);
+        const dow = parseISO(iso).getDay(), isWork = (dow === 3), isTue = (dow === 2), isFri = (dow === 5), isEndo = (sIdx === 0);
 
-        // 3-Day Endocrinology Sprint (Dec 19–21): Today capped at 188m raw (v1..v8 = finishes 11:45 PM @ 2.0x, ZERO midnight overflow!)
-        let targetMin = isEndo ? (isWork ? cfg.endoWork : cfg.endoFull) : (isWork ? cfg.work : (isFri ? cfg.fri : cfg.full));
-        if (isEndo) {
-          const nextId = queues[0].vids[0]?.id || '';
-          if (nextId === 'v1' || iso === '2026-12-19') targetMin = 188;       // Day 1 (4:30 PM–12:00 AM): v1..v8 (188m raw → 11:45 PM @ 2.0x!)
-          else if (iso === '2026-12-20') targetMin = 240;                    // Day 2 (7:30 AM–5:00 PM): v9..v19 (240m raw)
-          else if (iso === '2026-12-21') targetMin = 250;                    // Day 3 (7:30 AM–5:00 PM): v20..v30 (242m raw → 30/30 Endo done!)
-          else if (isSweet) targetMin = isWork ? 120 : (isFri ? 135 : 225);
-        }
+        // 9h Main Days (Thu–Mon 7:30 AM–4:30 PM) · 7h Tue Morning · 3–4h Wed Evening (6:30–10:00 PM)
+        let targetMin = isEndo
+          ? (isWork ? (cfg.endoWork || 90) : (isTue ? (cfg.endoTue || 175) : cfg.endoFull))
+          : (isWork ? cfg.work : (isTue ? (cfg.tue || 115) : (isFri ? cfg.fri : cfg.full)));
 
         const picked = []; let pickedMin = 0, finishedEndoToday = false;
         while (sIdx < queues.length) {
@@ -2283,8 +2278,8 @@
         if (isEndo) { phase = 'Phase 0'; uwT = 0; }
         else {
           if (uwStartDay === null) uwStartDay = dayNum;
-          if (dayNum - uwStartDay < 14) { phase = 'Phase 1'; uwT = isWork ? cfg.uwP1W : (isFri ? cfg.uwP1Fri : cfg.uwP1F); }
-          else { phase = 'Phase 2'; uwT = isWork ? cfg.uwP2W : (isFri ? cfg.uwP2Fri : cfg.uwP2F); }
+          if (dayNum - uwStartDay < 14) { phase = 'Phase 1'; uwT = isWork ? cfg.uwP1W : (isTue ? (cfg.uwP1Tue || cfg.uwP1F) : (isFri ? cfg.uwP1Fri : cfg.uwP1F)); }
+          else { phase = 'Phase 2'; uwT = isWork ? cfg.uwP2W : (isTue ? (cfg.uwP2Tue || cfg.uwP2F) : (isFri ? cfg.uwP2Fri : cfg.uwP2F)); }
         }
 
         const uwPulls = pullUw(uwT), uwTot = uwPulls.reduce((s, x) => s + x.count, 0), type = isWork ? 'work' : (isFri ? 'flex' : 'full'), extras = [];
