@@ -1666,6 +1666,12 @@
           windows: [ { s:450, e:690, gap:null }, { s:795, e:990, gap:"Ghusl • Jumu'ah Prayer (~12:15–1:15 PM) • Family Lunch" } ],
           life: [ { id:'l_juma', label:"Jumu'ah Prayer & Surah Al-Kahf", time:'11:30 AM–1:15 PM' }, { id:'l_gymf', label:'🏋️ Gym (5-Day Routine · 1h 40m)', time:'After 4:30 PM' }, { id:'l_off', label:'Friday Evening 100% OFF', time:'4:30 PM+' } ]
         };
+      } else if (iso === '2026-12-22' || iso === '2026-12-23') {
+        out = {
+          tag: (dow === 2 ? 'Tuesday' : 'Wednesday') + ' (This Week 9h Full • Off Work!) • 7:30 AM–4:30 PM',
+          windows: [ { s:450, e:750, gap:null }, { s:795, e:990, gap:`Dhuhr ${pDhuhr} (20m) • Lunch` } ],
+          life: [ { id:'l_rest_thiswk', label:'Gym Rest Day (2/wk recovery: Tue & Wed)', time:'Recovery' }, { id:'l_offwrk', label:'Off Work This Week! 9h Block 7:30 AM–4:30 PM • Evening FREE!', time:'4:30 PM+' } ]
+        };
       } else if (dow === 2) {
         out = {
           tag: 'Tuesday (7h Morning) • 7:30 AM–2:30 PM (Gym Rest)',
@@ -2262,7 +2268,8 @@
 
       while (sIdx < queues.length && dayNum < 300) {
         const iso = addISO(liveAnchorISO, liveOffset++);
-        const dow = parseISO(iso).getDay(), isWork = (dow === 3), isTue = (dow === 2), isFri = (dow === 5), isEndo = (sIdx === 0);
+        const isFullOffOverride = (iso === '2026-12-22' || iso === '2026-12-23');
+        const dow = parseISO(iso).getDay(), isWork = (dow === 3) && !isFullOffOverride, isTue = (dow === 2) && !isFullOffOverride, isFri = (dow === 5), isEndo = (sIdx === 0);
 
         // 9h Main Days (Thu–Mon 7:30 AM–4:30 PM) · 7h Tue Morning · 3–4h Wed Evening (6:30–10:00 PM)
         let targetMin = isEndo
