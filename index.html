@@ -528,6 +528,11 @@
     .flc-card .sci-c-badge { font-size: 0.56rem; padding: 1px 5px; }
     .flc-card .sci-c-body { padding: 5px 7px 6px; }
     .flc-card.readonly:hover { box-shadow: none; }
+    .sci-vid-tag {
+      font-size: 0.60rem; font-weight: 700; opacity: 0.78; padding: 2px 8px 4px;
+      border-top: 1px dashed rgba(28,25,20,0.12); color: var(--sc-acc, #0f6e6e);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .flc-card.editing { border: 2px solid #0f6e6e; background: #fffefb; padding: 6px 7px; box-shadow: 0 2px 8px rgba(15,110,110,0.2); }
     .flc-card-t { font-weight: 800; font-size: 0.75rem; margin-bottom: 3px; color: #1c1b18; padding-right: 18px; }
     .flc-card-b { font-size: 0.71rem; line-height: 1.38; white-space: pre-wrap; color: #2d2a24; }
@@ -4436,6 +4441,32 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
     }
 
+    let _faPageVidMap = null;
+    function getVideoTagForPage(faPage) {
+      const p = Number(faPage);
+      if (!p) return '';
+      if (!_faPageVidMap) {
+        _faPageVidMap = {};
+        (CURRICULUM || []).forEach(sec => {
+          (sec.videos || []).forEach(v => {
+            String(v.fa || '').split(',').forEach(part => {
+              const seg = part.trim();
+              const rm = seg.match(/^(\d+)\s*[–\-]\s*(\d+)$/);
+              if (rm) {
+                const a = Number(rm[1]), b = Number(rm[2]);
+                for (let k = a; k <= b; k++) (_faPageVidMap[k] = _faPageVidMap[k] || []).push(v.t);
+              } else {
+                const n = Number(seg.replace(/[^\d]/g, ''));
+                if (n) (_faPageVidMap[n] = _faPageVidMap[n] || []).push(v.t);
+              }
+            });
+          });
+        });
+      }
+      const list = _faPageVidMap[p];
+      return (list && list.length) ? list.join(' · ') : '';
+    }
+
     function formatRichSciLine(rawLine, fromFaPage) {
       let h = escHtml(String(rawLine == null ? '' : rawLine).replace(/`/g, ''));
       h = h.replace(/\*\*([^*]+)\*\*/g, (m, inner) => {
@@ -4506,9 +4537,11 @@
         blocks.push(`<div class="sci-bul">${formatRichSciLine(cleanBul, faPage)}</div>`);
         i++;
       }
+      const vidTag = sc.vidTitle || getVideoTagForPage(faPage);
+      const vidHtml = vidTag ? `<div class="sci-vid-tag" title="From video: ${escHtml(vidTag)}">🎬 ${escHtml(vidTag)}</div>` : '';
       return `<div class="sci-card-mini ${escHtml(ty)}">
         <div class="sci-c-hdr"><span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>
-        <div class="sci-c-body">${blocks.join('')}</div>
+        <div class="sci-c-body">${blocks.join('')}</div>${vidHtml}
       </div>`;
     }
 
