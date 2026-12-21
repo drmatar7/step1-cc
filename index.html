@@ -540,9 +540,9 @@
     }
     .flc-card.readonly:hover { box-shadow: none; }
     .sci-vid-tag {
-      font-size: 0.48rem; font-weight: 500; line-height: 1.18; opacity: 0.48; padding: 1px 7px 2px;
-      color: var(--muted, #6b655c); letter-spacing: 0;
-      white-space: normal; overflow-wrap: anywhere;
+      display: block; font-size: 9px; font-weight: 600; line-height: 1.22; opacity: 0.72; padding: 2px 7px 3px;
+      color: var(--muted, #57534e); letter-spacing: 0;
+      white-space: normal; overflow: visible; word-break: break-word;
     }
     .flc-card.editing { border: 2px solid #0f6e6e; background: #fffefb; padding: 6px 7px; box-shadow: 0 2px 8px rgba(15,110,110,0.2); }
     .flc-card-t { font-weight: 800; font-size: 0.75rem; margin-bottom: 3px; color: #1c1b18; padding-right: 18px; }
@@ -4600,8 +4600,10 @@
       const icoHtml = getVisualAnchorSvg(ty, sc.t, rawLines);
       const hookTxt = getSketchyHook(sc, faPage);
       const hookHtml = hookTxt ? `<div class="sci-sketchy-hook">🎨 ${escHtml(hookTxt)}</div>` : '';
+      const vidTag = sc.vidTitle || getVideoTagForPage(faPage);
+      const vidHtml = vidTag ? `<div class="sci-vid-tag" title="From video: ${escHtml(vidTag)}">🎬 ${escHtml(vidTag)}</div>` : '';
       if (!rawLines.length) {
-        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>${hookHtml}</div>`;
+        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>${hookHtml}${vidHtml}</div>`;
       }
       const blocks = [];
       let i = 0;
@@ -4646,8 +4648,6 @@
         blocks.push(`<div class="sci-bul">${formatRichSciLine(cleanBul, faPage)}</div>`);
         i++;
       }
-      const vidTag = sc.vidTitle || getVideoTagForPage(faPage);
-      const vidHtml = vidTag ? `<div class="sci-vid-tag" title="From video: ${escHtml(vidTag)}">🎬 ${escHtml(vidTag)}</div>` : '';
       return `<div class="sci-card-mini ${escHtml(ty)}">
         <div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>${hookHtml}
         <div class="sci-c-body">${blocks.join('')}</div>${vidHtml}
