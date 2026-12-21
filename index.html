@@ -522,11 +522,12 @@
       position: relative; border-radius: 7px; cursor: text; transition: box-shadow 0.12s ease;
     }
     .flc-card:hover { box-shadow: 0 0 0 2px #0f6e6e; }
-    .flc-card .sci-card-mini { margin: 0; border-radius: 7px; font-size: 0.68rem; line-height: 1.36; }
+    .flc-card .sci-card-mini { margin: 0; border-radius: 7px; font-size: 0.68rem; line-height: 1.34; }
     .flc-card .sci-c-hdr { padding: 4px 7px; gap: 5px; }
     .flc-card .sci-c-ttl { font-size: 0.70rem; }
     .flc-card .sci-c-badge { font-size: 0.56rem; padding: 1px 5px; }
-    .flc-card .sci-c-body { padding: 5px 7px 6px; }
+    .flc-card .sci-c-body { padding: 4px 7px 5px; gap: 3px; }
+    .flc-card .sci-lane { padding: 4px 7px; font-size: 0.67rem; line-height: 1.34; }
     .flc-card.readonly:hover { box-shadow: none; }
     .sci-vid-tag {
       font-size: 0.60rem; font-weight: 700; opacity: 0.78; padding: 2px 8px 4px;
@@ -829,9 +830,34 @@
       padding: 6px 9px; border-radius: 7px; background: var(--sc-lane);
       border-left: 3px solid var(--sc-acc); font-size: 0.81rem; line-height: 1.52;
     }
+    .sci-lane.step1, .sci-lane.step2, .sci-lane.step3 { position: relative; margin-left: 7px; }
+    .sci-lane.step1::before, .sci-lane.step2::before, .sci-lane.step3::before {
+      content: ""; position: absolute; left: -8px; top: -4px; bottom: -4px; width: 2px; background: rgba(17, 94, 88, 0.28);
+    }
+    .sci-lane.step1::after, .sci-lane.step2::after, .sci-lane.step3::after {
+      content: ""; position: absolute; left: -10.5px; top: 9px; width: 7px; height: 7px; border-radius: 50%;
+      border: 1.5px solid #f7f4ec;
+    }
     .sci-lane.step1 { border-left-color: #8e4717; }
+    .sci-lane.step1::after { background: #8e4717; }
     .sci-lane.step2 { border-left-color: #204c8b; }
+    .sci-lane.step2::after { background: #204c8b; }
     .sci-lane.step3 { border-left-color: #116352; }
+    .sci-lane.step3::after { background: #116352; }
+    .sci-vis-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 17px; height: 17px; border-radius: 5px; flex-shrink: 0;
+      background: rgba(255,255,255,0.72); color: var(--sc-acc);
+      border: 1px solid rgba(0,0,0,0.09);
+    }
+    [data-theme="night"] .sci-vis-ico, [data-theme="dark"] .sci-vis-ico {
+      background: rgba(0,0,0,0.28); border-color: rgba(255,255,255,0.14);
+    }
+    .sci-arr-up { color: #0f766e; font-weight: 900; }
+    .sci-arr-dn { color: #1d4ed8; font-weight: 900; }
+    .sci-arr-flow { color: var(--sc-acc); font-weight: 900; padding: 0 1px; }
+    [data-theme="night"] .sci-arr-up, [data-theme="dark"] .sci-arr-up { color: #34d399; }
+    [data-theme="night"] .sci-arr-dn, [data-theme="dark"] .sci-arr-dn { color: #60a5fa; }
     .sci-lane.trap-lane { border-left-color: #8e2323; background: #f1e3dd; }
     [data-theme="night"] .sci-lane.trap-lane, [data-theme="dark"] .sci-lane.trap-lane { background: #362628; border-left-color: #f87171; }
 
@@ -4476,6 +4502,35 @@
       return (list && list.length) ? list.join(' · ') : '';
     }
 
+    function getVisualAnchorSvg(ty, title, lines) {
+      const txt = `${title || ''} ${(lines || []).slice(0, 2).join(' ')}`.toLowerCase();
+      let d = 'M4 3v10M4 4h6l-1.5 2L10 8H4'; // default flag/spine
+      if (/thyroid|thyroglossal|lingual|graves|hashimoto|goiter|parathyroid|pth/.test(txt)) {
+        d = 'M8 5v6M8 6.5C6.5 4 3 4.2 3 7.5S6.5 11.5 8 9.5C9.5 11.5 13 10.8 13 7.5S9.5 4 8 6.5z'; // butterfly thyroid
+      } else if (/adrenal|renal|kidney|aldo|cushing|pheo|cah|cortisol|neph/.test(txt)) {
+        d = 'M6.5 3.5c-2 0-3.2 1.8-3.2 4.5s1.2 4.5 3.2 4.5c1.2 0 2-.8 2-1.8 0-.8-.5-1.3-.5-2.7s.5-1.9.5-2.7c0-1-.8-1.8-2-1.8zm3 1.5l2.5-1.5v3z'; // kidney + adrenal cap
+      } else if (/pituitary|brain|hypothal|nerve|rln|sln|neuro|cranial|stalk/.test(txt)) {
+        d = 'M8 3a4.5 4 0 0 0-4.5 4c0 1.6 1 3 2.5 3.5V13h4v-2.5C11.5 10 12.5 8.6 12.5 7A4.5 4 0 0 0 8 3z'; // brain/pituitary
+      } else if (/insulin|glucagon|glucose|diabet|dka|glyco|pancrea|metab|atp/.test(txt)) {
+        d = 'M9 2L4.5 8.5H8L7 14l4.5-6.5H8L9 2z'; // metabolic bolt
+      } else if (/heart|card|bp|hypertens|shock|arter|vascular|coronary|beta/.test(txt)) {
+        d = 'M8 13s-4.8-3-4.8-6.2A2.6 2.6 0 0 1 8 5.2a2.6 2.6 0 0 1 4.8 1.6C12.8 10 8 13 8 13z'; // heart
+      } else if (/bone|ca2\+|calcium|vit\s*d|osteo|calci/.test(txt)) {
+        d = 'M5 4a1.5 1.5 0 1 1 2 1.4v5.2A1.5 1.5 0 1 1 5 12a1.5 1.5 0 0 1 0-2.6V6.6A1.5 1.5 0 0 1 5 4zm6 0a1.5 1.5 0 1 0-2 1.4v5.2A1.5 1.5 0 1 0 11 12a1.5 1.5 0 0 0 0-2.6V6.6A1.5 1.5 0 0 0 11 4z'; // bone
+      } else if (/tumor|cancer|carcinoma|men|mass|nodule|cyst/.test(txt)) {
+        d = 'M8 3a5 5 0 1 0 0 10A5 5 0 0 0 8 3zm0 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'; // target
+      } else if (/drug|med|rx|antidote|gpcr|camp|receptor|blocker|propyl|methim|levo/.test(txt)) {
+        d = 'M5.2 10.8a2.6 2.6 0 0 1 0-3.7l2-2a2.6 2.6 0 1 1 3.7 3.7l-2 2a2.6 2.6 0 0 1-3.7 0zm1.2-4.8l3.6 3.6'; // capsule
+      } else if (ty === 'twin' || /vs\.|hinge|twin|compare/.test(txt)) {
+        d = 'M8 3v10M4 6h8M4 6l-1.5 3h3L4 6zm8 0l-1.5 3h3L12 6z'; // balance scale
+      } else if (ty === 'razor' || /trap|never|rule|triage/.test(txt)) {
+        d = 'M8 2.5L2 13h12L8 2.5zM8 6.5v3.2M8 11.3v.5'; // alert razor
+      } else if (ty === 'spine') {
+        d = 'M4 3.5h8M4 8h8M4 12.5h8M8 3.5v9'; // spinal chain
+      }
+      return `<span class="sci-vis-ico" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`;
+    }
+
     function formatRichSciLine(rawLine, fromFaPage) {
       let h = escHtml(String(rawLine == null ? '' : rawLine).replace(/`/g, ''));
       h = h.replace(/\*\*([^*]+)\*\*/g, (m, inner) => {
@@ -4490,6 +4545,8 @@
         }
         return m;
       });
+      h = h.replace(/↑/g, '<span class="sci-arr-up">↑</span>').replace(/↓/g, '<span class="sci-arr-dn">↓</span>');
+      h = h.replace(/ → /g, ' <span class="sci-arr-flow">→</span> ');
       return h;
     }
 
@@ -4500,8 +4557,9 @@
         spine:'3-ARROW SPINE', cluster:'CLUSTER MAP', twin:'TWIN HINGE', razor:'1% RAZOR', bridge:'STEP 2 BRIDGE'
       };
       const rawLines = sc.l || [];
+      const icoHtml = getVisualAnchorSvg(ty, sc.t, rawLines);
       if (!rawLines.length) {
-        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr"><span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div></div>`;
+        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div></div>`;
       }
       const blocks = [];
       let i = 0;
@@ -4549,7 +4607,7 @@
       const vidTag = sc.vidTitle || getVideoTagForPage(faPage);
       const vidHtml = vidTag ? `<div class="sci-vid-tag" title="From video: ${escHtml(vidTag)}">🎬 ${escHtml(vidTag)}</div>` : '';
       return `<div class="sci-card-mini ${escHtml(ty)}">
-        <div class="sci-c-hdr"><span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>
+        <div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>
         <div class="sci-c-body">${blocks.join('')}</div>${vidHtml}
       </div>`;
     }
