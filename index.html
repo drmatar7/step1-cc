@@ -522,15 +522,25 @@
       position: relative; border-radius: 7px; cursor: text; transition: box-shadow 0.12s ease;
     }
     .flc-card:hover { box-shadow: 0 0 0 2px #0f6e6e; }
-    .flc-card .sci-card-mini { margin: 0; border-radius: 7px; font-size: 0.68rem; line-height: 1.34; }
-    .flc-card .sci-c-hdr { padding: 4px 7px; gap: 5px; }
-    .flc-card .sci-c-ttl { font-size: 0.70rem; }
-    .flc-card .sci-c-badge { font-size: 0.56rem; padding: 1px 5px; }
-    .flc-card .sci-c-body { padding: 4px 7px 5px; gap: 3px; }
-    .flc-card .sci-lane { padding: 4px 7px; font-size: 0.67rem; line-height: 1.34; }
+    .flc-card .sci-card-mini { margin: 0; border-radius: 7px; font-size: 0.77rem; line-height: 1.42; }
+    .flc-card .sci-c-hdr { padding: 5px 8px; gap: 5px; }
+    .flc-card .sci-c-ttl { font-size: 0.79rem; }
+    .flc-card .sci-c-badge { font-size: 0.60rem; padding: 1px 6px; }
+    .flc-card .sci-c-body { padding: 5px 8px 6px; gap: 4px; }
+    .flc-card .sci-lane, .flc-card .sci-bul, .flc-card .sci-tbl { padding: 4px 7px; font-size: 0.76rem; line-height: 1.40; }
+    .flc-card .sci-tbl { padding: 0; }
+    .flc-card .sci-bul { padding: 0 0 0 12px; }
+    .sci-sketchy-hook {
+      padding: 3px 8px; font-size: 0.71rem; font-weight: 700; line-height: 1.32;
+      color: #6b3f0b; background: rgba(254, 243, 199, 0.52);
+      border-bottom: 1px dashed rgba(28, 25, 20, 0.12);
+    }
+    [data-theme="night"] .sci-sketchy-hook, [data-theme="dark"] .sci-sketchy-hook {
+      color: #fde68a; background: rgba(251, 191, 36, 0.10); border-bottom-color: rgba(255,255,255,0.10);
+    }
     .flc-card.readonly:hover { box-shadow: none; }
     .sci-vid-tag {
-      font-size: 0.60rem; font-weight: 700; opacity: 0.78; padding: 2px 8px 4px;
+      font-size: 0.66rem; font-weight: 700; opacity: 0.80; padding: 3px 8px 4px;
       border-top: 1px dashed rgba(28,25,20,0.12); color: var(--sc-acc, #0f6e6e);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
@@ -4502,6 +4512,36 @@
       return (list && list.length) ? list.join(' · ') : '';
     }
 
+    function getSketchyHook(sc, faPage) {
+      if (sc && sc.hook) return sc.hook;
+      const txt = `${sc.t || ''} ${(sc.l || []).slice(0, 3).join(' ')}`.toLowerCase();
+      const rules = [
+        [/thyroglossal|branchial/, '👅 Midline Tongue-Tug (Hyoid) vs 🧣 Lateral SCM-Scarf (Branchial)'],
+        [/lingual thyroid|ectopic|pre-op/, '📷 Camera (US/Scan) BEFORE Scalpel — don\'t steal their only thyroid!'],
+        [/sup\. thyroid|inf\. thyroid|arterial origin|rln|sln/, '👑 Sup = 1st ECA + SLN ("Super-High") · 🦌 Inf = Thyrocervical + RLN ("Under-Voice")'],
+        [/wolff|jod-basedow|perchlorate|pendrin/, '🛑 Wolff = Brake (I⁻ flood freezes) · ⚡ Jod = Jump-start (Autonomous gland)'],
+        [/ptu|methimazole|propylthiouracil/, '🤰 PTU = Preg 1st-Tri ("PTU = Preg") · 🍼 Methimazole = Months 4+ (No Aplasia)'],
+        [/graves|hashimoto|tsab|hurthle/, '🔥 Graves = IgG Gas-Pedal (TSH-R) · 🧊 Hashi = T-Cell Freeze + Hürthle Ash'],
+        [/quervain|subacute|riedel/, '🤒 De Quervain = Sore Jaw + ↑ESR Post-Viral · 🪨 Riedel = Rock-Hard IgG4'],
+        [/papillary|follicular|medullary|anaplastic|orphan annie/, '👀 Orphan Annie (Papillary) · 🩸 Bloodstream (Foll) · 🐟 Calcitonin/Amyloid (Med)'],
+        [/calcitonin|tachyphylaxis|salmon/, '🐟 Calci-TONES down Ca²⁺ fast (48–72h Tachyphylaxis!)'],
+        [/glucagon.*muscle|beta-blocker|β-blocker/, '🏃 Glucagon = Liver ONLY (NO skeletal muscle R!) · ❤️ Bypasses β1 via Gs→cAMP'],
+        [/cushing|pseudo-cushing|dexamethasone/, '🧠 Pituitary = Suppresses w/ HIGH-Dose Dex · 🚬 Ectopic = Stubborn (No suppress)'],
+        [/addison|adrenal insufficiency|aldosterone/, '🌞 Addison = Bronze ↑ACTH + ↓Aldo (↑K⁺) · ⚪ 2° = Pale ↓ACTH (Aldo OK!)'],
+        [/pheochromocytoma|pheo|metanephrine/, '☕ Pheo 5 P\'s: Pressure · Pain · Perspiration · Palpitations · Pallor (α BEFORE β!)'],
+        [/congenital adrenal|cah|21-hydroxylase|11β|17α/, '🧂 21 = Salt-Wasting (↓BP) · 11 = ↑BP (11-DOC!) · 17 = ↑BP + No Sex'],
+        [/dka|hhs|ketoacidosis|hyperosmolar/, '🍋 DKA = Ketones + Kussmaul (T1) · 🏜️ HHS = Desert >600 Osm (T2, No Ketones)'],
+        [/insulin|tyrosine kinase|glut4/, '🔑 Insulin = Tyrosine Kinase Key → GLUT4 doors open (Muscle & Fat)'],
+        [/parathyroid|pth|osteitis/, '🦴 PTH = Phosphate-Trashing Hormone (↑Ca²⁺, ↓PO₄³⁻, ↑cAMP)'],
+        [/men\s*1|men\s*2a|men\s*2b|wermer|sipple/, '🎪 MEN1 = 3 P\'s (Pit-Para-Panc) · 2A = Para-Pheo-Med · 2B = Marfan-Mucosal-Pheo-Med'],
+        [/gpcr|gq|gs|gi|camp|ip3/, '💋 KISS Q (Gq: IP3/DAG) · ⚡ Gs = Go cAMP · 🛑 Gi = Inhibits cAMP'],
+        [/adrenal.*zone|glomerulosa|fasciculata|reticularis/, '🧂 GFR = Salt (Glom) · Sugar (Fasc) · Sex (Ret) — Deeper = Sweeter!'],
+        [/siadh|diabetes insipidus|adh|aquaporin/, '💧 SIADH = Soaked Inside (↓Na⁺) · 🏜️ DI = Dry Inside (↑Na⁺, Copeptin/DDAVP)']
+      ];
+      for (const [re, hook] of rules) { if (re.test(txt)) return hook; }
+      return '';
+    }
+
     function getVisualAnchorSvg(ty, title, lines) {
       const txt = `${title || ''} ${(lines || []).slice(0, 2).join(' ')}`.toLowerCase();
       let d = 'M4 3v10M4 4h6l-1.5 2L10 8H4'; // default flag/spine
@@ -4558,8 +4598,10 @@
       };
       const rawLines = sc.l || [];
       const icoHtml = getVisualAnchorSvg(ty, sc.t, rawLines);
+      const hookTxt = getSketchyHook(sc, faPage);
+      const hookHtml = hookTxt ? `<div class="sci-sketchy-hook">🎨 ${escHtml(hookTxt)}</div>` : '';
       if (!rawLines.length) {
-        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div></div>`;
+        return `<div class="sci-card-mini ${escHtml(ty)}"><div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || 'NOTE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>${hookHtml}</div>`;
       }
       const blocks = [];
       let i = 0;
@@ -4607,7 +4649,7 @@
       const vidTag = sc.vidTitle || getVideoTagForPage(faPage);
       const vidHtml = vidTag ? `<div class="sci-vid-tag" title="From video: ${escHtml(vidTag)}">🎬 ${escHtml(vidTag)}</div>` : '';
       return `<div class="sci-card-mini ${escHtml(ty)}">
-        <div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>
+        <div class="sci-c-hdr">${icoHtml}<span class="sci-c-badge">${escHtml(badgeMap[ty] || '1% SPINE')}</span><span class="sci-c-ttl">${formatRichSciLine(sc.t || '', faPage)}</span></div>${hookHtml}
         <div class="sci-c-body">${blocks.join('')}</div>${vidHtml}
       </div>`;
     }
