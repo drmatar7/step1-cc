@@ -1830,6 +1830,17 @@
       showToast('+1 Win locked (🟡 flagged for auto-review) — keep moving!');
     }
 
+    let _vidFolderNumMap = null;
+    function getVidFolderNum(v) {
+      if (!_vidFolderNumMap) {
+        _vidFolderNumMap = {};
+        (CURRICULUM || []).forEach(sec => {
+          (sec.videos || []).forEach((vid, i) => { _vidFolderNumMap[vid.id] = i + 1; });
+        });
+      }
+      return (v && _vidFolderNumMap[v.id]) || 1;
+    }
+
     const PRAYER_BUF_MIN = 20; // Always reserve ~20m per Amman prayer inside every daily/weekly timeline!
     function buildStudyTimeline(day, vids, extras, useNow) {
       const prof = getDayProfile(day.iso, day.dow), wins = prof.windows, items = [];
@@ -1866,12 +1877,12 @@
         prof.prayers.forEach(pr => { if (pr.min + PRAYER_BUF_MIN <= cur) emittedPrayers.add(pr.id); });
         items.push({ kind:'gap', label:`⚡ Re-anchored from NOW (${fmtClock(cur)}) · includes 20m Amman prayer blocks` });
         vids.forEach((v, idx) => {
-          const dur = onePassMin(v.m);
-          if (state.vidDone[v.id]) { items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur, dur, doneSnap:true }); return; }
+          const dur = onePassMin(v.m), vNum = getVidFolderNum(v);
+          if (state.vidDone[v.id]) { items.push({ kind:'video', idx:vNum, v, s:cur, e:cur, dur, doneSnap:true }); return; }
           const afterP = maybeInsertPrayer(cur, dur, null);
           if (afterP !== cur) { cur = afterP; sinceBreak = 0; }
           if (sinceBreak >= 75) { items.push({ kind:'break', s:cur, e:cur+10, label:'10m Break' }); cur += 10; sinceBreak = 0; }
-          items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
+          items.push({ kind:'video', idx:vNum, v, s:cur, e:cur+dur, dur });
           cur += dur; sinceBreak += dur;
           const postP = maybeInsertPrayer(cur, 15, null);
           if (postP !== cur) { cur = postP; sinceBreak = 0; }
@@ -1909,7 +1920,7 @@
         if (cur + dur > wins[w].e + 8) advanceWindow();
         const afterP2 = maybeInsertPrayer(cur, dur, wins[w].e);
         if (afterP2 !== cur) { cur = afterP2; sinceBreak = 0; }
-        items.push({ kind:'video', idx:idx+1, v, s:cur, e:cur+dur, dur });
+        items.push({ kind:'video', idx:getVidFolderNum(v), v, s:cur, e:cur+dur, dur });
         cur += dur; sinceBreak += dur;
         const postP = maybeInsertPrayer(cur, 15, wins[w].e);
         if (postP !== cur) { cur = postP; sinceBreak = 0; }
