@@ -1011,8 +1011,8 @@
         <button id="cloudPill" class="sync-pill" onclick="openCloudModal()" title="Live Cloud Sync (Phone • Tablet • PC • Antigravity)">
           <span class="sync-dot"></span><span id="cloudPillTxt">Cloud</span>
         </button>
-        <button id="timerPill" class="timer-pill" onclick="toggleTimerPop()" title="Focus Timer">
-          <span id="timerPillIco">▶</span><span id="timerPillTxt">05:00</span>
+        <button id="timerPill" class="timer-pill" onclick="toggleTimerPop()" title="Visual Wall-Clock Timer">
+          <span id="timerPillClock" style="display:inline-flex;align-items:center;"></span><span id="timerPillIco">▶</span><span id="timerPillTxt">5m</span>
         </button>
         <button id="themeBtn" class="theme-pill" title="Switch between Calm Daylight (Main) and Slate Night">🌙 Night</button>
       </div>
@@ -1424,7 +1424,8 @@
       <span class="small muted" id="timerStatus">5m Just Start</span>
       <button class="ghost" style="padding:2px 6px; min-height:24px;" onclick="toggleTimerPop()">✕</button>
     </div>
-    <div class="timer-big" id="timerDisplay">05:00</div>
+    <div id="timerWallWrap" style="display:flex; justify-content:center; margin:8px 0 4px;"></div>
+    <div class="small muted" id="timerDisplay" style="text-align:center; font-weight:700; margin-bottom:8px;">5 min remaining</div>
     <div class="timer-grid">
       <button onclick="setTimer(5,'5m Just Start')">5m</button>
       <button onclick="setTimer(30,'30m Slot')">30m</button>
@@ -1634,6 +1635,60 @@
     function fmtShort(s) { const dt = parseISO(s); return `${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}`; }
     function fmtHM(mins) { const h = Math.floor(mins/60), m = Math.round(mins%60); return h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m`; }
     function fmtClock(minOfDay) { const h24 = Math.floor(minOfDay / 60) % 24, m = minOfDay % 60; return `${h24 % 12 || 12}:${String(m).padStart(2,'0')} ${h24 >= 12 ? 'PM' : 'AM'}`; }
+    function wallTimerSvg(remSec, size, color) {
+      const sz = size || 20, cx = 16, cy = 16, r = 13.5;
+      const mins = Math.max(0, Math.min(60, remSec / 60));
+      const ang = (mins / 60) * 360;
+      let wedge = '';
+      if (mins >= 59.9) {
+        wedge = `<circle cx="${cx}" cy="${cy}" r="${r - 1.5}" fill="${color || '#0f6e6e'}" fill-opacity="0.26"/>`;
+      } else if (mins > 0.05) {
+        const rad = ((ang - 90) * Math.PI) / 180;
+        const x = (cx + (r - 1.5) * Math.cos(rad)).toFixed(2);
+        const y = (cy + (r - 1.5) * Math.sin(rad)).toFixed(2);
+        const large = ang > 180 ? 1 : 0;
+        wedge = `<path d="M${cx},${cy} L${cx},${(cy - (r - 1.5)).toFixed(2)} A${r - 1.5},${r - 1.5} 0 ${large},1 ${x},${y} Z" fill="${color || '#0f6e6e'}" fill-opacity="0.30"/>`;
+      }
+      const hRad = ((ang - 90) * Math.PI) / 180;
+      const hx = (cx + 9.5 * Math.cos(hRad)).toFixed(2), hy = (cy + 9.5 * Math.sin(hRad)).toFixed(2);
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex-shrink:0;display:block;">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface, #faf9f6)" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6"/>
+        ${wedge}
+        <line x1="16" y1="3" x2="16" y2="5.2" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4"/>
+        <line x1="29" y1="16" x2="26.8" y2="16" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4"/>
+        <line x1="16" y1="29" x2="16" y2="26.8" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4"/>
+        <line x1="3" y1="16" x2="5.2" y2="16" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4"/>
+        <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${color || '#0f6e6e'}" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy}" r="1.6" fill="${color || '#0f6e6e'}"/>
+      </svg>`;
+    }
+
+    function wallRangeSvg(startMin, endMin, size, color) {
+      const sz = size || 24, cx = 16, cy = 16, r = 13.5, c = color || '#0f6e6e';
+      const sMin12 = ((startMin % 720) + 720) % 720;
+      const dur = Math.max(10, Math.min(360, (endMin - startMin)));
+      const a1 = (sMin12 / 720) * 360;
+      const a2 = a1 + Math.max(14, (dur / 720) * 360);
+      const r1 = ((a1 - 90) * Math.PI) / 180, r2 = ((a2 - 90) * Math.PI) / 180;
+      const x1 = (cx + (r - 1.5) * Math.cos(r1)).toFixed(2), y1 = (cy + (r - 1.5) * Math.sin(r1)).toFixed(2);
+      const x2 = (cx + (r - 1.5) * Math.cos(r2)).toFixed(2), y2 = (cy + (r - 1.5) * Math.sin(r2)).toFixed(2);
+      const large = (a2 - a1) > 180 ? 1 : 0;
+      const mAng = (((startMin % 60) / 60) * 360 - 90) * Math.PI / 180;
+      const mx = (cx + 10.2 * Math.cos(mAng)).toFixed(2), my = (cy + 10.2 * Math.sin(mAng)).toFixed(2);
+      const hx = (cx + 6.8 * Math.cos(r1)).toFixed(2), hy = (cy + 6.8 * Math.sin(r1)).toFixed(2);
+      return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex-shrink:0;">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--surface, #faf9f6)" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"/>
+        <path d="M${cx},${cy} L${x1},${y1} A${r - 1.5},${r - 1.5} 0 ${large},1 ${x2},${y2} Z" fill="${c}" fill-opacity="0.28"/>
+        <line x1="16" y1="3" x2="16" y2="4.8" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+        <line x1="29" y1="16" x2="27.2" y2="16" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+        <line x1="16" y1="29" x2="16" y2="27.2" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+        <line x1="3" y1="16" x2="4.8" y2="16" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
+        <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${cy}" r="1.5" fill="${c}"/>
+      </svg>`;
+    }
+
     function fmtRange(s, e) {
       const hs = Math.floor(s/60)%24, he = Math.floor(e/60)%24;
       const aps = hs >= 12 ? 'PM' : 'AM', ape = he >= 12 ? 'PM' : 'AM';
@@ -4133,7 +4188,7 @@
       } else if (nextIt.kind === 'video') {
         const v = nextIt.v;
         const left = document.createElement('div');
-        left.innerHTML = `<div class="spot-kicker">UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div><div class="spot-recipe">1m FA skim → Play @1.5x + ⭐ margin → 2m Exclusion Check (no essay recall!)</div>`;
+        left.innerHTML = `<div class="spot-kicker" style="display:flex;align-items:center;gap:6px;">${wallRangeSvg(nextIt.s, nextIt.e, 20, '#0f6e6e')}<span>UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</span></div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div><div class="spot-recipe">1m FA skim → Play @1.5x + ⭐ margin → 2m Exclusion Check (no essay recall!)</div>`;
         const right = document.createElement('div'); right.className = 'spot-actions';
         const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${nextIt.dur}m`;
         startB.onclick = () => { setTimer(nextIt.dur, v.t); if (!timerInterval) toggleTimer(); };
@@ -4153,7 +4208,7 @@
       } else {
         const e = nextIt.e, key = `${day.dayNum}:${e.id}`;
         const left = document.createElement('div');
-        left.innerHTML = `<div class="spot-kicker">UP NEXT · ${fmtRange(nextIt.s, nextIt.eTime)}</div><div class="spot-title">${e.label}</div><div class="spot-sub">${e.meta}</div>`;
+        left.innerHTML = `<div class="spot-kicker" style="display:flex;align-items:center;gap:6px;">${wallRangeSvg(nextIt.s, nextIt.eTime, 20, '#0f6e6e')}<span>UP NEXT · ${fmtRange(nextIt.s, nextIt.eTime)}</span></div><div class="spot-title">${e.label}</div><div class="spot-sub">${e.meta}</div>`;
         const right = document.createElement('div'); right.className = 'spot-actions';
         const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${e.uwVal ? 60 : nextIt.dur}m`;
         startB.onclick = () => { setTimer(e.uwVal ? 60 : nextIt.dur, e.label); if (!timerInterval) toggleTimer(); };
@@ -4251,7 +4306,7 @@
           const pr = it.pr, pKey = `${day.iso}:${pr.id}`, pCk = !!state.prayerDone[pKey];
           const row = document.createElement('div');
           row.className = `rail-row prayer ${pCk?'done':''}`;
-          row.innerHTML = `<div class="r-time">${fmtRange(it.s, it.e)}</div><input type="checkbox" ${pCk?'checked':''} /><div class="r-info"><div class="r-title">🕌 ${pr.name} Prayer (20m)</div><div class="r-sub">Amman ${pr.time} · Wudu, prayer &amp; mental reset</div></div><div class="r-right"><span class="badge b-flex">20m</span></div>`;
+          row.innerHTML = `<div class="r-time" style="display:flex;align-items:center;gap:5px;">${wallRangeSvg(it.s, it.e, 22, '#0f6e6e')}<span>${fmtRange(it.s, it.e)}</span></div><input type="checkbox" ${pCk?'checked':''} /><div class="r-info"><div class="r-title">🕌 ${pr.name} Prayer (20m)</div><div class="r-sub">Amman ${pr.time} · Wudu, prayer &amp; mental reset</div></div><div class="r-right"><span class="badge b-flex">20m</span></div>`;
           const cb = row.querySelector('input');
           cb.onchange = ev => { state.prayerDone[pKey] = ev.target.checked; touchKey('pd:' + pKey); save(); renderMission(); };
           row.querySelector('.r-info').onclick = () => { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change')); };
@@ -4260,7 +4315,7 @@
           const v = it.v, ck = !!state.vidDone[v.id], isNow = (nextIt && nextIt.v && nextIt.v.id === v.id) || (isToday && !ck && nowMin >= it.s && nowMin < it.e);
           const row = document.createElement('div');
           row.className = `rail-row ${ck?'done':''} ${isNow&&!ck?'now':''}`;
-          row.innerHTML = `<div class="r-time">${it.doneSnap ? '✓ Done' : fmtRange(it.s, it.e)}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${it.idx}. ${v.t}</div><div class="r-sub">${v.sub} · ${v.m}m → ${it.dur}m</div></div><div class="r-right"></div>`;
+          row.innerHTML = `<div class="r-time" style="display:flex;align-items:center;gap:5px;">${it.doneSnap ? '✓ Done' : wallRangeSvg(it.s, it.e, 22, '#0f6e6e') + '<span>' + fmtRange(it.s, it.e) + '</span>'}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${it.idx}. ${v.t}</div><div class="r-sub">${v.sub} · ${v.m}m → ${it.dur}m</div></div><div class="r-right"></div>`;
           const rr = row.querySelector('.r-right');
           if (hasSpineForVideo(v.id)) { const sb = document.createElement('button'); sb.className = 'shaky-btn'; sb.style.opacity = '0.88'; sb.title = 'Whole-Topic 1% Scientist Spine'; sb.textContent = '🧬'; sb.onclick = ev => { ev.stopPropagation(); openSpineModal(v.id); }; rr.appendChild(sb); }
           if (drillsForVideo(v.id).length) {
@@ -4278,7 +4333,7 @@
           const e = it.e, key = `${day.dayNum}:${e.id}`, ck = !!state.extraDone[key];
           const row = document.createElement('div');
           row.className = `rail-row ${e.uwVal?'uw':'rec'} ${ck?'done':''}`;
-          row.innerHTML = `<div class="r-time">${fmtRange(it.s, it.eTime)}</div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${e.label}</div><div class="r-sub">${e.meta}</div></div><div class="r-right"></div>`;
+          row.innerHTML = `<div class="r-time" style="display:flex;align-items:center;gap:5px;">${wallRangeSvg(it.s, it.eTime, 22, e.uwVal ? '#b45309' : '#0f6e6e')}<span>${fmtRange(it.s, it.eTime)}</span></div><input type="checkbox" ${ck?'checked':''} /><div class="r-info"><div class="r-title">${e.label}</div><div class="r-sub">${e.meta}</div></div><div class="r-right"></div>`;
           const rr = row.querySelector('.r-right');
           if (e.p) rr.appendChild(makeFaPill({ t:e.label, fa:e.fa, p:e.p }));
           else { const sp = document.createElement('span'); sp.className = 'small muted'; sp.textContent = `${it.dur}m`; rr.appendChild(sp); }
@@ -5918,9 +5973,16 @@
       try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = 0.1; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();}, 320); } catch(e) {}
     }
     function paintTimer() {
-      const txt = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`;
-      document.getElementById('timerDisplay').textContent = txt;
-      document.getElementById('timerPillTxt').textContent = txt;
+      const mLeft = Math.ceil(timerSeconds / 60);
+      const pillTxt = timerSeconds <= 0 ? 'Done' : `${mLeft}m`;
+      const fullTxt = timerSeconds <= 0 ? 'Done!' : (timerSeconds < 60 ? `${timerSeconds}s left` : `${mLeft} min left`);
+      const wallCol = timerSeconds <= 120 ? '#d97706' : '#0f6e6e';
+      const wWrap = document.getElementById('timerWallWrap');
+      if (wWrap) wWrap.innerHTML = wallTimerSvg(timerSeconds, 108, wallCol);
+      const pClk = document.getElementById('timerPillClock');
+      if (pClk) pClk.innerHTML = wallTimerSvg(timerSeconds, 17, wallCol);
+      document.getElementById('timerDisplay').textContent = fullTxt;
+      document.getElementById('timerPillTxt').textContent = pillTxt;
       document.getElementById('timerPillIco').textContent = timerInterval ? '⏸' : '▶';
       document.getElementById('timerPill').classList.toggle('running', !!timerInterval);
       document.getElementById('timerStatus').textContent = timerLabel;
