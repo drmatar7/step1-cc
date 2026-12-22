@@ -1623,37 +1623,36 @@
     function fmtShort(s) { const dt = parseISO(s); return `${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}`; }
     function fmtHM(mins) { const h = Math.floor(mins/60), m = Math.round(mins%60); return h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : `${m}m`; }
     function fmtClock(minOfDay) { const h24 = Math.floor(minOfDay / 60) % 24, m = minOfDay % 60; return `${h24 % 12 || 12}:${String(m).padStart(2,'0')} ${h24 >= 12 ? 'PM' : 'AM'}`; }
-    function wallTimerSvg(remSec, size, color, showSecHand) {
-      const sz = size || 32, cx = 16, cy = 16, r = 14.2, c = color || '#0f6e6e';
-      const mins = Math.max(0, Math.min(60, remSec / 60));
-      const ang = (mins / 60) * 360;
-      let wedge = '';
-      if (mins >= 59.9) {
-        wedge = `<circle cx="${cx}" cy="${cy}" r="${r - 1.6}" fill="${c}" fill-opacity="0.28"/>`;
-      } else if (mins > 0.05) {
-        const rad = ((ang - 90) * Math.PI) / 180;
-        const x = (cx + (r - 1.6) * Math.cos(rad)).toFixed(2);
-        const y = (cy + (r - 1.6) * Math.sin(rad)).toFixed(2);
-        const large = ang > 180 ? 1 : 0;
-        wedge = `<path d="M${cx},${cy} L${cx},${(cy - (r - 1.6)).toFixed(2)} A${r - 1.6},${r - 1.6} 0 ${large},1 ${x},${y} Z" fill="${c}" fill-opacity="0.34"/>`;
+    function wallTimerSvg(elapsedSec, totalSec, size, color, showSecHand) {
+      const sz = size || 34, cx = 16, cy = 16, r = 14.2, c = color || '#0f6e6e';
+      const totM = Math.max(1, Math.min(60, (totalSec || 300) / 60));
+      const elM = Math.max(0, Math.min(totM, (elapsedSec || 0) / 60));
+      function arcPath(mins, fillOp) {
+        if (mins <= 0.05) return '';
+        if (mins >= 59.9) return `<circle cx="${cx}" cy="${cy}" r="${r - 1.6}" fill="${c}" fill-opacity="${fillOp}"/>`;
+        const a = (mins / 60) * 360, rad = ((a - 90) * Math.PI) / 180;
+        const x = (cx + (r - 1.6) * Math.cos(rad)).toFixed(2), y = (cy + (r - 1.6) * Math.sin(rad)).toFixed(2);
+        return `<path d="M${cx},${cy} L${cx},${(cy - (r - 1.6)).toFixed(2)} A${r - 1.6},${r - 1.6} 0 ${a > 180 ? 1 : 0},1 ${x},${y} Z" fill="${c}" fill-opacity="${fillOp}"/>`;
       }
+      const goalWedge = arcPath(totM, 0.16);
+      const progWedge = arcPath(elM, 0.44);
       let ticks = '';
       for (let t = 0; t < 12; t++) {
         const ta = ((t * 30 - 90) * Math.PI) / 180;
         const rIn = (t % 3 === 0) ? 11.2 : 12.4;
         ticks += `<line x1="${(cx + rIn * Math.cos(ta)).toFixed(1)}" y1="${(cy + rIn * Math.sin(ta)).toFixed(1)}" x2="${(cx + 13.7 * Math.cos(ta)).toFixed(1)}" y2="${(cy + 13.7 * Math.sin(ta)).toFixed(1)}" stroke="#334155" stroke-opacity="${t%3===0?0.85:0.45}" stroke-width="${t%3===0?1.3:0.8}"/>`;
       }
-      const hRad = ((ang - 90) * Math.PI) / 180;
-      const hx = (cx + 9.8 * Math.cos(hRad)).toFixed(2), hy = (cy + 9.8 * Math.sin(hRad)).toFixed(2);
+      const mAng = (((elM / 60) * 360 - 90) * Math.PI) / 180;
+      const hx = (cx + 9.8 * Math.cos(mAng)).toFixed(2), hy = (cy + 9.8 * Math.sin(mAng)).toFixed(2);
       let secLine = '';
       if (showSecHand) {
-        const sAng = (((remSec % 60) / 60) * 360 - 90) * Math.PI / 180;
+        const sAng = ((((elapsedSec % 60) / 60) * 360 - 90) * Math.PI) / 180;
         const sx = (cx + 11.6 * Math.cos(sAng)).toFixed(2), sy = (cy + 11.6 * Math.sin(sAng)).toFixed(2);
         secLine = `<line x1="${cx}" y1="${cy}" x2="${sx}" y2="${sy}" stroke="#dc2626" stroke-width="1.0" stroke-linecap="round"/>`;
       }
       return `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true" style="flex-shrink:0;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.22));">
         <circle cx="${cx}" cy="${cy}" r="${r}" fill="#faf9f6" stroke="#1e293b" stroke-width="1.5"/>
-        ${wedge}${ticks}
+        ${goalWedge}${progWedge}${ticks}
         <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round"/>
         ${secLine}
         <circle cx="${cx}" cy="${cy}" r="1.7" fill="${c}"/>
@@ -4179,7 +4178,7 @@
         const startB = document.createElement('button'); startB.id = 'spotStartBtn'; startB.className = 'primary';
         startB.dataset.mins = String(nextIt.dur);
         startB.style.cssText = 'display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:999px;';
-        startB.innerHTML = `<span id="spotStartClock" style="display:inline-flex;align-items:center;">${wallTimerSvg((timerInterval ? timerSeconds : nextIt.dur * 60), 34, timerSeconds <= 120 && timerInterval ? '#d97706' : '#0f6e6e', !!timerInterval)}</span><span id="spotStartTxt">${timerInterval ? '⏸ ' + Math.ceil(timerSeconds/60) + 'm' : 'Start ' + nextIt.dur + 'm'}</span>`;
+        startB.innerHTML = `<span id="spotStartClock" style="display:inline-flex;align-items:center;">${wallTimerSvg(timerInterval ? Math.max(0, timerPreset - timerSeconds) : 0, timerInterval ? timerPreset : nextIt.dur * 60, 34, timerSeconds <= 120 && timerInterval ? '#d97706' : '#0f6e6e', !!timerInterval)}</span><span id="spotStartTxt">${timerInterval ? '⏸ ' + Math.floor(Math.max(0, timerPreset - timerSeconds)/60) + '/' + Math.round(timerPreset/60) + 'm' : 'Start ' + nextIt.dur + 'm'}</span>`;
         startB.onclick = () => { if (timerInterval) toggleTimer(); else { setTimer(nextIt.dur, v.t); toggleTimer(); } };
         const doneB = document.createElement('button'); doneB.className = 'green'; doneB.textContent = '✓ Win!';
         doneB.onclick = () => { setVideoDone(v.id, true); showToast('+1 Win locked! Keep going or rest guilt-free.'); };
@@ -4203,7 +4202,7 @@
         const startB = document.createElement('button'); startB.id = 'spotStartBtn'; startB.className = 'primary';
         startB.dataset.mins = String(bMins);
         startB.style.cssText = 'display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:999px;';
-        startB.innerHTML = `<span id="spotStartClock" style="display:inline-flex;align-items:center;">${wallTimerSvg((timerInterval ? timerSeconds : bMins * 60), 34, timerSeconds <= 120 && timerInterval ? '#d97706' : '#0f6e6e', !!timerInterval)}</span><span id="spotStartTxt">${timerInterval ? '⏸ ' + Math.ceil(timerSeconds/60) + 'm' : 'Start ' + bMins + 'm'}</span>`;
+        startB.innerHTML = `<span id="spotStartClock" style="display:inline-flex;align-items:center;">${wallTimerSvg(timerInterval ? Math.max(0, timerPreset - timerSeconds) : 0, timerInterval ? timerPreset : bMins * 60, 34, timerSeconds <= 120 && timerInterval ? '#d97706' : '#0f6e6e', !!timerInterval)}</span><span id="spotStartTxt">${timerInterval ? '⏸ ' + Math.floor(Math.max(0, timerPreset - timerSeconds)/60) + '/' + Math.round(timerPreset/60) + 'm' : 'Start ' + bMins + 'm'}</span>`;
         startB.onclick = () => { if (timerInterval) toggleTimer(); else { setTimer(bMins, e.label); toggleTimer(); } };
         const doneB = document.createElement('button'); doneB.className = 'green'; doneB.textContent = '✓ Done';
         doneB.onclick = () => { state.extraDone[key] = true; touchKey('ed:' + key); save(); renderAll(); };
@@ -5978,10 +5977,11 @@
       const spotTxt = document.getElementById('spotStartTxt');
       if (spotBtn && spotClk && spotTxt) {
         const defM = Number(spotBtn.dataset.mins || 50);
-        const showSec = timerInterval ? timerSeconds : defM * 60;
+        const totS = timerInterval ? timerPreset : defM * 60;
+        const elS = timerInterval ? Math.max(0, timerPreset - timerSeconds) : 0;
         const wCol = (timerInterval && timerSeconds <= 120) ? '#d97706' : '#0f6e6e';
-        spotClk.innerHTML = wallTimerSvg(showSec, 34, wCol, !!timerInterval);
-        spotTxt.textContent = timerInterval ? `⏸ ${Math.ceil(timerSeconds/60)}m` : `Start ${defM}m`;
+        spotClk.innerHTML = wallTimerSvg(elS, totS, 34, wCol, !!timerInterval);
+        spotTxt.textContent = timerInterval ? `⏸ ${Math.floor(elS/60)}/${Math.round(totS/60)}m` : `Start ${defM}m`;
       }
     }
     function toggleTimerPop() { document.getElementById('timerPop').classList.toggle('open'); }
