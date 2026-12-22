@@ -1011,8 +1011,8 @@
         <button id="cloudPill" class="sync-pill" onclick="openCloudModal()" title="Live Cloud Sync (Phone • Tablet • PC • Antigravity)">
           <span class="sync-dot"></span><span id="cloudPillTxt">Cloud</span>
         </button>
-        <button id="timerPill" class="timer-pill" onclick="toggleTimerPop()" title="Visual Wall-Clock Timer">
-          <span id="timerPillClock" style="display:inline-flex;align-items:center;"></span><span id="timerPillIco">▶</span><span id="timerPillTxt">5m</span>
+        <button id="timerPill" class="timer-pill" onclick="toggleTimerPop()" title="Focus Timer">
+          <span id="timerPillIco">▶</span><span id="timerPillTxt">05:00</span>
         </button>
         <button id="themeBtn" class="theme-pill" title="Switch between Calm Daylight (Main) and Slate Night">🌙 Night</button>
       </div>
@@ -1424,8 +1424,7 @@
       <span class="small muted" id="timerStatus">5m Just Start</span>
       <button class="ghost" style="padding:2px 6px; min-height:24px;" onclick="toggleTimerPop()">✕</button>
     </div>
-    <div id="timerWallWrap" style="display:flex; justify-content:center; margin:8px 0 4px;"></div>
-    <div class="small muted" id="timerDisplay" style="text-align:center; font-weight:700; margin-bottom:8px;">5 min remaining</div>
+    <div class="timer-big" id="timerDisplay">05:00</div>
     <div class="timer-grid">
       <button onclick="setTimer(5,'5m Just Start')">5m</button>
       <button onclick="setTimer(30,'30m Slot')">30m</button>
@@ -4188,7 +4187,7 @@
       } else if (nextIt.kind === 'video') {
         const v = nextIt.v;
         const left = document.createElement('div');
-        left.innerHTML = `<div class="spot-kicker" style="display:flex;align-items:center;gap:6px;">${wallRangeSvg(nextIt.s, nextIt.e, 20, '#0f6e6e')}<span>UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</span></div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div><div class="spot-recipe">1m FA skim → Play @1.5x + ⭐ margin → 2m Exclusion Check (no essay recall!)</div>`;
+        left.innerHTML = `<div class="spot-kicker" style="display:flex;align-items:center;gap:6px;">${wallRangeSvg(nextIt.s, nextIt.e, 20, '#0f6e6e')}<span>UP NEXT · ${fmtRange(nextIt.s, nextIt.e)}</span></div><div style="display:flex;align-items:center;gap:10px;"><div id="activeSpotWall" style="display:none;align-items:center;gap:6px;flex-shrink:0;"></div><div><div class="spot-title">${nextIt.idx}. ${v.t}</div><div class="spot-sub">${v.secName} › ${v.sub} · ${v.m}m raw → ${nextIt.dur}m mastery</div></div></div><div class="spot-recipe">1m FA skim → Play @1.5x + ⭐ margin → 2m Exclusion Check (no essay recall!)</div>`;
         const right = document.createElement('div'); right.className = 'spot-actions';
         const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${nextIt.dur}m`;
         startB.onclick = () => { setTimer(nextIt.dur, v.t); if (!timerInterval) toggleTimer(); };
@@ -4208,7 +4207,7 @@
       } else {
         const e = nextIt.e, key = `${day.dayNum}:${e.id}`;
         const left = document.createElement('div');
-        left.innerHTML = `<div class="spot-kicker" style="display:flex;align-items:center;gap:6px;">${wallRangeSvg(nextIt.s, nextIt.eTime, 20, '#0f6e6e')}<span>UP NEXT · ${fmtRange(nextIt.s, nextIt.eTime)}</span></div><div class="spot-title">${e.label}</div><div class="spot-sub">${e.meta}</div>`;
+        left.innerHTML = `<div class="spot-kicker" style="display:flex;align-items:center;gap:6px;">${wallRangeSvg(nextIt.s, nextIt.eTime, 20, '#0f6e6e')}<span>UP NEXT · ${fmtRange(nextIt.s, nextIt.eTime)}</span></div><div style="display:flex;align-items:center;gap:10px;"><div id="activeSpotWall" style="display:none;align-items:center;gap:6px;flex-shrink:0;"></div><div><div class="spot-title">${e.label}</div><div class="spot-sub">${e.meta}</div></div></div>`;
         const right = document.createElement('div'); right.className = 'spot-actions';
         const startB = document.createElement('button'); startB.className = 'primary'; startB.textContent = `▶ Start ${e.uwVal ? 60 : nextIt.dur}m`;
         startB.onclick = () => { setTimer(e.uwVal ? 60 : nextIt.dur, e.label); if (!timerInterval) toggleTimer(); };
@@ -5973,20 +5972,24 @@
       try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 660; g.gain.value = 0.1; o.connect(g); g.connect(ctx.destination); o.start(); setTimeout(()=>{o.stop();ctx.close();}, 320); } catch(e) {}
     }
     function paintTimer() {
-      const mLeft = Math.ceil(timerSeconds / 60);
-      const pillTxt = timerSeconds <= 0 ? 'Done' : `${mLeft}m`;
-      const fullTxt = timerSeconds <= 0 ? 'Done!' : (timerSeconds < 60 ? `${timerSeconds}s left` : `${mLeft} min left`);
-      const wallCol = timerSeconds <= 120 ? '#d97706' : '#0f6e6e';
-      const wWrap = document.getElementById('timerWallWrap');
-      if (wWrap) wWrap.innerHTML = wallTimerSvg(timerSeconds, 108, wallCol);
-      const pClk = document.getElementById('timerPillClock');
-      if (pClk) pClk.innerHTML = wallTimerSvg(timerSeconds, 17, wallCol);
-      document.getElementById('timerDisplay').textContent = fullTxt;
-      document.getElementById('timerPillTxt').textContent = pillTxt;
+      const txt = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`;
+      document.getElementById('timerDisplay').textContent = txt;
+      document.getElementById('timerPillTxt').textContent = txt;
       document.getElementById('timerPillIco').textContent = timerInterval ? '⏸' : '▶';
       document.getElementById('timerPill').classList.toggle('running', !!timerInterval);
       document.getElementById('timerStatus').textContent = timerLabel;
       document.getElementById('timerToggleBtn').textContent = timerInterval ? '⏸ Pause' : '▶ Start';
+      const spotWall = document.getElementById('activeSpotWall');
+      if (spotWall) {
+        if (timerInterval) {
+          const wallCol = timerSeconds <= 120 ? '#d97706' : '#0f6e6e';
+          spotWall.style.display = 'flex';
+          spotWall.innerHTML = wallTimerSvg(timerSeconds, 42, wallCol);
+        } else {
+          spotWall.style.display = 'none';
+          spotWall.innerHTML = '';
+        }
+      }
     }
     function toggleTimerPop() { document.getElementById('timerPop').classList.toggle('open'); }
     function setTimer(m, lbl) { clearInterval(timerInterval); timerInterval = null; freeWake(); timerPreset = m*60; timerSeconds = timerPreset; timerLabel = lbl; paintTimer(); }
