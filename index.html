@@ -1379,6 +1379,7 @@
           <label class="small muted">Start Date: <input type="date" id="startDate" /></label>
           <label class="small muted">Pace:
             <select id="paceSelect">
+              <option value="balanced7">Balanced 7-Wk Core + 3-Wk NBMEs (Mar 2027 Step 1)</option>
               <option value="sweetspot">Sweet Spot (~13 Wks • 2.0× Mastery)</option>
               <option value="fast">Fast Track (~10 Wks • 1.5× Speed)</option>
               <option value="steady">Steady (~14 Wks • 2.0× Mastery)</option>
@@ -1604,11 +1605,12 @@
     ];
 
     function onePassMin(rawM) {
-      const mult = (typeof state !== 'undefined' && state && state.pace === 'fast') ? 1.5 : 2.0;
+      const mult = (typeof state !== 'undefined' && state && (state.pace === 'fast' || state.pace === 'balanced7')) ? 1.5 : 2.0;
       return Math.max(10, Math.round((rawM * mult) / 5) * 5);
     }
 
     const PACES = {
+      balanced7: { name:'Balanced 7-Wk Core + 3-Wk NBMEs (Mar 2027)', endoFull:230, endoTue:135, endoWork:0, full:215, tue:115, work:0, fri:175, uwP1F:80, uwP1Tue:40, uwP1W:40, uwP1Fri:60, uwP2F:80, uwP2Tue:40, uwP2W:40, uwP2Fri:60, uwP3F:80, uwP3Tue:40, uwP3W:40 },
       sweetspot: { name:'Sweet Spot (9h/7h/3.5h • 2.0×)', endoFull:224, endoTue:175, endoWork:90, full:160, tue:115, work:40, fri:140, uwP1F:40, uwP1Tue:40, uwP1W:30, uwP1Fri:40, uwP2F:40, uwP2Tue:40, uwP2W:30, uwP2Fri:40, uwP3F:80, uwP3W:40 },
       fast:      { name:'Fast Track (~8 Wks • 1.5×)',       endoFull:244, endoTue:190, endoWork:110, full:195, tue:140, work:60, fri:165, uwP1F:80, uwP1Tue:60, uwP1W:40, uwP1Fri:40, uwP2F:60, uwP2Tue:60, uwP2W:40, uwP2Fri:40, uwP3F:80, uwP3W:60 },
       steady:    { name:'Steady (~13 Wks • 2.0×)',         endoFull:170, endoTue:130, endoWork:65,  full:120, tue:90,  work:30, fri:105, uwP1F:40, uwP1Tue:20, uwP1W:20, uwP1Fri:40, uwP2F:40, uwP2Tue:40, uwP2W:20, uwP2Fri:40, uwP3F:60, uwP3W:40 }
@@ -1939,7 +1941,7 @@
     // STATE + CRDT TIMESTAMPED MULTI-DEVICE MERGE
     // =========================================================================
     let state = (() => {
-      const def = { theme:'daylight', themeV:0, startDate:'2026-12-15', pace:'sweetspot', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, faEdits:{}, faTextEdits:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
+      const def = { theme:'daylight', themeV:0, paceV:0, startDate:'2026-12-22', pace:'balanced7', selDay:0, hideVibe:false, vidDone:{}, vidDoneOn:{}, vidShaky:{}, faPins:{}, faEdits:{}, faTextEdits:{}, srs:{}, drillStats:{ right:0, total:0, seen:{} }, extraDone:{}, lifeDone:{}, prayerDone:{}, customLife:{}, parkedLife:[], bDays:{}, notes:{}, uwOverrides:{}, nbmes:{}, tsMap:{}, updatedAt:0 };
       try {
         const r = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('step1_agy_2026_v4');
         if (r) return { ...def, ...JSON.parse(r) };
@@ -2416,11 +2418,12 @@
 
         // 9h Main Days (Thu–Mon 7:30 AM–4:30 PM) · 7h Tue Morning · 3–4h Wed Evening (6:30–10:00 PM)
         let targetMin = isEndo
-          ? (isWork ? (cfg.endoWork || 90) : (isTue ? (cfg.endoTue || 175) : cfg.endoFull))
+          ? (isWork ? (cfg.endoWork !== undefined ? cfg.endoWork : 90) : (isTue ? (cfg.endoTue || 175) : cfg.endoFull))
           : (isWork ? cfg.work : (isTue ? (cfg.tue || 115) : (isFri ? cfg.fri : cfg.full)));
 
         const picked = []; let pickedMin = 0, finishedEndoToday = false;
         while (sIdx < queues.length) {
+          if (targetMin <= 0) break;
           const sec = queues[sIdx];
           if (sec.vids.length === 0) { uwQ.push({ name:sec.name, rem:sec.uw }); sIdx++; if (sec.name === 'Endocrinology') { finishedEndoToday = true; break; } continue; }
           const nxt = sec.vids[0];
@@ -2441,11 +2444,19 @@
         const uwLabel = uwPulls.map(u => `${u.name} (${u.count})`).join(' + ');
         if (uwTot > 0) {
           if (uwTot > 40) {
-            extras.push({ id:'uw1', uwVal:40, dur:115, label:`UWorld Block 1 (40 Qs) — ${uwLabel}`, meta:'60m timed + 55m FA error review' });
-            extras.push({ id:'uw2', uwVal:uwTot-40, dur:Math.max(55, Math.round((uwTot-40)*2.85/5)*5), label:`UWorld Block 2 (${uwTot-40} Qs) + Review`, meta:'Timed solve + Margin 2 traps' });
+            extras.push({ id:'uw1', uwVal:40, dur:135, label:`UWorld Block 1 (40 Qs) — ${uwLabel}`, meta:'60m timed + 75m deep 1-line FA trap review' });
+            extras.push({ id:'uw2', uwVal:uwTot-40, dur:Math.max(60, Math.round((uwTot-40)*3.2/5)*5), label:`UWorld Block 2 (${uwTot-40} Qs) + Deep Review`, meta:'Timed solve + 1-line Col 3 trap notes' });
           } else {
-            extras.push({ id:'uw1', uwVal:uwTot, dur:115, label:`UWorld Block (${uwTot} Qs) — ${uwLabel}`, meta:'60m timed + 55m deep FA review' });
-            if (!isFri && !isWork) extras.push({ id:'uwrev', uwVal:0, dur:40, label:'Wrap-Up Missed UWorld Pearls', meta:'Lock traps into FA — free after Isha!' });
+            extras.push({ id:'uw1', uwVal:uwTot, dur:135, label:`UWorld Block (${uwTot} Qs) — ${uwLabel}`, meta:isWork ? '8h Work Day: 0 new BnB — consolidation + 1-line FA traps only' : '60m timed + 75m deep 1-line FA trap review' });
+            if (!isFri && !isWork) extras.push({ id:'uwrev', uwVal:0, dur:40, label:'Wrap-Up Missed UWorld Pearls', meta:'Lock 1-line traps into FA — free after Isha!' });
+          }
+          if (state.pace === 'balanced7' && !isWork) {
+            if (isTue) {
+              extras.push({ id:'wk_audit', uwVal:0, dur:45, label:'Weekly 45m FA Annotated-Page Flip Audit', meta:'Flip only the FA pages annotated this week so Week 1 stays fresh!' });
+            } else {
+              const todayFa = collectFaRange(picked);
+              extras.push({ id:'vis_eve', uwVal:0, dur:40, fa:todayFa.fa, p:todayFa.p, label:'40m Visual Spine Veil + ⚡ 60s Drill + 🌙 Cliffhanger', meta:'👁 Veil Col 4 Spines + Exclusion MCQs (zero blank-paper cram!)' });
+            }
           }
         }
         if (isEndo && uwTot === 0) {
@@ -2471,12 +2482,12 @@
 
       const nbList = ['NBME Form 26','NBME Form 27','NBME Form 28','NBME Form 29','NBME Form 30','NBME Form 31']; let nbIdx = 0;
       while (uwRemTotal > 0 && dayNum < 300) {
-        const iso = addISO(liveAnchorISO, liveOffset++), dow = parseISO(iso).getDay(), isWork = (dow === 3), isFri = (dow === 5);
+        const iso = addISO(liveAnchorISO, liveOffset++), dow = parseISO(iso).getDay(), isWork = (dow === 3), isTue = (dow === 2), isFri = (dow === 5);
         if (isFri && nbIdx < nbList.length) {
           const ex = nbList[nbIdx++];
           days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:'nbme', phase:'Phase 3', vids:[], mins:0, uwPulls:[], uwTot:0, extras:[ { id:'n1', uwVal:0, dur:240, label:`Simulate ${ex} (200 Qs)`, meta:'Full exam simulation' }, { id:'n2', uwVal:0, dur:90, label:`Review ${ex} Weaknesses`, meta:'Log top 10 fixes in FA' } ] });
         } else {
-          const uwPulls = pullUw(isWork ? cfg.uwP3W : cfg.uwP3F), uwTot = uwPulls.reduce((s,x)=>s+x.count, 0);
+          const uwPulls = pullUw(isWork ? cfg.uwP3W : (isTue ? (cfg.uwP3Tue || cfg.uwP3F) : cfg.uwP3F)), uwTot = uwPulls.reduce((s,x)=>s+x.count, 0);
           const extras = [{ id:'ub1', uwVal:Math.min(40, uwTot), dur:115, label:`UWorld Random Block 1 (${Math.min(40, uwTot)} Qs)`, meta:'60m timed + 55m review' }];
           if (uwTot > 40) extras.push({ id:'ub2', uwVal:uwTot-40, dur:115, label:`UWorld Random Block 2 (${uwTot-40} Qs)`, meta:'60m timed + 55m review' });
           extras.push({ id:'fa_w', uwVal:0, dur:60, label:'Targeted Weak-System FA Review', meta:'Lowest NBME sections' });
@@ -5905,6 +5916,28 @@
       if (sumEl) sumEl.textContent = `FA 2026 Master · 847 pages · 18 chapters · ${ANNOTATED_PAGES.size} ⭐ annotated · tap any chapter to open its bookmark tree`;
     }
 
+    function countDayFaPages(day) {
+      const pgs = new Set();
+      function addSpan(str) {
+        if (!str) return;
+        String(str).split(',').forEach(part => {
+          const clean = part.replace(/[^\d\-–]/g, '').trim();
+          if (!clean) return;
+          const m = clean.match(/^(\d+)[\-–](\d+)$/);
+          if (m) {
+            const a = Number(m[1]), b = Number(m[2]);
+            for (let p = Math.min(a, b); p <= Math.max(a, b) && (p - Math.min(a, b)) < 120; p++) pgs.add(p);
+          } else {
+            const n = Number(clean);
+            if (n > 0) pgs.add(n);
+          }
+        });
+      }
+      (day.vids || []).forEach(v => addSpan(v.fa));
+      if (!(day.vids && day.vids.length)) (day.extras || []).forEach(e => addSpan(e.fa));
+      return pgs.size;
+    }
+
     function renderCalendar() {
       const pf = document.getElementById('phaseFilter').value, tISO = todayISO();
       const fl = scheduleDays.filter(d => (pf==='all' || d.phase===pf) && (!hideDoneDays || !isDayComplete(d)));
@@ -5919,8 +5952,10 @@
         wDays.forEach(d => {
           const done = isDayComplete(d), { items } = buildStudyTimeline(d, d.vids, d.extras);
           const revObj = getReviewsForDay(d.iso), revTot = revObj.liveDue.length + revObj.planned.length;
+          const faCnt = countDayFaPages(d);
+          const bnbHrs = (d.mins / 60).toFixed(1).replace(/\.0$/, '');
           const box = document.createElement('div'); box.className = `d-box ${d.iso===tISO?'today':''} ${done?'done':''}`;
-          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;margin-bottom:5px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><div style="display:flex;gap:3px;align-items:center;">${revTot?`<span class="badge b-nbme" title="Exact 1-3-7-21 spaced reviews scheduled this day">🔄 ${revTot}</span>`:''}<span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div></div>`;
+          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;margin-bottom:3px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><div style="display:flex;gap:3px;align-items:center;">${revTot?`<span class="badge b-nbme" title="Exact 1-3-7-21 spaced reviews scheduled this day">🔄 ${revTot}</span>`:''}<span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div></div><div style="font-size:0.71rem;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 6px;margin-bottom:5px;">🎬 ${bnbHrs}h BnB · 📖 ${faCnt}p FA · 🧩 ${d.uwTot}Q UW</div>`;
           items.filter(x=>x.kind==='video').forEach(it => {
             const v = it.v, ck = !!state.vidDone[v.id];
             const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:5px;padding:2px 0;';
@@ -6014,8 +6049,9 @@
     document.getElementById('startDate').onchange = e => { if (e.target.value) { state.startDate = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); } };
     document.getElementById('paceSelect').value = state.pace;
     document.getElementById('paceSelect').onchange = e => { state.pace = e.target.value; touchKey('cfg'); save(); generateSchedule(); renderAll(); };
-    // One-time upgrade to Warm Studio Linen main theme (keeping double-choice toggle to Calm Night!)
+    // One-time upgrade to Warm Studio Linen main theme & Balanced 7-Wk Core Pace
     if (state.themeV !== 3) { state.theme = 'daylight'; state.themeV = 3; save(true); }
+    if (state.paceV !== 2) { state.pace = 'balanced7'; state.paceV = 2; document.getElementById('paceSelect').value = state.pace; save(true); }
     if (state.theme === 'light') state.theme = 'daylight';
     if (state.theme === 'dark') state.theme = 'night';
     function applyThemeUI() {
