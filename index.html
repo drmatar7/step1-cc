@@ -1807,8 +1807,20 @@
       return out;
     }
 
-    let fromNowMode = true;
-    function toggleFromNow() { fromNowMode = !fromNowMode; renderMission(); showToast(fromNowMode ? 'Live Now clock active — never behind!' : 'Showing morning planned clock'); }
+    let fromNowMode = null; // null = auto (NOW if past start, else Planned), true = force NOW, false = force Planned
+    function getUseNowClock(day) {
+      if (!day || day.iso !== todayISO()) return false;
+      const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+      const firstWinStart = (getDayProfile(day.iso, day.dow).windows[0] || {}).s || 450;
+      return (fromNowMode === true) || (fromNowMode === null && nowMin > firstWinStart);
+    }
+    function toggleFromNow() {
+      const day = scheduleDays[state.selDay];
+      const curActive = getUseNowClock(day);
+      fromNowMode = !curActive;
+      renderMission();
+      showToast(fromNowMode ? 'Live Now clock active — reflowed from right now!' : 'Showing morning planned clock');
+    }
     function startTwoMinWin() {
       const day = scheduleDays[state.selDay];
       const vids = day ? getActiveDayVids(day) : [];
@@ -4124,8 +4136,7 @@
       const isB = !!state.bDays[day.dayNum], vids = getActiveDayVids(day), extras = getActiveDayExtras(day);
       const isToday = day.iso === todayISO();
       const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-      const firstWinStart = (getDayProfile(day.iso, day.dow).windows[0] || {}).s || 450;
-      const useNowClock = isToday && fromNowMode && (nowMin > firstWinStart);
+      const useNowClock = getUseNowClock(day);
       const { profile, items } = buildStudyTimeline(day, vids, extras, useNowClock);
       const studyMins = items.reduce((s, it) => s + (it.dur || 0), 0);
       const totI = vids.length + extras.length;
@@ -4158,8 +4169,8 @@
       if (fnBtn) {
         const showFn = isToday && !!nextIt;
         fnBtn.style.display = showFn ? 'inline-block' : 'none';
-        fnBtn.classList.toggle('active', fromNowMode);
-        fnBtn.textContent = fromNowMode ? '↺ Planned Clock' : '⏱ Start NOW';
+        fnBtn.classList.toggle('active', useNowClock);
+        fnBtn.textContent = useNowClock ? '↺ Planned Clock' : '⏱ Start NOW';
       }
 
       // Zero-Missing Guard: Unfinished videos from earlier days
@@ -4230,10 +4241,15 @@
         doneB.onclick = () => { state.extraDone[key] = true; touchKey('ed:' + key); save(); renderAll(); };
         right.appendChild(startB);
         if (e.p) right.appendChild(makeFaPill({ t:e.label, fa:e.fa, p:e.p }));
-        if (e.id === 'recall' || e.id === 'bshift_fa1') {
+        if (e.id === 'recall' || e.id === 'bshift_fa1' || e.id === 'vis_eve') {
           const qb = document.createElement('button'); qb.className = 'z-btn'; qb.textContent = '⚡ Drill';
           qb.onclick = () => openDrillModal('smart');
           right.appendChild(qb);
+        }
+        if (e.id === 'vis_eve') {
+          const spB = document.createElement('button'); spB.className = 'z-btn'; spB.textContent = '🧬 Spines';
+          spB.onclick = () => openSpineQueueModal();
+          right.appendChild(spB);
         }
         right.appendChild(doneB);
         spot.appendChild(left); spot.appendChild(right);
@@ -4305,7 +4321,7 @@
               if (it.kind === 'video' && state.vidDone[it.v.id]) continue;
               if (it.kind === 'extra' && state.extraDone[`${day.dayNum}:${it.e.id}`]) continue;
               if (it.kind === 'prayer' && state.prayerDone[`${day.iso}:${it.pr.id}`]) continue;
-              if (it.kind === 'gap' || it.kind === 'break') { if (taken > 0 && taken < 2) out.push(it); continue; }
+              if (it.kind === 'gap' || it.kind === 'break') { if ((taken > 0 && taken < 2) || (taken === 0 && it.label && it.label.startsWith('⚡'))) out.push(it); continue; }
               out.push(it);
               if (it.kind === 'video' || it.kind === 'extra') { taken++; if (taken >= 2) break; }
             }
