@@ -2457,9 +2457,10 @@
         if (uwTot > 0) {
           if (uwTot > 40) {
             extras.push({ id:'uw1', uwVal:40, dur:135, label:`UWorld Block 1 (40 Qs) — ${uwLabel}`, meta:'60m timed + 75m deep 1-line FA trap review' });
-            extras.push({ id:'uw2', uwVal:uwTot-40, dur:Math.max(60, Math.round((uwTot-40)*3.2/5)*5), label:`UWorld Block 2 (${uwTot-40} Qs) + Deep Review`, meta:'Timed solve + 1-line Col 3 trap notes' });
+            extras.push({ id:'uw2', uwVal:uwTot-40, dur:Math.max(60, Math.round((uwTot-40)*3.25/5)*5), label:`UWorld Block 2 (${uwTot-40} Qs) + Deep Review`, meta:'Timed solve + 1-line Col 3 trap notes' });
           } else {
-            extras.push({ id:'uw1', uwVal:uwTot, dur:135, label:`UWorld Block (${uwTot} Qs) — ${uwLabel}`, meta:isWork ? '8h Work Day: 0 new BnB — consolidation + 1-line FA traps only' : '60m timed + 75m deep 1-line FA trap review' });
+            const uw1Dur = Math.max(45, Math.round(uwTot * 3.375 / 5) * 5);
+            extras.push({ id:'uw1', uwVal:uwTot, dur:uw1Dur, label:`UWorld Block (${uwTot} Qs) — ${uwLabel}`, meta:isWork ? '8h Work Day: 0 new BnB — consolidation + 1-line FA traps only' : '60m timed + 75m deep 1-line FA trap review' });
             if (!isFri && !isWork) extras.push({ id:'uwrev', uwVal:0, dur:40, label:'Wrap-Up Missed UWorld Pearls', meta:'Lock 1-line traps into FA — free after Isha!' });
           }
           if (state.pace === 'balanced7' && !isWork) {
@@ -2500,8 +2501,12 @@
           days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:'nbme', phase:'Phase 3', vids:[], mins:0, uwPulls:[], uwTot:0, extras:[ { id:'n1', uwVal:0, dur:240, label:`Simulate ${ex} (200 Qs)`, meta:'Full exam simulation' }, { id:'n2', uwVal:0, dur:90, label:`Review ${ex} Weaknesses`, meta:'Log top 10 fixes in FA' } ] });
         } else {
           const uwPulls = pullUw(isWork ? cfg.uwP3W : (isTue ? (cfg.uwP3Tue || cfg.uwP3F) : cfg.uwP3F)), uwTot = uwPulls.reduce((s,x)=>s+x.count, 0);
-          const extras = [{ id:'ub1', uwVal:Math.min(40, uwTot), dur:115, label:`UWorld Random Block 1 (${Math.min(40, uwTot)} Qs)`, meta:'60m timed + 55m review' }];
-          if (uwTot > 40) extras.push({ id:'ub2', uwVal:uwTot-40, dur:115, label:`UWorld Random Block 2 (${uwTot-40} Qs)`, meta:'60m timed + 55m review' });
+          const q1 = Math.min(40, uwTot), d1 = Math.max(45, Math.round(q1 * 2.875 / 5) * 5);
+          const extras = [{ id:'ub1', uwVal:q1, dur:d1, label:`UWorld Random Block 1 (${q1} Qs)`, meta:'60m timed + 55m review' }];
+          if (uwTot > 40) {
+            const q2 = uwTot - 40, d2 = Math.max(45, Math.round(q2 * 2.875 / 5) * 5);
+            extras.push({ id:'ub2', uwVal:q2, dur:d2, label:`UWorld Random Block 2 (${q2} Qs)`, meta:'60m timed + 55m review' });
+          }
           extras.push({ id:'fa_w', uwVal:0, dur:60, label:'Targeted Weak-System FA Review', meta:'Lowest NBME sections' });
           days.push({ dayNum, week:Math.floor(dayNum/7)+1, iso, dow, type:isWork?'work':'full', phase:'Phase 3', vids:[], mins:0, uwPulls, uwTot, extras });
         }
@@ -5970,8 +5975,11 @@
           const revObj = getReviewsForDay(d.iso), revTot = revObj.liveDue.length + revObj.planned.length;
           const faCnt = countDayFaPages(d);
           const bnbHrs = (d.mins / 60).toFixed(1).replace(/\.0$/, '');
+          const uwItems = items.filter(x => x.kind === 'extra' && x.e.uwVal > 0);
+          const uwMins = uwItems.reduce((s, it) => s + (it.dur || 0), 0);
+          const uwHrs = uwMins ? (uwMins / 60).toFixed(1).replace(/\.0$/, '') : '0';
           const box = document.createElement('div'); box.className = `d-box ${d.iso===tISO?'today':''} ${done?'done':''}`;
-          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;margin-bottom:3px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><div style="display:flex;gap:3px;align-items:center;">${revTot?`<span class="badge b-nbme" title="Exact 1-3-7-21 spaced reviews scheduled this day">🔄 ${revTot}</span>`:''}<span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div></div><div style="font-size:0.71rem;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 6px;margin-bottom:5px;">🎬 ${bnbHrs}h BnB · 📖 ${faCnt}p FA · 🧩 ${d.uwTot}Q UW</div>`;
+          box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;margin-bottom:3px;"><span style="cursor:pointer;text-decoration:underline;" onclick="jumpToDay(${d.dayNum})">Day ${d.dayNum+1} · ${fmtShort(d.iso)}</span><div style="display:flex;gap:3px;align-items:center;">${revTot?`<span class="badge b-nbme" title="Exact 1-3-7-21 spaced reviews scheduled this day">🔄 ${revTot}</span>`:''}<span class="badge ${d.type==='work'?'b-work':d.type==='nbme'?'b-nbme':d.type==='flex'?'b-flex':'b-full'}">${d.type==='work'?'Shift':d.type==='nbme'?'NBME':d.type==='flex'?'Fri':'Open'}</span></div></div><div style="font-size:0.71rem;font-weight:700;color:var(--accent);background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:3px 6px;margin-bottom:5px;">🎬 ${bnbHrs}h BnB · 📖 ${faCnt}p FA · 🧩 ${d.uwTot}Q UW${uwMins ? ` (${uwHrs}h)` : ''}</div>`;
           items.filter(x=>x.kind==='video').forEach(it => {
             const v = it.v, ck = !!state.vidDone[v.id];
             const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;gap:5px;padding:2px 0;';
@@ -5981,12 +5989,23 @@
             r.querySelector('input').onchange = e => setVideoDone(v.id, e.target.checked);
             box.appendChild(r);
           });
-          if (d.uwTot > 0) { const u = document.createElement('div'); u.style.cssText = 'color:var(--green);font-weight:700;margin-top:4px;font-size:0.72rem;'; u.textContent = `UW (${d.uwTot}): ${d.uwPulls.map(x=>x.name+' '+x.count).join(', ')}`; box.appendChild(u); }
-          else if (!d.vids.length) {
-            d.extras.forEach(e => {
-              const k = `${d.dayNum}:${e.id}`, ck = !!state.extraDone[k];
+          if (d.uwTot > 0) {
+            uwItems.forEach(it => {
+              const e = it.e, k = `${d.dayNum}:${e.id}`, ck = !!state.extraDone[k];
+              const rng = fmtRange(it.s, it.eTime).replace(' AM','').replace(' PM','');
+              const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:5px;cursor:pointer;padding:2px 0;font-size:0.73rem;';
+              r.innerHTML = `<input type="checkbox" ${ck?'checked':''} style="accent-color:var(--green);" /><span style="${ck?'text-decoration:line-through;color:var(--muted);':''}"><strong style="color:var(--green);font-family:ui-monospace,monospace;">${rng}</strong> UW (${e.uwVal}Q · ${fmtHM(it.dur)})</span>`;
+              r.querySelector('input').onchange = ev => { state.extraDone[k] = ev.target.checked; touchKey('ed:' + k); save(); renderAll(); };
+              box.appendChild(r);
+            });
+            const u = document.createElement('div'); u.style.cssText = 'color:var(--green);font-weight:700;margin-top:3px;font-size:0.71rem;'; u.textContent = `UW (${d.uwTot}Q · ${fmtHM(uwMins)}): ${d.uwPulls.map(x=>x.name+' '+x.count).join(', ')}`; box.appendChild(u);
+          }
+          if (!d.vids.length) {
+            items.filter(x => x.kind === 'extra' && !(x.e.uwVal > 0)).forEach(it => {
+              const e = it.e, k = `${d.dayNum}:${e.id}`, ck = !!state.extraDone[k];
+              const rng = fmtRange(it.s, it.eTime).replace(' AM','').replace(' PM','');
               const r = document.createElement('label'); r.style.cssText = 'display:flex;gap:5px;cursor:pointer;padding:2px 0;';
-              r.innerHTML = `<input type="checkbox" ${ck?'checked':''} style="accent-color:var(--green);" /><span style="${ck?'text-decoration:line-through;color:var(--muted);':''}">${e.label}</span>`;
+              r.innerHTML = `<input type="checkbox" ${ck?'checked':''} style="accent-color:var(--green);" /><span style="${ck?'text-decoration:line-through;color:var(--muted);':''}"><strong style="color:var(--accent);font-family:ui-monospace,monospace;">${rng}</strong> ${e.label} (${fmtHM(it.dur)})</span>`;
               r.querySelector('input').onchange = ev => { state.extraDone[k] = ev.target.checked; touchKey('ed:' + k); save(); renderAll(); };
               box.appendChild(r);
             });
