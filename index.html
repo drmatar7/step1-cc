@@ -290,6 +290,7 @@
 
     /* TAB 2: IN-APP 3-COLUMN FA BOOK READER (Tablet + Phone + PC) */
     .reader-shell {
+      position: relative;
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
     }
     .reader-bar {
@@ -306,7 +307,7 @@
     .chip-strip.show { display: flex; }
     .reader-stage {
       height: calc(100vh - 205px); min-height: 430px; overflow: auto; -webkit-overflow-scrolling: touch;
-      touch-action: pan-x pan-y pinch-zoom; background: var(--stage-bg); padding: 8px;
+      touch-action: pan-x pan-y pinch-zoom; background: var(--stage-bg); padding: 8px 8px 62px;
       display: flex; align-items: flex-start; justify-content: flex-start;
     }
     #faPageImg, #pdfCanvas {
@@ -454,7 +455,7 @@
     }
 
     /* FA BOOK ACTIVE-RECALL VEIL */
-    .reader-wrap { position: relative; display: inline-block; line-height: 0; }
+    .reader-wrap { position: relative; display: inline-block; line-height: 0; flex-shrink: 0; }
     .fa-veil {
       display: none; position: absolute; z-index: 15;
       background: rgba(10, 14, 23, 0.90); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
@@ -470,7 +471,10 @@
     /* FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, STICKY NOTES — 2-WAY SYNCED) */
     .fa-edit-bar {
       display: none; flex-wrap: wrap; align-items: center; gap: 6px;
-      padding: 6px 10px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+      position: absolute; left: 10px; right: 10px; bottom: 10px; width: fit-content; max-width: calc(100% - 20px);
+      margin: 0 auto; z-index: 35;
+      padding: 6px 11px; border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.24);
     }
     .fa-edit-bar.show { display: flex; }
     .fa-swatch {
@@ -495,15 +499,16 @@
 
     /* FA PAGE LIVE EDITABLE MARGIN COLUMNS (CLICK ANY BOX IN COL 2/3/4 TO EDIT IN PLACE!) */
     .fa-live-cols {
-      display: none; position: absolute; top: 0; bottom: 0; left: 47.37%; width: 52.63%; z-index: 11;
+      display: none; position: absolute; top: 0; left: 47.366%; width: 1236.9px; z-index: 11;
       grid-template-columns: 33.33% 30.50% 36.17%;
       background: #f5f1e8; border-left: 1px solid #d6cfc2;
-      line-height: 1.35; overflow: hidden;
+      line-height: 1.35; overflow: visible; transform-origin: top left;
     }
     .fa-live-cols.show { display: grid; }
+    .fa-live-cols.draw-lock { pointer-events: none; user-select: none; }
     .flc-col {
       display: flex; flex-direction: column; gap: 6px; padding: 8px 7px;
-      overflow-y: auto; border-right: 1px solid #dfd8ca; background: #f5f1e8;
+      overflow: visible; border-right: 1px solid #dfd8ca; background: #f5f1e8;
     }
     .flc-col:last-child { border-right: none; background: #e9e3d6; }
     .flc-hdr {
@@ -2647,9 +2652,9 @@
       }
       img.style.width = `${Math.round(cssW)}px`;
       img.style.height = 'auto';
+      positionFaVeil();
       stage.scrollTop = 0;
       stage.scrollLeft = Math.round(cssW * scrollFracX);
-      positionFaVeil();
     }
 
     async function renderPdfFallbackPage(faPage) {
@@ -2695,8 +2700,8 @@
       canvas.style.width = `${Math.round(cssW)}px`; canvas.style.height = `${Math.round(cssW * (baseVp.height / baseVp.width))}px`;
       canvas.style.display = 'block';
       await page.render({ canvasContext: canvas.getContext('2d', { alpha:false }), viewport: vp }).promise;
-      stage.scrollTop = 0; stage.scrollLeft = Math.round(cssW * scrollFracX);
       positionFaVeil();
+      stage.scrollTop = 0; stage.scrollLeft = Math.round(cssW * scrollFracX);
       return true;
     }
 
@@ -2742,8 +2747,8 @@
       } else chipBar.classList.remove('show');
 
       const img = document.getElementById('faPageImg'), canvas = document.getElementById('pdfCanvas'), msg = document.getElementById('readerMsg');
-      if (faTextMode) renderFaTextEditor();
       img.style.display = 'none'; canvas.style.display = 'none';
+      syncFaEditLayer();
       msg.style.display = 'block'; msg.textContent = `Loading FA p.${readerFaPage}...`;
 
       function showBlob(blob) {
@@ -3044,7 +3049,13 @@
 
     // --- FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, STICKY NOTES — 2-WAY SYNCED) ---
     let faEditMode = false, faEditTool = 'hl', faEditColor = '#facc15', faDrawActive = null;
+    const FA_LIVE_BASE_W = 2350;
 
+    function getActiveReaderMedia() {
+      const img = document.getElementById('faPageImg');
+      const pdfC = document.getElementById('pdfCanvas');
+      return (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
+    }
     function getFaPageEdits(p) {
       if (!state.faEdits) state.faEdits = {};
       const key = String(p || readerFaPage);
@@ -3060,14 +3071,22 @@
       const bar = document.getElementById('faEditBar');
       const btn = document.getElementById('faEditBtn');
       const cvs = document.getElementById('faEditCanvas');
+      const liveWrap = document.getElementById('faLiveCols');
       if (bar) bar.classList.toggle('show', faEditMode);
       if (btn) btn.classList.toggle('active', faEditMode);
       if (cvs) {
         cvs.classList.toggle('editing', faEditMode);
         cvs.classList.toggle('eraser', faEditMode && faEditTool === 'erase');
       }
+      if (liveWrap) liveWrap.classList.toggle('draw-lock', faEditMode);
+      if (faEditMode && faActiveCard) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        faActiveCard = null;
+        if (typeof renderFaTextEditor === 'function') renderFaTextEditor();
+      } else {
+        syncFaCanvasGeometry();
+      }
       if (faEditMode) showToast('Edit mode ON — highlight, draw, or tap T Note to drop a sticky note!');
-      if (typeof renderFaTextEditor === 'function') renderFaTextEditor();
     }
     function setFaEditTool(tool) {
       faEditTool = tool;
@@ -3083,19 +3102,67 @@
       faEditColor = col;
       document.querySelectorAll('.fa-swatch').forEach(b => b.classList.toggle('active', b === btnEl || b.dataset.col === col));
     }
-    function syncFaEditLayer() {
+    function layoutFaLiveCols() {
+      const wrap = document.getElementById('faLiveCols');
+      const rWrap = document.getElementById('readerWrap');
+      const activeEl = getActiveReaderMedia();
+      if (!wrap || !rWrap) return;
+      if (!activeEl) {
+        wrap.classList.remove('show');
+        rWrap.style.width = '';
+        rWrap.style.height = '';
+        return;
+      }
+      const ratio = activeEl.tagName === 'IMG'
+        ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
+        : (activeEl.width / Math.max(1, activeEl.height));
+      const imgW = activeEl.offsetWidth || parseInt(activeEl.style.width, 10) || 800;
+      const imgH = activeEl.offsetHeight || Math.max(1, Math.round(imgW / Math.max(0.5, ratio)));
+      if (!wrap.classList.contains('show') || ratio <= 1.15) {
+        rWrap.style.width = `${imgW}px`;
+        rWrap.style.height = `${imgH}px`;
+        return;
+      }
+      const isFour = ratio > 1.55;
+      const liveLeft = isFour ? 0.47366 : 0.586;
+      const liveFrac = isFour ? 0.52634 : 0.414;
+      const baseH = FA_LIVE_BASE_W / Math.max(0.5, ratio);
+      wrap.style.left = `${(liveLeft * 100).toFixed(3)}%`;
+      wrap.style.width = `${(FA_LIVE_BASE_W * liveFrac).toFixed(1)}px`;
+      wrap.style.minHeight = `${baseH.toFixed(1)}px`;
+      const natLiveH = Math.max(baseH, wrap.offsetHeight || baseH);
+      const scale = imgW / FA_LIVE_BASE_W;
+      wrap.style.transform = `scale(${scale.toFixed(6)})`;
+      const wrapH = Math.max(imgH, Math.round(natLiveH * scale));
+      rWrap.style.width = `${imgW}px`;
+      rWrap.style.height = `${wrapH}px`;
+    }
+    function syncFaCanvasGeometry() {
       const cvs = document.getElementById('faEditCanvas');
-      const img = document.getElementById('faPageImg');
-      const pdfC = document.getElementById('pdfCanvas');
-      const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
-      if (!cvs || !activeEl) return;
-      const w = activeEl.clientWidth || parseInt(activeEl.style.width, 10) || 800;
-      const h = activeEl.clientHeight || parseInt(activeEl.style.height, 10) || 600;
+      const rWrap = document.getElementById('readerWrap');
+      const activeEl = getActiveReaderMedia();
+      if (!cvs) return;
+      if (!activeEl) {
+        cvs.width = 1; cvs.height = 1;
+        cvs.style.width = '0px'; cvs.style.height = '0px';
+        return;
+      }
+      const ratio = activeEl.tagName === 'IMG'
+        ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
+        : (activeEl.width / Math.max(1, activeEl.height));
+      const imgW = activeEl.offsetWidth || parseInt(activeEl.style.width, 10) || 800;
+      const imgH = activeEl.offsetHeight || Math.max(1, Math.round(imgW / Math.max(0.5, ratio)));
+      const wrapH = Math.max(imgH, (rWrap && rWrap.offsetHeight) ? rWrap.offsetHeight : imgH);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cvs.width = Math.max(1, Math.round(w * dpr));
-      cvs.height = Math.max(1, Math.round(h * dpr));
-      cvs.style.width = `${w}px`;
-      cvs.style.height = `${h}px`;
+      cvs._imgW = imgW;
+      cvs._imgH = imgH;
+      cvs._wrapH = wrapH;
+      const targetW = Math.max(1, Math.round(imgW * dpr));
+      const targetH = Math.max(1, Math.round(wrapH * dpr));
+      if (cvs.width !== targetW) cvs.width = targetW;
+      if (cvs.height !== targetH) cvs.height = targetH;
+      cvs.style.width = `${imgW}px`;
+      cvs.style.height = `${wrapH}px`;
       renderFaEdits();
     }
     function renderFaEdits() {
@@ -3104,6 +3171,8 @@
       if (!cvs) return;
       const ctx = cvs.getContext('2d');
       ctx.clearRect(0, 0, cvs.width, cvs.height);
+      const refW = cvs.width;
+      const refH = (cvs._imgH && cvs._wrapH) ? (cvs.height * (cvs._imgH / Math.max(1, cvs._wrapH))) : cvs.height;
       const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
       const allStrokes = faDrawActive ? [...ed.strokes, faDrawActive] : ed.strokes;
       allStrokes.forEach(s => {
@@ -3113,23 +3182,24 @@
         ctx.lineJoin = 'round';
         ctx.strokeStyle = s.col || '#facc15';
         ctx.globalAlpha = s.kind === 'hl' ? 0.38 : 0.92;
-        ctx.lineWidth = Math.max(2, (s.kind === 'hl' ? 0.014 : 0.0028) * cvs.width);
+        ctx.lineWidth = Math.max(2, (s.kind === 'hl' ? 0.014 : 0.0028) * refW);
         ctx.beginPath();
         s.pts.forEach((pt, idx) => {
-          const px = pt[0] * cvs.width, py = pt[1] * cvs.height;
+          const px = pt[0] * refW, py = pt[1] * refH;
           if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
-        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * cvs.width + 0.5, s.pts[0][1] * cvs.height);
+        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * refW + 0.5, s.pts[0][1] * refH);
         ctx.stroke();
         ctx.restore();
       });
       if (txtLayer) {
         txtLayer.innerHTML = '';
+        const yRatio = (cvs._imgH && cvs._wrapH) ? (cvs._imgH / Math.max(1, cvs._wrapH)) : 1;
         (ed.notes || []).forEach((n, idx) => {
           const pin = document.createElement('div');
           pin.className = 'fa-note-pin';
-          pin.style.left = `${(n.x * 100).toFixed(2)}%`;
-          pin.style.top = `${(n.y * 100).toFixed(2)}%`;
+          pin.style.left = `${(n.x * 100).toFixed(3)}%`;
+          pin.style.top = `${(n.y * yRatio * 100).toFixed(3)}%`;
           pin.textContent = n.txt;
           pin.onclick = ev => {
             ev.stopPropagation();
@@ -3168,9 +3238,10 @@
       if (!cvs) return;
       function normPt(ev) {
         const r = cvs.getBoundingClientRect();
+        const imgScaleH = (cvs._imgH && cvs._wrapH) ? (cvs._wrapH / Math.max(1, cvs._imgH)) : 1;
         return [
           Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))),
-          Math.max(0, Math.min(1, (ev.clientY - r.top) / Math.max(1, r.height)))
+          Math.max(0, Math.min(imgScaleH, ((ev.clientY - r.top) / Math.max(1, r.height)) * imgScaleH))
         ];
       }
       function eraseNear(pt) {
@@ -3259,39 +3330,32 @@
       renderFaTextEditor();
     }
     function syncFaEditLayer() {
-      const cvs = document.getElementById('faEditCanvas');
-      const img = document.getElementById('faPageImg');
-      const pdfC = document.getElementById('pdfCanvas');
-      const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
-      if (cvs && activeEl) {
-        const w = activeEl.clientWidth || parseInt(activeEl.style.width, 10) || 800;
-        const h = activeEl.clientHeight || parseInt(activeEl.style.height, 10) || 600;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        cvs.width = Math.max(1, Math.round(w * dpr));
-        cvs.height = Math.max(1, Math.round(h * dpr));
-        cvs.style.width = `${w}px`;
-        cvs.style.height = `${h}px`;
-        renderFaEdits();
-      }
       renderFaTextEditor();
+      syncFaCanvasGeometry();
     }
     function renderFaTextEditor() {
       const wrap = document.getElementById('faLiveCols');
-      const img = document.getElementById('faPageImg');
-      const pdfC = document.getElementById('pdfCanvas');
-      const activeEl = (img && img.style.display === 'block') ? img : ((pdfC && pdfC.style.display === 'block') ? pdfC : null);
+      const activeEl = getActiveReaderMedia();
       if (!wrap) return;
       const p = readerFaPage;
       const baseP = (atlasNotes.pages && atlasNotes.pages[String(p)]) || {};
       const hasNotes = !!((state.faTextEdits && state.faTextEdits[String(p)]) || (baseP.bnb && baseP.bnb.length) || (baseP.uw && baseP.uw.length) || (baseP.sci && baseP.sci.length));
-      if ((!faTextMode && !hasNotes) || faEditMode || !activeEl) { wrap.classList.remove('show'); return; }
+      wrap.classList.toggle('draw-lock', !!faEditMode);
+      if ((!faTextMode && !hasNotes) || !activeEl) {
+        wrap.classList.remove('show');
+        layoutFaLiveCols();
+        syncFaCanvasGeometry();
+        return;
+      }
       const ratio = activeEl.tagName === 'IMG'
         ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
         : (activeEl.width / Math.max(1, activeEl.height));
-      if (ratio <= 1.15) { wrap.classList.remove('show'); return; }
-      const isFour = ratio > 1.55;
-      wrap.style.left = isFour ? '47.37%' : '58.6%';
-      wrap.style.width = isFour ? '52.63%' : '41.4%';
+      if (ratio <= 1.15) {
+        wrap.classList.remove('show');
+        layoutFaLiveCols();
+        syncFaCanvasGeometry();
+        return;
+      }
       wrap.classList.add('show');
 
       const data = getEditablePageData(p);
@@ -3404,7 +3468,40 @@
         });
         wrap.appendChild(colEl);
       });
+      layoutFaLiveCols();
+      syncFaCanvasGeometry();
     }
+    (function initFaReaderResizeGuard() {
+      let lastStageW = 0;
+      window.addEventListener('resize', () => {
+        const panel = document.getElementById('tab-reader');
+        const stage = document.getElementById('readerStage');
+        if (!panel || !stage || !panel.classList.contains('active')) return;
+        const cw = stage.clientWidth;
+        if (!cw || Math.abs(cw - lastStageW) < 3) {
+          layoutFaLiveCols();
+          syncFaCanvasGeometry();
+          return;
+        }
+        lastStageW = cw;
+        const rWrap = document.getElementById('readerWrap');
+        const prevW = (rWrap && rWrap.offsetWidth) || 1;
+        const prevH = (rWrap && rWrap.offsetHeight) || 1;
+        const fracX = stage.scrollLeft / prevW;
+        const fracY = stage.scrollTop / prevH;
+        const img = document.getElementById('faPageImg');
+        if (img && img.style.display === 'block') {
+          applyImageZoom();
+          const newW = (rWrap && rWrap.offsetWidth) || prevW;
+          const newH = (rWrap && rWrap.offsetHeight) || prevH;
+          stage.scrollLeft = Math.round(fracX * newW);
+          stage.scrollTop = Math.round(fracY * newH);
+        } else {
+          layoutFaLiveCols();
+          syncFaCanvasGeometry();
+        }
+      });
+    })();
     function addFaTextCard(colKey) {
       const p = readerFaPage;
       const cur = getEditablePageData(p);
