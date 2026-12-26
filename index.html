@@ -332,13 +332,22 @@
     .reader-related-box.show { display: flex; }
     .rrb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.70rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
     .rrb-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 6px 9px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
     }
+    .rrb-row-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .rrb-info { display: flex; flex-direction: column; gap: 1px; min-width: 170px; flex: 1; }
     .rrb-ttl { font-weight: 750; color: var(--text); font-size: 0.76rem; }
-    .rrb-sub { font-size: 0.70rem; color: var(--muted); }
+    .rrb-sub { font-size: 0.71rem; color: var(--muted); line-height: 1.35; }
     .rrb-pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .rrb-link-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+    .rrb-link-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 4px 7px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.72rem; line-height: 1.34;
+    }
+    .rrb-link-txt { flex: 1; min-width: 180px; color: var(--text); }
+    .rrb-link-txt strong { color: var(--accent); }
     .reader-body { display: flex; position: relative; min-height: 430px; }
     .fa-bm-drawer {
       display: none; flex-direction: column; width: 295px; flex-shrink: 0;
@@ -2981,38 +2990,88 @@
       if (box) box.classList.toggle('show', readerRelatedOpen);
       if (btn) btn.classList.toggle('open', readerRelatedOpen);
     }
+    function cleanBridgeText(s) {
+      return String(s || '')
+        .replace(/\(?\s*→\s*(?:FA\s*)?p\.?\s*\d{1,3}(?:[–\-]\d{1,3})?\s*\)?/gi, '')
+        .replace(/\(\s*p\.?\s*\d{1,3}\s*\)/gi, '')
+        .replace(/\*\*|!!|`/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
     function getRelatedOverlapsForPage(faPage, activeVid) {
       const vidsForPg = BNB_VIDEOS_BY_PAGE[faPage] || [];
       const activeKey = activeVid ? activeVid.key : null;
       const activePageSet = new Set(activeVid ? activeVid.pages.map(ep => ep.fa) : [faPage]);
+      const curCh = (typeof findChapterForPage === 'function') ? findChapterForPage(faPage) : null;
+      const curChShort = shortChLabel(faPage);
 
-      // 1) Overlapping videos that also annotate this exact FA page
+      // 1) Cross-System Organ Bridge (e.g., CVS p.328 Amiodarone ↔ Endocrine Hyperthyroidism p.346/360)
+      let crossBridge = null;
+      if (activeVid && activeVid.pages.length > 1) {
+        const curEntry = activeVid.pages.find(ep => ep.fa === faPage);
+        const otherSystemPages = activeVid.pages.filter(ep => ep.fa !== faPage && ep.chShort && curChShort && ep.chShort !== curChShort);
+        if (otherSystemPages.length) {
+          const otherChs = [...new Set(otherSystemPages.map(ep => ep.chShort))].join(' / ');
+          crossBridge = {
+            title: `🔀 Cross-System Organ Bridge · ${curChShort} ↔ ${otherChs}`,
+            why: curEntry && curEntry.s
+              ? `${curEntry.s} — linked directly with ${activeVid.title} (${otherChs})`
+              : `${activeVid.title} bridges ${curChShort} and ${otherChs}`,
+            pages: otherSystemPages,
+            vid: activeVid
+          };
+        }
+      }
+
+      // 2) Exact Shared-Concept Overlaps (other BnB videos that explicitly annotate a concept on THIS exact page)
       const overlappingVids = vidsForPg.filter(v => v.key !== activeKey).map(v => {
         const sharedEntry = v.pages.find(ep => ep.fa === faPage);
         const otherPages = v.pages.filter(ep => ep.fa !== faPage);
         return { vid: v, sharedCue: sharedEntry ? sharedEntry.s : '', otherPages };
       });
 
-      // 2) Cross-book teleport pages referenced inside Col 4 cards on this page (not already in active video trail)
+      // 3) Context-Extracted Cross-Book Differential & Mechanism Clusters (ONLY primary structured table rows — ZERO blind top-of-page titles!)
       const pn = (typeof getPageNotes === 'function') ? getPageNotes(faPage) : ((atlasNotes.pages && atlasNotes.pages[String(faPage)]) || {});
-      const tpSet = new Set();
+      const clusters = [];
       (pn.sci || []).forEach(sc => {
-        (sc.tp || []).forEach(tp => {
-          const n = Number(tp);
-          if (n >= 1 && n <= 847 && n !== faPage && !activePageSet.has(n)) tpSet.add(n);
+        const items = [];
+        const seenTp = new Set();
+        const lines = sc.l || [];
+        let rowIdx = 0;
+        lines.forEach(raw => {
+          const s = String(raw || '').trim();
+          if (!(s.startsWith('|') && s.slice(1).includes('|'))) return;
+          const cells = s.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+          if (cells.length < 2) return;
+          rowIdx++;
+          if (rowIdx === 1) return; // skip table header row
+          // Prefer primary →p.XXX in Col 1 (concept name); fallback to first →p.XXX in Col 2 ONLY if Col 1 had none
+          const m1 = cells[0].match(/→\s*(?:FA\s*)?p\.?\s*(\d{1,3})/i);
+          const m2 = !m1 ? cells[1].match(/→\s*(?:FA\s*)?p\.?\s*(\d{1,3})/i) : null;
+          const m = m1 || m2;
+          if (!m) return;
+          const tp = Number(m[1]);
+          if (tp < 1 || tp > 847 || tp === faPage || activePageSet.has(tp) || seenTp.has(tp)) return;
+          seenTp.add(tp);
+          const concept = cleanBridgeText(cells[0]);
+          // Strip secondary nested parenthetical teleports (like "(nephrogenic DI →p.342)") cleanly
+          const mech = cleanBridgeText(cells[1].replace(/\([^)]*→\s*(?:FA\s*)?p\.?\s*\d+[^)]*\)/gi, ''));
+          if (concept) {
+            items.push({ fa: tp, chShort: shortChLabel(tp), concept, mech });
+          }
         });
-      });
-      const teleports = [...tpSet].sort((a, b) => a - b).map(tp => {
-        const meta = (typeof ATLAS_PAGE_META !== 'undefined' && ATLAS_PAGE_META[tp]) || null;
-        return { fa: tp, chShort: shortChLabel(tp), title: meta ? meta.titles[0] : `FA p.${tp}` };
+        if (items.length) {
+          clusters.push({ title: sc.t || 'Cross-Book Differential', items });
+        }
       });
 
-      return { overlappingVids, teleports, totalCount: overlappingVids.length + (teleports.length ? 1 : 0) };
+      const count = (crossBridge ? 1 : 0) + overlappingVids.length + clusters.reduce((s, c) => s + c.items.length, 0);
+      return { crossBridge, overlappingVids, clusters, count };
     }
     function renderReaderRelatedBox(relData) {
       const box = document.getElementById('readerRelatedBox');
       if (!box) return;
-      if (!relData || (!relData.overlappingVids.length && !relData.teleports.length)) {
+      if (!relData || relData.count === 0) {
         readerRelatedOpen = false;
         box.classList.remove('show');
         box.innerHTML = '';
@@ -3021,7 +3080,7 @@
       box.innerHTML = '';
       const hdr = document.createElement('div');
       hdr.className = 'rrb-head';
-      hdr.innerHTML = `<span>🔗 Related &amp; Overlapping Topics on FA p.${readerFaPage} (jump &amp; return without losing your bar)</span>`;
+      hdr.innerHTML = `<span>🧠 Clinical Bridges &amp; Mental Framework for FA p.${readerFaPage}</span>`;
       const clsBtn = document.createElement('button');
       clsBtn.className = 'ghost small';
       clsBtn.style.cssText = 'padding:1px 6px; min-height:20px; font-size:0.70rem;';
@@ -3030,15 +3089,43 @@
       hdr.appendChild(clsBtn);
       box.appendChild(hdr);
 
+      if (relData.crossBridge) {
+        const cb = relData.crossBridge;
+        const row = document.createElement('div');
+        row.className = 'rrb-row';
+        row.style.borderLeft = '3px solid var(--rose)';
+        const top = document.createElement('div');
+        top.className = 'rrb-row-hdr';
+        top.innerHTML = `<div class="rrb-info"><div class="rrb-ttl">${escHtml(cb.title)}</div><div class="rrb-sub">${escHtml(cb.why)}</div></div>`;
+        const pills = document.createElement('div');
+        pills.className = 'rrb-pills';
+        cb.pages.forEach(ep => {
+          const b = document.createElement('button');
+          b.className = 'chip-pg-btn cross';
+          const cue = shortPageCue(ep.s);
+          b.innerHTML = `<span>🔀 ${escHtml(ep.chShort)} p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
+          b.title = `Jump to FA p.${ep.fa} (${ep.s}) with 1-tap Return to p.${readerFaPage}`;
+          b.onclick = () => {
+            window.__teleportFromPage = readerFaPage;
+            window.__teleportFromVidKey = readerActiveVidKey;
+            readerRelatedOpen = false;
+            openFaPage(ep.fa, cb.vid.pages.map(x => x.fa), cb.vid.key);
+          };
+          pills.appendChild(b);
+        });
+        top.appendChild(pills);
+        row.appendChild(top);
+        box.appendChild(row);
+      }
+
       relData.overlappingVids.forEach(item => {
         const row = document.createElement('div');
         row.className = 'rrb-row';
-        const info = document.createElement('div');
-        info.className = 'rrb-info';
-        info.innerHTML = `<div class="rrb-ttl">🎬 ${escHtml(item.vid.title)} <span style="font-weight:500; color:var(--muted);">(${escHtml(item.vid.topicName)})</span></div>`
-          + (item.sharedCue ? `<div class="rrb-sub">On p.${readerFaPage}: ${escHtml(item.sharedCue)}</div>` : '');
-        row.appendChild(info);
-
+        row.style.borderLeft = '3px solid var(--primary)';
+        const top = document.createElement('div');
+        top.className = 'rrb-row-hdr';
+        top.innerHTML = `<div class="rrb-info"><div class="rrb-ttl">🧩 Shared Concept on p.${readerFaPage} · ${escHtml(item.vid.title)}</div>`
+          + (item.sharedCue ? `<div class="rrb-sub">${escHtml(item.sharedCue)}</div>` : '') + `</div>`;
         const pills = document.createElement('div');
         pills.className = 'rrb-pills';
         const targetPages = item.otherPages.length ? item.otherPages : item.vid.pages;
@@ -3056,37 +3143,39 @@
           };
           pills.appendChild(b);
         });
-        row.appendChild(pills);
+        top.appendChild(pills);
+        row.appendChild(top);
         box.appendChild(row);
       });
 
-      if (relData.teleports.length) {
+      relData.clusters.forEach(cl => {
         const row = document.createElement('div');
         row.className = 'rrb-row';
-        const info = document.createElement('div');
-        info.className = 'rrb-info';
-        info.innerHTML = `<div class="rrb-ttl">🧬 Cross-Book Linked Pages (from Col 4 Spines)</div><div class="rrb-sub">Related differential &amp; mechanism pages across First Aid</div>`;
-        row.appendChild(info);
-
-        const pills = document.createElement('div');
-        pills.className = 'rrb-pills';
-        relData.teleports.forEach(tp => {
+        row.style.borderLeft = '3px solid #204191';
+        row.innerHTML = `<div class="rrb-ttl">🧬 ${escHtml(cl.title)} <span style="font-weight:500; color:var(--muted);">— Cross-Book Differential</span></div>`;
+        const list = document.createElement('div');
+        list.className = 'rrb-link-list';
+        cl.items.forEach(it => {
+          const li = document.createElement('div');
+          li.className = 'rrb-link-item';
+          li.innerHTML = `<div class="rrb-link-txt"><strong>${escHtml(it.concept)}</strong>${it.mech ? ` — ${escHtml(it.mech)}` : ''}</div>`;
           const b = document.createElement('button');
           b.className = 'chip-pg-btn';
-          const shortT = tp.title.length > 22 ? tp.title.slice(0, 22) + '…' : tp.title;
-          b.innerHTML = `<span>→ ${escHtml(tp.chShort)} p.${tp.fa}</span><span class="chip-pg-cue">· ${escHtml(shortT)}</span>`;
-          b.title = `Jump to FA p.${tp.fa} (${tp.title}) with 1-tap Return to p.${readerFaPage}`;
+          b.style.padding = '2px 7px';
+          b.textContent = `→ ${it.chShort} p.${it.fa}`;
+          b.title = `Open FA p.${it.fa} (${it.concept}) with 1-tap Return to p.${readerFaPage}`;
           b.onclick = () => {
             window.__teleportFromPage = readerFaPage;
             window.__teleportFromVidKey = readerActiveVidKey;
             readerRelatedOpen = false;
-            openFaPage(tp.fa, [tp.fa]);
+            openFaPage(it.fa, [it.fa]);
           };
-          pills.appendChild(b);
+          li.appendChild(b);
+          list.appendChild(li);
         });
-        row.appendChild(pills);
+        row.appendChild(list);
         box.appendChild(row);
-      }
+      });
 
       box.classList.toggle('show', readerRelatedOpen);
     }
@@ -3104,7 +3193,7 @@
       const hasTrail = !!(activeVid && activeVid.pages.length > 0);
       const hasMultiChips = readerChips.length > 1;
       const hasTeleport = !!(window.__teleportFromPage && window.__teleportFromPage !== readerFaPage);
-      const hasRelated = (relData.overlappingVids.length > 0 || relData.teleports.length > 0);
+      const hasRelated = (relData.count > 0);
       if (!hasTrail && !hasMultiChips && !hasTeleport && !hasRelated) {
         chipBar.classList.remove('show');
         return;
@@ -3184,12 +3273,11 @@
       }
 
       if (hasRelated) {
-        const relCnt = relData.overlappingVids.length + relData.teleports.length;
         const rb = document.createElement('button');
         rb.id = 'readerRelBtn';
         rb.className = 'chip-rel-btn' + (readerRelatedOpen ? ' open' : '');
-        rb.textContent = `🔗 Related (${relCnt}) ▾`;
-        rb.title = 'Show overlapping subtopics & linked pages without changing your current bar';
+        rb.textContent = `🧠 Bridges (${relData.count}) ▾`;
+        rb.title = 'Show cross-system organ bridges, overlapping concepts & differential links';
         rb.onclick = () => toggleReaderRelated();
         chipBar.appendChild(rb);
       }
