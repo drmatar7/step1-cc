@@ -6051,6 +6051,30 @@
       openAtlasPage(targetPage, [targetPage], `Teleport → FA p.${targetPage}`);
     }
 
+    const VIDEOS_BY_FA_PAGE = {};
+    CURRICULUM.forEach(sec => {
+      sec.videos.forEach(v => {
+        parseFaPages(v.fa, v.p).forEach(p => {
+          if (!VIDEOS_BY_FA_PAGE[p]) VIDEOS_BY_FA_PAGE[p] = [];
+          if (!VIDEOS_BY_FA_PAGE[p].some(x => x.id === v.id)) {
+            VIDEOS_BY_FA_PAGE[p].push({ ...v, secName: sec.name, secColor: sec.color });
+          }
+        });
+      });
+    });
+
+    const ATLAS_PAGE_META = {};
+    FA_ATLAS.forEach(ch => {
+      ch.subs.forEach(sub => {
+        sub.t.forEach(item => {
+          const p = item.p;
+          if (!ATLAS_PAGE_META[p]) ATLAS_PAGE_META[p] = { chId: ch.id, chName: ch.n, chColor: ch.c, subName: sub.n, titles: [], kw: [] };
+          if (!ATLAS_PAGE_META[p].titles.includes(item.t)) ATLAS_PAGE_META[p].titles.push(item.t);
+          if (item.k && !ATLAS_PAGE_META[p].kw.includes(item.k)) ATLAS_PAGE_META[p].kw.push(item.k);
+        });
+      });
+    });
+
     function applyAtlasNotesData(data, persist) {
       if (!data || typeof data !== 'object') return;
       atlasNotes = {
@@ -6085,30 +6109,6 @@
         }
       }
     })();
-
-    const VIDEOS_BY_FA_PAGE = {};
-    CURRICULUM.forEach(sec => {
-      sec.videos.forEach(v => {
-        parseFaPages(v.fa, v.p).forEach(p => {
-          if (!VIDEOS_BY_FA_PAGE[p]) VIDEOS_BY_FA_PAGE[p] = [];
-          if (!VIDEOS_BY_FA_PAGE[p].some(x => x.id === v.id)) {
-            VIDEOS_BY_FA_PAGE[p].push({ ...v, secName: sec.name, secColor: sec.color });
-          }
-        });
-      });
-    });
-
-    const ATLAS_PAGE_META = {};
-    FA_ATLAS.forEach(ch => {
-      ch.subs.forEach(sub => {
-        sub.t.forEach(item => {
-          const p = item.p;
-          if (!ATLAS_PAGE_META[p]) ATLAS_PAGE_META[p] = { chId: ch.id, chName: ch.n, chColor: ch.c, subName: sub.n, titles: [], kw: [] };
-          if (!ATLAS_PAGE_META[p].titles.includes(item.t)) ATLAS_PAGE_META[p].titles.push(item.t);
-          if (item.k && !ATLAS_PAGE_META[p].kw.includes(item.k)) ATLAS_PAGE_META[p].kw.push(item.k);
-        });
-      });
-    });
 
     function findChapterForPage(p) {
       for (const ch of FA_ATLAS) {
