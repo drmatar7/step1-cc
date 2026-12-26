@@ -1,4 +1,4 @@
-const CACHE_NAME = 'step1-cc-pwa-v60';
+const CACHE_NAME = 'step1-cc-pwa-v61';
 const APP_SHELL = [
   './',
   './index.html',
