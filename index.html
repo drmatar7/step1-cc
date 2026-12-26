@@ -326,28 +326,82 @@
     }
     .chip-rel-btn:hover, .chip-rel-btn.open { border-style: solid; border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
     .reader-related-box {
-      display: none; flex-direction: column; gap: 7px; padding: 8px 12px;
-      background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 0.75rem;
+      display: none; flex-direction: column; gap: 7px; padding: 10px 12px;
+      position: absolute; top: 82px; right: 10px; z-index: 36;
+      width: 520px; max-width: calc(100% - 20px); max-height: 68vh; overflow-y: auto;
+      background: var(--surface); border: 1.5px solid var(--primary); border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 28, 0.24);
     }
     .reader-related-box.show { display: flex; }
-    .rrb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.70rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .rrb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--primary); }
     .rrb-row {
-      display: flex; flex-direction: column; gap: 5px;
-      padding: 7px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--border);
     }
     .rrb-row-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .rrb-info { display: flex; flex-direction: column; gap: 1px; min-width: 170px; flex: 1; }
-    .rrb-ttl { font-weight: 750; color: var(--text); font-size: 0.76rem; }
-    .rrb-sub { font-size: 0.71rem; color: var(--muted); line-height: 1.35; }
-    .rrb-pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .rrb-link-list { display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+    .rrb-info { display: flex; flex-direction: column; gap: 2px; min-width: 170px; flex: 1; }
+    .rrb-ttl { font-weight: 800; color: var(--text); font-size: 0.84rem; line-height: 1.3; }
+    .rrb-sub { font-size: 0.83rem; color: var(--text); opacity: 0.90; line-height: 1.44; font-weight: 500; }
+    .rrb-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 2px; }
+    .rrb-link-list { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
     .rrb-link-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding: 4px 7px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border);
-      font-size: 0.72rem; line-height: 1.34;
+      padding: 6px 8px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.83rem; line-height: 1.44;
     }
-    .rrb-link-txt { flex: 1; min-width: 180px; color: var(--text); }
-    .rrb-link-txt strong { color: var(--accent); }
+    .rrb-link-txt { flex: 1; min-width: 190px; color: var(--text); font-weight: 500; }
+    .rrb-link-txt strong { color: var(--primary); font-weight: 800; }
+
+    /* FLOATING QUICK-PEEK BRIDGE LENS (STAY ON MAIN TOPIC PAGE, STEP THROUGH ALL BRIDGES IN SEQUENCE!) */
+    .fa-peek-lens {
+      display: none; flex-direction: column; position: absolute; right: 12px; bottom: 12px; z-index: 38;
+      width: 520px; max-width: calc(100% - 20px); height: 480px; max-height: 76vh;
+      background: var(--surface); border: 1.5px solid var(--primary); border-radius: 13px;
+      box-shadow: 0 18px 44px rgba(10, 22, 26, 0.32); overflow: hidden;
+    }
+    .fa-peek-lens.show { display: flex; }
+    @media (max-width: 680px) {
+      .fa-peek-lens { left: 6px; right: 6px; bottom: 6px; width: auto; max-width: none; height: 64vh; }
+      .reader-related-box { left: 6px; right: 6px; width: auto; max-width: none; top: 90px; }
+    }
+    .fpl-hdr {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap;
+      padding: 6px 9px; background: #133c42; color: #f6f3eb; cursor: grab; user-select: none; touch-action: none;
+    }
+    .fpl-hdr:active { cursor: grabbing; }
+    .fpl-hdr-l { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; min-width: 0; }
+    .fpl-hdr-r { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .fpl-btn {
+      padding: 2px 7px; min-height: 24px; font-size: 0.71rem; font-weight: 750; border-radius: 6px;
+      background: rgba(255,255,255,0.13); color: #f6f3eb; border: 1px solid rgba(255,255,255,0.28); cursor: pointer;
+    }
+    .fpl-btn:hover, .fpl-btn.on { background: #34a09a; border-color: #5eead4; color: #081c1e; }
+    .fpl-strip {
+      display: flex; align-items: center; gap: 4px; overflow-x: auto;
+      padding: 5px 8px; background: var(--surface-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .fpl-tab {
+      padding: 3px 8px; min-height: 25px; font-size: 0.73rem; font-weight: 700; border-radius: 7px;
+      white-space: nowrap; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    }
+    .fpl-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .fpl-tab.seen:not(.active) { border-color: var(--green); color: var(--green); }
+    .fpl-hint {
+      padding: 7px 11px; background: #fef9e7; color: #1c1b18; border-bottom: 1px solid #e6d8b5;
+      font-size: 0.85rem; line-height: 1.42; flex-shrink: 0;
+    }
+    [data-theme="night"] .fpl-hint, [data-theme="dark"] .fpl-hint { background: #262932; color: #f3f1ec; border-bottom-color: #3a3f4d; }
+    .fpl-hint strong { color: #0f6e6e; font-weight: 800; }
+    [data-theme="night"] .fpl-hint strong, [data-theme="dark"] .fpl-hint strong { color: #5eead4; }
+    .fpl-stage {
+      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; position: relative;
+      background: var(--stage-bg); padding: 6px;
+    }
+    .fpl-img-wrap { position: relative; display: inline-block; line-height: 0; }
+    .fpl-img-wrap img { display: block; border-radius: 5px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); max-width: none; }
+    .fpl-notes-wrap { display: none; flex-direction: column; gap: 8px; padding: 6px 4px; }
+    .fpl-notes-wrap.show { display: flex; }
+    .fpl-msg { padding: 20px 12px; text-align: center; font-size: 0.8rem; color: var(--muted); }
     .reader-body { display: flex; position: relative; min-height: 430px; }
     .fa-bm-drawer {
       display: none; flex-direction: column; width: 295px; flex-shrink: 0;
@@ -1395,6 +1449,29 @@
         </div>
         <div id="readerChips" class="chip-strip"></div>
         <div id="readerRelatedBox" class="reader-related-box"></div>
+        <div id="faPeekLens" class="fa-peek-lens">
+          <div id="fplHdr" class="fpl-hdr" title="Drag to reposition Quick-Peek window">
+            <div class="fpl-hdr-l"><span id="fplTitle">⠿ Quick Peek</span></div>
+            <div class="fpl-hdr-r">
+              <button class="fpl-btn" onclick="stepBridgePeek(-1)" title="Previous bridge page">◀</button>
+              <button class="fpl-btn" onclick="stepBridgePeek(1)" title="Next bridge page">▶</button>
+              <button id="fplModeFa" class="fpl-btn on" onclick="setBridgePeekView('fa')" title="Zoom directly to the First Aid paragraph">FA</button>
+              <button id="fplModeNotes" class="fpl-btn" onclick="setBridgePeekView('notes')" title="View study notes on this bridge page">Notes</button>
+              <button class="fpl-btn" onclick="promoteBridgePeekToMain()" title="Open this page in full FA Book">↗ Full</button>
+              <button class="fpl-btn" onclick="closeBridgePeek()" title="Close Quick Peek &amp; stay on current page">✕</button>
+            </div>
+          </div>
+          <div id="fplStrip" class="fpl-strip"></div>
+          <div id="fplHint" class="fpl-hint"></div>
+          <div id="fplStage" class="fpl-stage">
+            <div id="fplImgWrap" class="fpl-img-wrap">
+              <img id="fplImg" alt="Quick Peek FA Page" />
+              <div id="fplSpotLayer" class="fa-spot-layer"></div>
+            </div>
+            <div id="fplNotesWrap" class="fpl-notes-wrap"></div>
+            <div id="fplMsg" class="fpl-msg" style="display:none;"></div>
+          </div>
+        </div>
         <div class="reader-body">
           <aside id="faBmDrawer" class="fa-bm-drawer">
             <div class="fabm-top">
@@ -3265,9 +3342,245 @@
       const count = (crossBridge ? 1 : 0) + overlappingVids.length + clusters.reduce((s, c) => s + c.items.length, 0);
       return { crossBridge, overlappingVids, clusters, count };
     }
+    // --- FLOATING QUICK-PEEK BRIDGE LENS (STEP THROUGH ALL RELATED PAGES WITHOUT LEAVING YOUR TOPIC!) ---
+    let faBridgeQueue = [], faBridgeIdx = 0, faBridgeSeen = new Set(), faPeekView = 'fa', faPeekObjUrl = null, faPeekSpotTimer = null;
+    async function loadFaPageImageInto(faPage, imgEl) {
+      const p = Number(faPage);
+      if (APP_MODE === 'desktop') {
+        const ok = await new Promise(res => {
+          imgEl.onload = () => res(true);
+          imgEl.onerror = () => res(false);
+          imgEl.src = `notes/cloud_pages/p${p}.png`;
+        });
+        if (ok) return true;
+      }
+      const wantRev = cloudPagesManifest && cloudPagesManifest.pages && cloudPagesManifest.pages[String(p)]
+        ? cloudPagesManifest.pages[String(p)].rev : null;
+      const cached = await idbGetStore('pages', p);
+      if (cached && cached.blob && (!wantRev || cached.rev === wantRev)) {
+        return await new Promise(res => {
+          if (faPeekObjUrl) URL.revokeObjectURL(faPeekObjUrl);
+          faPeekObjUrl = URL.createObjectURL(cached.blob);
+          imgEl.onload = () => res(true);
+          imgEl.onerror = () => res(false);
+          imgEl.src = faPeekObjUrl;
+        });
+      }
+      if (cloudCfg) {
+        try {
+          const file = await ghVaultFetch(`pages/p${p}.png`, 'GET');
+          const blob = b64ToBlob(file.content, 'image/png');
+          await idbPutStore('pages', { page: p, rev: wantRev || file.sha, blob });
+          return await new Promise(res => {
+            if (faPeekObjUrl) URL.revokeObjectURL(faPeekObjUrl);
+            faPeekObjUrl = URL.createObjectURL(blob);
+            imgEl.onload = () => res(true);
+            imgEl.onerror = () => res(false);
+            imgEl.src = faPeekObjUrl;
+          });
+        } catch (e) {
+          if (cached && cached.blob) {
+            return await new Promise(res => {
+              if (faPeekObjUrl) URL.revokeObjectURL(faPeekObjUrl);
+              faPeekObjUrl = URL.createObjectURL(cached.blob);
+              imgEl.onload = () => res(true);
+              imgEl.onerror = () => res(false);
+              imgEl.src = faPeekObjUrl;
+            });
+          }
+        }
+      }
+      return false;
+    }
+    function closeBridgePeek() {
+      if (faPeekSpotTimer) { clearTimeout(faPeekSpotTimer); faPeekSpotTimer = null; }
+      const box = document.getElementById('faPeekLens');
+      if (box) box.classList.remove('show');
+    }
+    function stepBridgePeek(delta) {
+      if (!faBridgeQueue.length) return;
+      faBridgeIdx = (faBridgeIdx + delta + faBridgeQueue.length) % faBridgeQueue.length;
+      renderBridgePeekCurrent();
+    }
+    function setBridgePeekView(mode) {
+      faPeekView = mode;
+      const bFa = document.getElementById('fplModeFa');
+      const bN = document.getElementById('fplModeNotes');
+      if (bFa) bFa.classList.toggle('on', mode === 'fa');
+      if (bN) bN.classList.toggle('on', mode === 'notes');
+      renderBridgePeekCurrent();
+    }
+    function promoteBridgePeekToMain() {
+      const item = faBridgeQueue[faBridgeIdx];
+      if (!item) return;
+      const fromP = readerFaPage, fromVk = readerActiveVidKey;
+      closeBridgePeek();
+      window.__teleportFromPage = fromP;
+      window.__teleportFromVidKey = fromVk;
+      queueFaSpotlight(item.fa, item.title, item.why, item.query);
+      openFaPage(item.fa, item.trailPages || [item.fa], item.vidKey);
+    }
+    function openBridgePeek(idx, customItem) {
+      toggleReaderRelated(false);
+      if (customItem) {
+        const existing = faBridgeQueue.findIndex(x => x.fa === customItem.fa);
+        if (existing >= 0) faBridgeIdx = existing;
+        else { faBridgeQueue = [customItem, ...faBridgeQueue]; faBridgeIdx = 0; }
+      } else {
+        faBridgeIdx = Math.max(0, Math.min(faBridgeQueue.length - 1, Number(idx) || 0));
+      }
+      if (!faBridgeQueue.length) return;
+      faPeekView = 'fa';
+      const bFa = document.getElementById('fplModeFa');
+      const bN = document.getElementById('fplModeNotes');
+      if (bFa) bFa.classList.add('on');
+      if (bN) bN.classList.remove('on');
+      const box = document.getElementById('faPeekLens');
+      if (box) box.classList.add('show');
+      renderBridgePeekCurrent();
+    }
+    async function renderBridgePeekCurrent() {
+      const item = faBridgeQueue[faBridgeIdx];
+      if (!item) return;
+      faBridgeSeen.add(item.fa);
+      const ttlEl = document.getElementById('fplTitle');
+      const stripEl = document.getElementById('fplStrip');
+      const hintEl = document.getElementById('fplHint');
+      const imgWrap = document.getElementById('fplImgWrap');
+      const imgEl = document.getElementById('fplImg');
+      const spotEl = document.getElementById('fplSpotLayer');
+      const notesWrap = document.getElementById('fplNotesWrap');
+      const msgEl = document.getElementById('fplMsg');
+      const stageEl = document.getElementById('fplStage');
+
+      if (ttlEl) ttlEl.textContent = `⠿ Peek ${faBridgeIdx + 1}/${faBridgeQueue.length} · Staying on p.${readerFaPage}`;
+      if (hintEl) {
+        hintEl.innerHTML = `<strong>📍 ${escHtml(item.title)} (${escHtml(item.chShort)} p.${item.fa})</strong>`
+          + (item.why ? ` — ${escHtml(item.why)}` : '');
+      }
+      if (stripEl) {
+        stripEl.innerHTML = '';
+        faBridgeQueue.forEach((qItem, qi) => {
+          const b = document.createElement('button');
+          const seen = faBridgeSeen.has(qItem.fa);
+          b.className = 'fpl-tab' + (qi === faBridgeIdx ? ' active' : '') + (seen ? ' seen' : '');
+          b.textContent = `${seen && qi !== faBridgeIdx ? '✓ ' : ''}${qItem.shortTab}`;
+          b.title = `${qItem.title} — ${qItem.why || ''}`;
+          b.onclick = () => { faBridgeIdx = qi; renderBridgePeekCurrent(); };
+          stripEl.appendChild(b);
+        });
+      }
+
+      if (faPeekSpotTimer) { clearTimeout(faPeekSpotTimer); faPeekSpotTimer = null; }
+      if (spotEl) spotEl.innerHTML = '';
+
+      const pn = (typeof getPageNotes === 'function') ? getPageNotes(item.fa) : ((atlasNotes.pages && atlasNotes.pages[String(item.fa)]) || {});
+      const hasNotes = !!((pn.bnb && pn.bnb.length) || (pn.uw && pn.uw.length) || (pn.sci && pn.sci.length));
+      const bN = document.getElementById('fplModeNotes');
+      if (bN) bN.style.display = hasNotes ? '' : 'none';
+      if (faPeekView === 'notes' && !hasNotes) faPeekView = 'fa';
+
+      if (faPeekView === 'notes') {
+        if (imgWrap) imgWrap.style.display = 'none';
+        if (msgEl) msgEl.style.display = 'none';
+        if (notesWrap) {
+          notesWrap.classList.add('show');
+          const allCards = [...(pn.bnb || []), ...(pn.uw || []), ...(pn.sci || [])];
+          notesWrap.innerHTML = allCards.map(c => renderSciCardHtml(c, item.fa, false)).join('');
+          if (stageEl) stageEl.scrollTop = 0;
+        }
+        return;
+      }
+
+      if (notesWrap) notesWrap.classList.remove('show');
+      if (imgWrap) imgWrap.style.display = 'none';
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = `Loading FA p.${item.fa}...`; }
+
+      const mySeq = (window.__peekSeq = (window.__peekSeq || 0) + 1);
+      const ok = await loadFaPageImageInto(item.fa, imgEl);
+      if (window.__peekSeq !== mySeq) return;
+      if (!ok || !imgEl.naturalWidth) {
+        if (msgEl) msgEl.textContent = `Preview unavailable offline — tap ↗ Full to open FA p.${item.fa}.`;
+        return;
+      }
+
+      if (msgEl) msgEl.style.display = 'none';
+      if (imgWrap) imgWrap.style.display = 'inline-block';
+      const viewW = Math.max(280, (stageEl ? stageEl.clientWidth : 480) - 14);
+      const ratio = imgEl.naturalWidth / Math.max(1, imgEl.naturalHeight);
+      const isFour = ratio > 1.55;
+      const isThree = ratio > 1.15;
+      const faFrac = isFour ? 0.47366 : (isThree ? 0.586 : 1.0);
+      const cssW = Math.round(viewW / faFrac);
+      imgEl.style.width = `${cssW}px`;
+      imgEl.style.height = 'auto';
+
+      const imgH = imgEl.offsetHeight || Math.round(cssW / Math.max(0.5, ratio));
+      const anchor = findBestFaAnchor(item.fa, `${item.title} ${item.query} ${item.why}`);
+      if (anchor && spotEl) {
+        const [ax, ay, aw, ah] = anchor.box;
+        const pad = 4;
+        const tx = Math.max(2, ax * faFrac * cssW - pad);
+        const ty = Math.max(2, ay * imgH - pad);
+        const tw = Math.max(36, aw * faFrac * cssW + pad * 2);
+        const th = Math.max(16, ah * imgH + pad * 2);
+        const ring = document.createElement('div');
+        ring.className = 'fa-spot-ring';
+        ring.style.left = `${tx.toFixed(1)}px`;
+        ring.style.top = `${ty.toFixed(1)}px`;
+        ring.style.width = `${tw.toFixed(1)}px`;
+        ring.style.height = `${th.toFixed(1)}px`;
+        spotEl.appendChild(ring);
+        if (stageEl) {
+          stageEl.scrollLeft = 0;
+          stageEl.scrollTop = Math.max(0, Math.round(ty - stageEl.clientHeight * 0.24));
+        }
+        faPeekSpotTimer = setTimeout(() => {
+          ring.classList.add('fading');
+          setTimeout(() => { if (spotEl) spotEl.innerHTML = ''; }, 460);
+        }, 3800);
+      } else if (stageEl) {
+        stageEl.scrollLeft = 0;
+        stageEl.scrollTop = 0;
+      }
+    }
+    (function initPeekDrag() {
+      const hdr = document.getElementById('fplHdr');
+      const box = document.getElementById('faPeekLens');
+      if (!hdr || !box) return;
+      hdr.addEventListener('pointerdown', ev => {
+        if (ev.target && ev.target.closest('button')) return;
+        ev.preventDefault();
+        const shell = box.parentElement;
+        if (!shell) return;
+        const sr = shell.getBoundingClientRect();
+        const br = box.getBoundingClientRect();
+        const ox = ev.clientX - br.left, oy = ev.clientY - br.top;
+        box.style.right = 'auto'; box.style.bottom = 'auto';
+        box.style.left = `${Math.max(4, br.left - sr.left)}px`;
+        box.style.top = `${Math.max(4, br.top - sr.top)}px`;
+        function onM(mev) {
+          const nl = Math.max(4, Math.min(sr.width - box.offsetWidth - 4, mev.clientX - sr.left - ox));
+          const nt = Math.max(4, Math.min(sr.height - box.offsetHeight - 4, mev.clientY - sr.top - oy));
+          box.style.left = `${nl}px`;
+          box.style.top = `${nt}px`;
+        }
+        function onU() {
+          window.removeEventListener('pointermove', onM);
+          window.removeEventListener('pointerup', onU);
+          window.removeEventListener('pointercancel', onU);
+        }
+        window.addEventListener('pointermove', onM);
+        window.addEventListener('pointerup', onU);
+        window.addEventListener('pointercancel', onU);
+      });
+    })();
+
     function renderReaderRelatedBox(relData) {
       const box = document.getElementById('readerRelatedBox');
       if (!box) return;
+      faBridgeQueue = [];
+      faBridgeSeen = new Set();
       if (!relData || relData.count === 0) {
         readerRelatedOpen = false;
         box.classList.remove('show');
@@ -3277,11 +3590,11 @@
       box.innerHTML = '';
       const hdr = document.createElement('div');
       hdr.className = 'rrb-head';
-      hdr.innerHTML = `<span>🧠 Clinical Bridges &amp; Mental Framework for FA p.${readerFaPage}</span>`;
+      hdr.innerHTML = `<span>🧠 Clinical Bridges for p.${readerFaPage} · Tap any to Quick-Peek in place</span>`;
       const clsBtn = document.createElement('button');
       clsBtn.className = 'ghost small';
-      clsBtn.style.cssText = 'padding:1px 6px; min-height:20px; font-size:0.70rem;';
-      clsBtn.textContent = '✕ Hide';
+      clsBtn.style.cssText = 'padding:1px 7px; min-height:22px; font-size:0.74rem;';
+      clsBtn.textContent = '✕';
       clsBtn.onclick = () => toggleReaderRelated(false);
       hdr.appendChild(clsBtn);
       box.appendChild(hdr);
@@ -3290,86 +3603,92 @@
         const cb = relData.crossBridge;
         const row = document.createElement('div');
         row.className = 'rrb-row';
-        row.style.borderLeft = '3px solid var(--rose)';
-        const top = document.createElement('div');
-        top.className = 'rrb-row-hdr';
-        top.innerHTML = `<div class="rrb-info"><div class="rrb-ttl">${escHtml(cb.title)}</div><div class="rrb-sub">${escHtml(cb.why)}</div></div>`;
+        row.style.borderLeft = '3.5px solid var(--rose)';
+        row.innerHTML = `<div class="rrb-ttl">${escHtml(cb.title)}</div><div class="rrb-sub">${escHtml(cb.why)}</div>`;
         const pills = document.createElement('div');
         pills.className = 'rrb-pills';
         cb.pages.forEach(ep => {
+          const cue = shortPageCue(ep.s);
+          const qIdx = faBridgeQueue.length;
+          faBridgeQueue.push({
+            fa: ep.fa, chShort: ep.chShort,
+            shortTab: `${ep.chShort} p.${ep.fa}`,
+            title: cue || `${ep.chShort} p.${ep.fa}`,
+            why: ep.s || cb.why,
+            query: `${ep.s} ${cb.vid.title}`,
+            vidKey: cb.vid.key,
+            trailPages: cb.vid.pages.map(x => x.fa)
+          });
           const b = document.createElement('button');
           b.className = 'chip-pg-btn cross';
-          const cue = shortPageCue(ep.s);
-          b.innerHTML = `<span>🔀 ${escHtml(ep.chShort)} p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
-          b.title = `Jump to FA p.${ep.fa} (${ep.s}) with 1-tap Return to p.${readerFaPage}`;
-          b.onclick = () => {
-            window.__teleportFromPage = readerFaPage;
-            window.__teleportFromVidKey = readerActiveVidKey;
-            readerRelatedOpen = false;
-            queueFaSpotlight(ep.fa, shortPageCue(ep.s) || `${ep.chShort} p.${ep.fa}`, ep.s || cb.why, `${ep.s} ${cb.vid.title}`);
-            openFaPage(ep.fa, cb.vid.pages.map(x => x.fa), cb.vid.key);
-          };
+          b.innerHTML = `<span>👁 ${escHtml(ep.chShort)} p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
+          b.title = `Quick-Peek FA p.${ep.fa} without leaving p.${readerFaPage}`;
+          b.onclick = () => openBridgePeek(qIdx);
           pills.appendChild(b);
         });
-        top.appendChild(pills);
-        row.appendChild(top);
+        row.appendChild(pills);
         box.appendChild(row);
       }
 
       relData.overlappingVids.forEach(item => {
         const row = document.createElement('div');
         row.className = 'rrb-row';
-        row.style.borderLeft = '3px solid var(--primary)';
-        const top = document.createElement('div');
-        top.className = 'rrb-row-hdr';
-        top.innerHTML = `<div class="rrb-info"><div class="rrb-ttl">🧩 Shared Concept on p.${readerFaPage} · ${escHtml(item.vid.title)}</div>`
-          + (item.sharedCue ? `<div class="rrb-sub">${escHtml(item.sharedCue)}</div>` : '') + `</div>`;
+        row.style.borderLeft = '3.5px solid var(--primary)';
+        row.innerHTML = `<div class="rrb-ttl">🧩 Shared Concept · ${escHtml(item.vid.title)}</div>`
+          + (item.sharedCue ? `<div class="rrb-sub">${escHtml(item.sharedCue)}</div>` : '');
         const pills = document.createElement('div');
         pills.className = 'rrb-pills';
         const targetPages = item.otherPages.length ? item.otherPages : item.vid.pages;
         targetPages.forEach(ep => {
+          const cue = shortPageCue(ep.s);
+          const qIdx = faBridgeQueue.length;
+          faBridgeQueue.push({
+            fa: ep.fa, chShort: ep.chShort || shortChLabel(ep.fa),
+            shortTab: `p.${ep.fa} ${cue ? cue.split(' ')[0] : ''}`.trim(),
+            title: cue || item.vid.title,
+            why: ep.s || item.sharedCue,
+            query: `${ep.s} ${item.vid.title}`,
+            vidKey: item.vid.key,
+            trailPages: item.vid.pages.map(x => x.fa)
+          });
           const b = document.createElement('button');
           b.className = 'chip-pg-btn' + (ep.isCross ? ' cross' : '');
-          const cue = shortPageCue(ep.s);
-          b.innerHTML = `<span>${ep.isCross ? `🔀 ${escHtml(ep.chShort)} ` : '⭐ '}p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
-          b.title = `Jump to FA p.${ep.fa} (${ep.s || item.vid.title}) with 1-tap Return to p.${readerFaPage}`;
-          b.onclick = () => {
-            window.__teleportFromPage = readerFaPage;
-            window.__teleportFromVidKey = readerActiveVidKey;
-            readerRelatedOpen = false;
-            queueFaSpotlight(ep.fa, shortPageCue(ep.s) || item.vid.title, ep.s || item.sharedCue, `${ep.s} ${item.vid.title}`);
-            openFaPage(ep.fa, item.vid.pages.map(x => x.fa), item.vid.key);
-          };
+          b.innerHTML = `<span>👁 p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
+          b.title = `Quick-Peek FA p.${ep.fa} without leaving p.${readerFaPage}`;
+          b.onclick = () => openBridgePeek(qIdx);
           pills.appendChild(b);
         });
-        top.appendChild(pills);
-        row.appendChild(top);
+        row.appendChild(pills);
         box.appendChild(row);
       });
 
       relData.clusters.forEach(cl => {
         const row = document.createElement('div');
         row.className = 'rrb-row';
-        row.style.borderLeft = '3px solid #204191';
-        row.innerHTML = `<div class="rrb-ttl">🧬 ${escHtml(cl.title)} <span style="font-weight:500; color:var(--muted);">— Cross-Book Differential</span></div>`;
+        row.style.borderLeft = '3.5px solid #204191';
+        row.innerHTML = `<div class="rrb-ttl">🧬 ${escHtml(cl.title)}</div>`;
         const list = document.createElement('div');
         list.className = 'rrb-link-list';
         cl.items.forEach(it => {
+          const qIdx = faBridgeQueue.length;
+          faBridgeQueue.push({
+            fa: it.fa, chShort: it.chShort,
+            shortTab: `${it.concept.split(/\s+/)[0]} p.${it.fa}`,
+            title: it.concept,
+            why: it.mech || cl.title,
+            query: `${it.concept} ${it.mech}`,
+            vidKey: undefined,
+            trailPages: [it.fa]
+          });
           const li = document.createElement('div');
           li.className = 'rrb-link-item';
           li.innerHTML = `<div class="rrb-link-txt"><strong>${escHtml(it.concept)}</strong>${it.mech ? ` — ${escHtml(it.mech)}` : ''}</div>`;
           const b = document.createElement('button');
           b.className = 'chip-pg-btn';
-          b.style.padding = '2px 7px';
-          b.textContent = `→ ${it.chShort} p.${it.fa}`;
-          b.title = `Open FA p.${it.fa} (${it.concept}) with 1-tap Return to p.${readerFaPage}`;
-          b.onclick = () => {
-            window.__teleportFromPage = readerFaPage;
-            window.__teleportFromVidKey = readerActiveVidKey;
-            readerRelatedOpen = false;
-            queueFaSpotlight(it.fa, it.concept, it.mech || cl.title, `${it.concept} ${it.mech}`);
-            openFaPage(it.fa, [it.fa]);
-          };
+          b.style.padding = '3px 8px';
+          b.textContent = `👁 ${it.chShort} p.${it.fa}`;
+          b.title = `Quick-Peek ${it.concept} on FA p.${it.fa} without leaving p.${readerFaPage}`;
+          b.onclick = () => openBridgePeek(qIdx);
           li.appendChild(b);
           list.appendChild(li);
         });
@@ -3659,6 +3978,7 @@
     async function openFaPage(faPage, chips, preferredVidKey) {
       if (typeof commitActiveFaNote === 'function') commitActiveFaNote(true);
       if (typeof clearFaSpotlight === 'function') clearFaSpotlight();
+      if (typeof closeBridgePeek === 'function') closeBridgePeek();
       readerRelatedOpen = false;
       readerFaPage = Math.max(1, Math.min(847, Number(faPage) || 330));
       readerChips = (chips && chips.length) ? chips : [readerFaPage];
@@ -6341,6 +6661,18 @@
     }
 
     function teleportToFaPage(targetPage, fromPage, hintTitle, hintWhy) {
+      const inReader = !!document.getElementById('tab-reader')?.classList.contains('active');
+      if (inReader && typeof openBridgePeek === 'function' && fromPage === readerFaPage) {
+        const meta = (typeof ATLAS_PAGE_META !== 'undefined' && ATLAS_PAGE_META[targetPage]) || null;
+        const lbl = hintTitle || (meta ? meta.titles[0] : `FA p.${targetPage}`);
+        openBridgePeek(-1, {
+          fa: targetPage, chShort: shortChLabel(targetPage),
+          shortTab: `${shortChLabel(targetPage)} p.${targetPage}`,
+          title: lbl, why: hintWhy || `Linked from FA p.${fromPage}`,
+          query: `${lbl} ${hintWhy || ''}`, trailPages: [targetPage]
+        });
+        return;
+      }
       if (fromPage && fromPage !== targetPage) {
         window.__teleportFromPage = fromPage;
         window.__teleportFromVidKey = readerActiveVidKey;
