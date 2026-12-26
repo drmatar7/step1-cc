@@ -488,14 +488,62 @@
     }
     .fa-edit-canvas.editing { pointer-events: auto; touch-action: none; cursor: crosshair; }
     .fa-edit-canvas.editing.eraser { cursor: cell; }
-    .fa-text-layer { position: absolute; inset: 0; z-index: 13; pointer-events: none; overflow: hidden; }
+    .fa-text-layer { position: absolute; inset: 0; z-index: 13; pointer-events: none; overflow: visible; }
+    .fa-text-layer.pass-through .fa-note-pin,
+    .fa-text-layer.pass-through .fa-note-bar,
+    .fa-text-layer.pass-through .fa-note-arrow-tip { pointer-events: none !important; }
+    .fa-note-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
     .fa-note-pin {
-      position: absolute; pointer-events: auto; max-width: 210px;
-      padding: 4px 7px; border-radius: 7px; font-size: 0.72rem; line-height: 1.32; font-weight: 600;
-      background: rgba(254, 243, 199, 0.94); color: #1c1917; border: 1px solid #d97706;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.16); cursor: pointer; user-select: none; white-space: pre-wrap;
+      position: absolute; pointer-events: auto; z-index: 2;
+      padding: 4px 7px; border-radius: 7px; line-height: 1.32; font-weight: 650;
+      background: rgba(254, 243, 199, 0.90); color: #1c1917; border: 1.2px solid #d97706;
+      box-shadow: 0 2px 7px rgba(0,0,0,0.13); cursor: grab; user-select: none;
+      white-space: pre-wrap; word-break: break-word; transform-origin: top left;
     }
-    .fa-note-pin:hover { border-color: var(--primary); }
+    .fa-note-pin:active { cursor: grabbing; }
+    .fa-note-pin:hover { box-shadow: 0 3px 10px rgba(15,110,110,0.24); }
+    .fa-note-pin.active { outline: 2px solid #0f6e6e; outline-offset: 1px; z-index: 6; cursor: default; }
+    .fa-note-pin.st-clear {
+      background: rgba(255, 253, 248, 0.62); border: 1px dashed transparent; box-shadow: none;
+      padding: 2px 4px; font-weight: 750;
+      text-shadow: 0 0 3px rgba(255,255,255,0.96), 0 0 6px rgba(255,255,255,0.9);
+    }
+    .fa-note-pin.st-clear:hover, .fa-note-pin.st-clear.active {
+      border-color: rgba(15, 110, 110, 0.55); background: rgba(255, 253, 248, 0.88);
+    }
+    .fa-note-pin.st-pin {
+      width: auto !important; display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 999px; font-weight: 800; white-space: nowrap;
+    }
+    .fa-note-ta {
+      display: block; width: 100%; min-height: 24px; margin: 0; padding: 0;
+      border: none; outline: none; background: transparent; color: inherit;
+      font: inherit; line-height: inherit; resize: none; overflow: hidden;
+    }
+    .fa-note-rsz {
+      position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px;
+      cursor: ew-resize; display: flex; align-items: flex-end; justify-content: flex-end;
+      font-size: 10px; line-height: 1; color: #0f6e6e; opacity: 0.85; user-select: none; touch-action: none;
+    }
+    .fa-note-bar {
+      position: absolute; z-index: 9; pointer-events: auto;
+      display: flex; align-items: center; gap: 3px; flex-wrap: nowrap;
+      padding: 3px 6px; border-radius: 9px; background: var(--surface);
+      border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,0.24);
+      user-select: none; white-space: nowrap;
+    }
+    .fa-note-bar button {
+      padding: 2px 6px; min-height: 23px; font-size: 0.69rem; font-weight: 750;
+      border-radius: 6px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .fa-note-bar button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .fa-note-bar .fn-drag { cursor: grab; padding: 2px 6px; background: var(--primary-soft); color: var(--primary); touch-action: none; }
+    .fa-note-bar .fn-drag:active { cursor: grabbing; }
+    .fa-note-arrow-tip {
+      position: absolute; z-index: 8; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px;
+      border-radius: 999px; background: rgba(15, 110, 110, 0.22); border: 2px solid #0f6e6e;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.85); cursor: move; pointer-events: auto; touch-action: none;
+    }
 
     /* FA PAGE LIVE EDITABLE MARGIN COLUMNS (CLICK ANY BOX IN COL 2/3/4 TO EDIT IN PLACE!) */
     .fa-live-cols {
@@ -2706,6 +2754,7 @@
     }
 
     async function openFaPage(faPage, chips) {
+      if (typeof commitActiveFaNote === 'function') commitActiveFaNote(true);
       readerFaPage = Math.max(1, Math.min(847, Number(faPage) || 330));
       readerChips = (chips && chips.length) ? chips : [readerFaPage];
       // Default to 'full' on wide Tablet/PC screens (>= 760px) so all 3 columns show side-by-side!
@@ -3047,9 +3096,44 @@
       if (veil) veil.classList.toggle('peeking');
     }
 
-    // --- FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, STICKY NOTES — 2-WAY SYNCED) ---
+    // --- FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, FLEXIBLE INLINE NOTES — 2-WAY SYNCED) ---
     let faEditMode = false, faEditTool = 'hl', faEditColor = '#facc15', faDrawActive = null;
+    let faActiveNoteIdx = null, faPeekNoteIdx = null;
     const FA_LIVE_BASE_W = 2350;
+    const FA_NOTE_THEMES = {
+      '#facc15': { bg: 'rgba(254, 243, 199, 0.91)', bd: '#d97706', ink: '#1c1917', clearInk: '#92400e', arrow: '#b45309' },
+      '#4ade80': { bg: 'rgba(220, 252, 231, 0.91)', bd: '#16a34a', ink: '#064e3b', clearInk: '#15803d', arrow: '#15803d' },
+      '#f472b6': { bg: 'rgba(252, 231, 243, 0.91)', bd: '#db2777', ink: '#831843', clearInk: '#be185d', arrow: '#be185d' },
+      '#dc2626': { bg: 'rgba(254, 226, 226, 0.92)', bd: '#dc2626', ink: '#7f1d1d', clearInk: '#b91c1c', arrow: '#dc2626' },
+      '#0f6e6e': { bg: 'rgba(204, 251, 241, 0.91)', bd: '#0f6e6e', ink: '#134e4a', clearInk: '#0f6e6e', arrow: '#0f6e6e' },
+      '#1d4ed8': { bg: 'rgba(219, 234, 254, 0.92)', bd: '#2563eb', ink: '#1e3a8a', clearInk: '#1d4ed8', arrow: '#1d4ed8' }
+    };
+    function getFaNoteTheme(col) {
+      return FA_NOTE_THEMES[col] || FA_NOTE_THEMES['#facc15'];
+    }
+    function syncFaTextLayerPassThrough() {
+      const txtLayer = document.getElementById('faTextLayer');
+      if (!txtLayer) return;
+      const drawingStroke = faEditMode && (faEditTool === 'hl' || faEditTool === 'pen');
+      txtLayer.classList.toggle('pass-through', drawingStroke);
+    }
+    function commitActiveFaNote(silent) {
+      if (faActiveNoteIdx === null) {
+        if (faPeekNoteIdx !== null) { faPeekNoteIdx = null; if (!silent) renderFaNotes(); }
+        return false;
+      }
+      const ed = getFaPageEdits();
+      const idx = faActiveNoteIdx;
+      faActiveNoteIdx = null;
+      if (ed.notes && ed.notes[idx] && (!ed.notes[idx].txt || !String(ed.notes[idx].txt).trim())) {
+        ed.notes.splice(idx, 1);
+        saveFaPageEdits();
+      } else {
+        saveFaPageEdits();
+      }
+      if (!silent) renderFaNotes();
+      return true;
+    }
 
     function getActiveReaderMedia() {
       const img = document.getElementById('faPageImg');
@@ -3067,7 +3151,9 @@
       save();
     }
     function toggleFaEditMode(force) {
-      faEditMode = (typeof force === 'boolean') ? force : !faEditMode;
+      const nextMode = (typeof force === 'boolean') ? force : !faEditMode;
+      if (!nextMode && faActiveNoteIdx !== null) commitActiveFaNote(true);
+      faEditMode = nextMode;
       const bar = document.getElementById('faEditBar');
       const btn = document.getElementById('faEditBtn');
       const cvs = document.getElementById('faEditCanvas');
@@ -3079,6 +3165,7 @@
         cvs.classList.toggle('eraser', faEditMode && faEditTool === 'erase');
       }
       if (liveWrap) liveWrap.classList.toggle('draw-lock', faEditMode);
+      syncFaTextLayerPassThrough();
       if (faEditMode && faActiveCard) {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         faActiveCard = null;
@@ -3086,9 +3173,10 @@
       } else {
         syncFaCanvasGeometry();
       }
-      if (faEditMode) showToast('Edit mode ON — highlight, draw, or tap T Note to drop a sticky note!');
+      if (faEditMode) showToast('Edit mode ON — highlight, draw, or tap T Note to place a movable note!');
     }
     function setFaEditTool(tool) {
+      if (tool !== 'text' && faActiveNoteIdx !== null) commitActiveFaNote(true);
       faEditTool = tool;
       const map = { hl:'feToolHl', pen:'feToolPen', text:'feToolTxt', erase:'feToolEr' };
       Object.entries(map).forEach(([k, id]) => {
@@ -3097,10 +3185,20 @@
       });
       const cvs = document.getElementById('faEditCanvas');
       if (cvs) cvs.classList.toggle('eraser', faEditMode && tool === 'erase');
+      syncFaTextLayerPassThrough();
+      renderFaNotes();
     }
     function setFaEditColor(col, btnEl) {
       faEditColor = col;
       document.querySelectorAll('.fa-swatch').forEach(b => b.classList.toggle('active', b === btnEl || b.dataset.col === col));
+      if (faActiveNoteIdx !== null) {
+        const ed = getFaPageEdits();
+        if (ed.notes && ed.notes[faActiveNoteIdx]) {
+          ed.notes[faActiveNoteIdx].col = col;
+          saveFaPageEdits();
+          renderFaNotes(true);
+        }
+      }
     }
     function layoutFaLiveCols() {
       const wrap = document.getElementById('faLiveCols');
@@ -3165,9 +3263,8 @@
       cvs.style.height = `${wrapH}px`;
       renderFaEdits();
     }
-    function renderFaEdits() {
+    function renderFaStrokes() {
       const cvs = document.getElementById('faEditCanvas');
-      const txtLayer = document.getElementById('faTextLayer');
       if (!cvs) return;
       const ctx = cvs.getContext('2d');
       ctx.clearRect(0, 0, cvs.width, cvs.height);
@@ -3192,43 +3289,410 @@
         ctx.stroke();
         ctx.restore();
       });
-      if (txtLayer) {
-        txtLayer.innerHTML = '';
-        const yRatio = (cvs._imgH && cvs._wrapH) ? (cvs._imgH / Math.max(1, cvs._wrapH)) : 1;
-        (ed.notes || []).forEach((n, idx) => {
-          const pin = document.createElement('div');
-          pin.className = 'fa-note-pin';
-          pin.style.left = `${(n.x * 100).toFixed(3)}%`;
-          pin.style.top = `${(n.y * yRatio * 100).toFixed(3)}%`;
-          pin.textContent = n.txt;
-          pin.onclick = ev => {
-            ev.stopPropagation();
-            if (faEditMode && faEditTool === 'erase') {
-              const cur = getFaPageEdits();
-              cur.notes.splice(idx, 1);
-              saveFaPageEdits(); renderFaEdits();
-              return;
-            }
-            const updated = prompt('Edit note on FA p.' + readerFaPage + ' (leave blank to delete):', n.txt);
-            if (updated === null) return;
-            const cur = getFaPageEdits();
-            if (!updated.trim()) cur.notes.splice(idx, 1);
-            else cur.notes[idx].txt = updated.trim();
-            saveFaPageEdits(); renderFaEdits();
-          };
-          txtLayer.appendChild(pin);
-        });
+    }
+    function updateFaNoteArrowsLive() {
+      const cvs = document.getElementById('faEditCanvas');
+      const txtLayer = document.getElementById('faTextLayer');
+      if (!cvs || !txtLayer) return;
+      const svg = txtLayer.querySelector('svg.fa-note-svg');
+      if (!svg) return;
+      const imgW = cvs._imgW || cvs.clientWidth || 800;
+      const imgH = cvs._imgH || cvs.clientHeight || 600;
+      const wrapH = cvs._wrapH || imgH;
+      const scale = imgW / FA_LIVE_BASE_W;
+      svg.setAttribute('viewBox', `0 0 ${imgW} ${wrapH}`);
+      svg.innerHTML = '';
+      const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
+      (ed.notes || []).forEach((n, idx) => {
+        if (typeof n.ax !== 'number' || typeof n.ay !== 'number') return;
+        const pin = txtLayer.querySelector(`.fa-note-pin[data-nidx="${idx}"]`);
+        const nx = n.x * imgW, ny = n.y * imgH;
+        const nw = pin ? (pin.offsetWidth * scale) : (160 * scale);
+        const nh = pin ? (pin.offsetHeight * scale) : (26 * scale);
+        const tx = n.ax * imgW, ty = n.ay * imgH;
+        let sx = Math.max(nx, Math.min(nx + nw, tx));
+        let sy = Math.max(ny, Math.min(ny + nh, ty));
+        if (tx >= nx && tx <= nx + nw && ty >= ny && ty <= ny + nh) {
+          sx = nx + nw * 0.5; sy = ny + nh * 0.5;
+        }
+        const dx = tx - sx, dy = ty - sy;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ux = dx / len, uy = dy / len;
+        const headL = Math.max(6, Math.min(13, 10 * scale));
+        const headW = headL * 0.56;
+        const bx = tx - ux * headL, by = ty - uy * headL;
+        const p1x = bx - uy * headW, p1y = by + ux * headW;
+        const p2x = bx + uy * headW, p2y = by - ux * headW;
+        const th = getFaNoteTheme(n.col);
+        const sw = Math.max(1.5, Math.min(3.0, 2.1 * scale));
+        const halo = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        halo.setAttribute('x1', sx.toFixed(1)); halo.setAttribute('y1', sy.toFixed(1));
+        halo.setAttribute('x2', bx.toFixed(1)); halo.setAttribute('y2', by.toFixed(1));
+        halo.setAttribute('stroke', 'rgba(255,255,255,0.82)');
+        halo.setAttribute('stroke-width', (sw + 1.8).toFixed(2));
+        halo.setAttribute('stroke-linecap', 'round');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', sx.toFixed(1)); line.setAttribute('y1', sy.toFixed(1));
+        line.setAttribute('x2', bx.toFixed(1)); line.setAttribute('y2', by.toFixed(1));
+        line.setAttribute('stroke', th.arrow);
+        line.setAttribute('stroke-width', sw.toFixed(2));
+        line.setAttribute('stroke-linecap', 'round');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        poly.setAttribute('points', `${tx.toFixed(1)},${ty.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}`);
+        poly.setAttribute('fill', th.arrow);
+        poly.setAttribute('stroke', 'rgba(255,255,255,0.75)');
+        poly.setAttribute('stroke-width', '0.7');
+        svg.appendChild(halo);
+        svg.appendChild(line);
+        svg.appendChild(poly);
+      });
+    }
+    function startFaNoteDrag(ev, idx, pinEl, barEl) {
+      const cvs = document.getElementById('faEditCanvas');
+      if (!cvs) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const ed = getFaPageEdits();
+      const n = ed.notes && ed.notes[idx];
+      if (!n) return;
+      const r = cvs.getBoundingClientRect();
+      const imgW = cvs._imgW || Math.max(1, r.width);
+      const imgH = cvs._imgH || Math.max(1, r.height);
+      const wrapH = cvs._wrapH || imgH;
+      const yRatio = imgH / Math.max(1, wrapH);
+      const imgScaleH = wrapH / Math.max(1, imgH);
+      const startX = ev.clientX, startY = ev.clientY;
+      const origX = n.x, origY = n.y;
+      let moved = false;
+      function onMove(mev) {
+        const dx = mev.clientX - startX, dy = mev.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        moved = true;
+        n.x = Math.max(0, Math.min(0.985, origX + dx / Math.max(1, r.width)));
+        n.y = Math.max(0, Math.min(imgScaleH - 0.01, origY + (dy / Math.max(1, r.height)) * imgScaleH));
+        if (pinEl) {
+          pinEl.style.left = `${(n.x * 100).toFixed(3)}%`;
+          pinEl.style.top = `${(n.y * yRatio * 100).toFixed(3)}%`;
+        }
+        if (barEl) {
+          const bx = Math.max(4, Math.min(Math.max(4, imgW - 295), n.x * imgW));
+          const by = (n.y * imgH >= 38) ? (n.y * imgH - 34) : (n.y * imgH + (pinEl ? pinEl.offsetHeight * (imgW / FA_LIVE_BASE_W) : 28) + 6);
+          barEl.style.left = `${bx.toFixed(1)}px`;
+          barEl.style.top = `${Math.max(2, by).toFixed(1)}px`;
+        }
+        updateFaNoteArrowsLive();
       }
+      function onUp() {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        if (moved) {
+          saveFaPageEdits();
+          updateFaNoteArrowsLive();
+        } else {
+          if (faEditMode && faEditTool === 'erase') {
+            ed.notes.splice(idx, 1);
+            if (faActiveNoteIdx === idx) faActiveNoteIdx = null;
+            saveFaPageEdits();
+            renderFaNotes();
+            return;
+          }
+          if (n.st === 'pin' && faActiveNoteIdx !== idx && !(faEditMode && faEditTool === 'text')) {
+            faPeekNoteIdx = (faPeekNoteIdx === idx) ? null : idx;
+            renderFaNotes();
+            return;
+          }
+          if (faActiveNoteIdx !== idx) {
+            commitActiveFaNote(true);
+            faActiveNoteIdx = idx;
+            faPeekNoteIdx = null;
+            renderFaNotes(true);
+          }
+        }
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+    function renderFaNotes(focusActive) {
+      const cvs = document.getElementById('faEditCanvas');
+      const txtLayer = document.getElementById('faTextLayer');
+      if (!cvs || !txtLayer) return;
+      syncFaTextLayerPassThrough();
+      txtLayer.innerHTML = '';
+      const activeEl = getActiveReaderMedia();
+      if (!activeEl) return;
+      const imgW = cvs._imgW || activeEl.offsetWidth || 800;
+      const imgH = cvs._imgH || activeEl.offsetHeight || 600;
+      const wrapH = cvs._wrapH || imgH;
+      const yRatio = imgH / Math.max(1, wrapH);
+      const imgScaleH = wrapH / Math.max(1, imgH);
+      const scale = imgW / FA_LIVE_BASE_W;
+      const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'fa-note-svg');
+      txtLayer.appendChild(svg);
+
+      let activePinEl = null, activeNoteObj = null;
+
+      (ed.notes || []).forEach((n, idx) => {
+        const isEditing = (faActiveNoteIdx === idx);
+        const isPeeking = (faPeekNoteIdx === idx);
+        const st = n.st || 'card';
+        const w = Math.max(65, Math.min(760, Number(n.w) || 180));
+        const fs = Math.max(9, Math.min(36, Number(n.fs) || 14));
+        const th = getFaNoteTheme(n.col);
+
+        const pin = document.createElement('div');
+        pin.dataset.nidx = String(idx);
+        const showAsPin = (st === 'pin' && !isEditing && !isPeeking);
+        pin.className = 'fa-note-pin' + (isEditing ? ' active' : '') + (st === 'clear' ? ' st-clear' : '') + (showAsPin ? ' st-pin' : '');
+        pin.style.left = `${(n.x * 100).toFixed(3)}%`;
+        pin.style.top = `${(n.y * yRatio * 100).toFixed(3)}%`;
+        pin.style.transform = `scale(${scale.toFixed(6)})`;
+        pin.style.fontSize = `${fs}px`;
+        if (!showAsPin) pin.style.width = `${w}px`;
+
+        if (st === 'clear') {
+          pin.style.color = th.clearInk;
+        } else {
+          pin.style.background = th.bg;
+          pin.style.borderColor = th.bd;
+          pin.style.color = th.ink;
+        }
+
+        if (isEditing) {
+          activePinEl = pin;
+          activeNoteObj = n;
+          const ta = document.createElement('textarea');
+          ta.className = 'fa-note-ta';
+          ta.value = n.txt || '';
+          ta.placeholder = 'Type note... (drag ⠿ to place anywhere)';
+          ta.rows = 1;
+          const fitH = () => {
+            ta.style.height = 'auto';
+            ta.style.height = `${Math.max(20, ta.scrollHeight)}px`;
+            updateFaNoteArrowsLive();
+          };
+          ta.addEventListener('input', () => {
+            n.txt = ta.value;
+            saveFaPageEdits();
+            fitH();
+          });
+          ta.addEventListener('keydown', kev => {
+            kev.stopPropagation();
+            if (kev.key === 'Escape' || (kev.key === 'Enter' && (kev.ctrlKey || kev.metaKey))) {
+              kev.preventDefault();
+              commitActiveFaNote(false);
+            }
+          });
+          ta.addEventListener('pointerdown', pev => pev.stopPropagation());
+          pin.appendChild(ta);
+
+          const rsz = document.createElement('div');
+          rsz.className = 'fa-note-rsz';
+          rsz.title = 'Drag to resize note width';
+          rsz.textContent = '◢';
+          rsz.addEventListener('pointerdown', rev => {
+            rev.preventDefault();
+            rev.stopPropagation();
+            const startX = rev.clientX;
+            const startW = w;
+            function onRMove(mev) {
+              const nw = Math.max(65, Math.min(760, Math.round(startW + (mev.clientX - startX) / Math.max(0.15, scale))));
+              n.w = nw;
+              pin.style.width = `${nw}px`;
+              fitH();
+            }
+            function onRUp() {
+              window.removeEventListener('pointermove', onRMove);
+              window.removeEventListener('pointerup', onRUp);
+              window.removeEventListener('pointercancel', onRUp);
+              saveFaPageEdits();
+              updateFaNoteArrowsLive();
+            }
+            window.addEventListener('pointermove', onRMove);
+            window.addEventListener('pointerup', onRUp);
+            window.addEventListener('pointercancel', onRUp);
+          });
+          pin.appendChild(rsz);
+          setTimeout(() => {
+            fitH();
+            if (focusActive) {
+              try { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+            }
+          }, 0);
+        } else if (showAsPin) {
+          const preview = String(n.txt || '').trim().replace(/\s+/g, ' ');
+          pin.textContent = '📌' + (preview ? ' ' + (preview.length > 14 ? preview.slice(0, 14) + '…' : preview) : '');
+          pin.title = preview || 'Tap to open note · Drag to move';
+          pin.addEventListener('pointerdown', pev => startFaNoteDrag(pev, idx, pin, null));
+        } else {
+          pin.textContent = n.txt || '';
+          pin.title = 'Drag to move anywhere · Tap to edit, resize, or add pointer arrow';
+          if (isPeeking) {
+            const editRow = document.createElement('div');
+            editRow.style.cssText = 'display:flex; justify-content:space-between; gap:6px; margin-top:4px; padding-top:3px; border-top:1px dashed rgba(0,0,0,0.18); font-size:11px;';
+            const eb = document.createElement('span');
+            eb.style.cssText = 'color:#0f6e6e; font-weight:800; cursor:pointer;';
+            eb.textContent = '✎ Edit';
+            eb.onpointerdown = pev => { pev.stopPropagation(); faPeekNoteIdx = null; faActiveNoteIdx = idx; renderFaNotes(true); };
+            const cb = document.createElement('span');
+            cb.style.cssText = 'opacity:0.7; cursor:pointer;';
+            cb.textContent = '✕ Fold';
+            cb.onpointerdown = pev => { pev.stopPropagation(); faPeekNoteIdx = null; renderFaNotes(); };
+            editRow.appendChild(eb);
+            editRow.appendChild(cb);
+            pin.appendChild(editRow);
+          }
+          pin.addEventListener('pointerdown', pev => startFaNoteDrag(pev, idx, pin, null));
+        }
+
+        txtLayer.appendChild(pin);
+
+        // Draggable pointer arrow target dot (visible when note is selected or T Note tool is active)
+        if (typeof n.ax === 'number' && typeof n.ay === 'number' && (isEditing || (faEditMode && faEditTool === 'text'))) {
+          const tip = document.createElement('div');
+          tip.className = 'fa-note-arrow-tip';
+          tip.title = 'Drag arrow tip to point at exact word on FA page';
+          tip.style.borderColor = th.arrow;
+          tip.style.left = `${(n.ax * 100).toFixed(3)}%`;
+          tip.style.top = `${(n.ay * yRatio * 100).toFixed(3)}%`;
+          tip.addEventListener('pointerdown', tev => {
+            tev.preventDefault();
+            tev.stopPropagation();
+            const r = cvs.getBoundingClientRect();
+            const sx = tev.clientX, sy = tev.clientY;
+            const oax = n.ax, oay = n.ay;
+            function onTMove(mev) {
+              n.ax = Math.max(0, Math.min(1, oax + (mev.clientX - sx) / Math.max(1, r.width)));
+              n.ay = Math.max(0, Math.min(imgScaleH, oay + ((mev.clientY - sy) / Math.max(1, r.height)) * imgScaleH));
+              tip.style.left = `${(n.ax * 100).toFixed(3)}%`;
+              tip.style.top = `${(n.ay * yRatio * 100).toFixed(3)}%`;
+              updateFaNoteArrowsLive();
+            }
+            function onTUp() {
+              window.removeEventListener('pointermove', onTMove);
+              window.removeEventListener('pointerup', onTUp);
+              window.removeEventListener('pointercancel', onTUp);
+              saveFaPageEdits();
+            }
+            window.addEventListener('pointermove', onTMove);
+            window.addEventListener('pointerup', onTUp);
+            window.addEventListener('pointercancel', onTUp);
+          });
+          txtLayer.appendChild(tip);
+        }
+      });
+
+      // Unscaled floating mini-toolbar for the currently edited note
+      if (faActiveNoteIdx !== null && activeNoteObj && activePinEl) {
+        const idx = faActiveNoteIdx;
+        const n = activeNoteObj;
+        const bar = document.createElement('div');
+        bar.className = 'fa-note-bar';
+        bar.addEventListener('pointerdown', bev => bev.stopPropagation());
+
+        const dragBtn = document.createElement('button');
+        dragBtn.className = 'fn-drag';
+        dragBtn.textContent = '⠿ Move';
+        dragBtn.title = 'Drag to place note anywhere on page';
+        dragBtn.addEventListener('pointerdown', dev => startFaNoteDrag(dev, idx, activePinEl, bar));
+        bar.appendChild(dragBtn);
+
+        const smBtn = document.createElement('button');
+        smBtn.textContent = 'A−';
+        smBtn.title = 'Smaller text';
+        smBtn.onclick = () => { n.fs = Math.max(9, (Number(n.fs) || 14) - 1.5); saveFaPageEdits(); renderFaNotes(true); };
+        bar.appendChild(smBtn);
+
+        const lgBtn = document.createElement('button');
+        lgBtn.textContent = 'A+';
+        lgBtn.title = 'Larger text';
+        lgBtn.onclick = () => { n.fs = Math.min(36, (Number(n.fs) || 14) + 1.5); saveFaPageEdits(); renderFaNotes(true); };
+        bar.appendChild(lgBtn);
+
+        [
+          { k: 'clear', lbl: 'T Ink', ttl: 'Transparent margin text (no box covering FA)' },
+          { k: 'card', lbl: '▭ Box', ttl: 'Tinted sticky note card' },
+          { k: 'pin', lbl: '📌 Pin', ttl: 'Collapse into tiny pin badge (tap to peek)' }
+        ].forEach(opt => {
+          const b = document.createElement('button');
+          if ((n.st || 'card') === opt.k) b.classList.add('on');
+          b.textContent = opt.lbl;
+          b.title = opt.ttl;
+          b.onclick = () => {
+            n.st = opt.k;
+            saveFaPageEdits();
+            if (opt.k === 'pin') { faActiveNoteIdx = null; renderFaNotes(false); }
+            else renderFaNotes(true);
+          };
+          bar.appendChild(b);
+        });
+
+        const arrBtn = document.createElement('button');
+        const hasArr = (typeof n.ax === 'number' && typeof n.ay === 'number');
+        if (hasArr) arrBtn.classList.add('on');
+        arrBtn.textContent = '↗ Arrow';
+        arrBtn.title = 'Point an arrow from this note to an exact word on the FA page';
+        arrBtn.onclick = () => {
+          if (hasArr) {
+            delete n.ax; delete n.ay;
+          } else {
+            n.ax = Math.max(0.01, Math.min(0.98, n.x + 0.055));
+            n.ay = Math.max(0.01, Math.min(imgScaleH - 0.01, n.y + 0.015));
+          }
+          saveFaPageEdits();
+          renderFaNotes(true);
+        };
+        bar.appendChild(arrBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '🗑️';
+        delBtn.title = 'Delete note';
+        delBtn.style.color = '#dc2626';
+        delBtn.onclick = () => {
+          ed.notes.splice(idx, 1);
+          faActiveNoteIdx = null;
+          saveFaPageEdits();
+          renderFaNotes(false);
+        };
+        bar.appendChild(delBtn);
+
+        const okBtn = document.createElement('button');
+        okBtn.className = 'on';
+        okBtn.textContent = '✓';
+        okBtn.title = 'Finish editing note';
+        okBtn.onclick = () => commitActiveFaNote(false);
+        bar.appendChild(okBtn);
+
+        const bx = Math.max(4, Math.min(Math.max(4, imgW - 310), n.x * imgW));
+        const by = (n.y * imgH >= 38) ? (n.y * imgH - 34) : (n.y * imgH + (activePinEl.offsetHeight * scale || 28) + 6);
+        bar.style.left = `${bx.toFixed(1)}px`;
+        bar.style.top = `${Math.max(2, by).toFixed(1)}px`;
+        txtLayer.appendChild(bar);
+      }
+
+      updateFaNoteArrowsLive();
+    }
+    function renderFaEdits() {
+      renderFaStrokes();
+      renderFaNotes(false);
     }
     function undoFaEdit() {
+      faActiveNoteIdx = null; faPeekNoteIdx = null;
       const ed = getFaPageEdits();
-      if (ed.strokes.length) ed.strokes.pop();
+      if (faEditTool === 'text' && ed.notes.length) ed.notes.pop();
+      else if (ed.strokes.length) ed.strokes.pop();
       else if (ed.notes.length) ed.notes.pop();
       else { showToast('Nothing to undo on this page'); return; }
       saveFaPageEdits(); renderFaEdits();
     }
     function clearFaEdits() {
       if (!confirm(`Clear all highlights, drawings & notes on FA p.${readerFaPage}?`)) return;
+      faActiveNoteIdx = null; faPeekNoteIdx = null;
       if (state.faEdits) state.faEdits[String(readerFaPage)] = { strokes: [], notes: [] };
       saveFaPageEdits(); renderFaEdits();
       showToast(`Cleared edits on FA p.${readerFaPage}`);
@@ -3255,17 +3719,28 @@
         });
         if (hit) { saveFaPageEdits(); renderFaEdits(); }
       }
+      const stageEl = document.getElementById('readerStage');
+      if (stageEl) {
+        stageEl.addEventListener('pointerdown', sev => {
+          if (faActiveNoteIdx === null && faPeekNoteIdx === null) return;
+          if (sev.target && sev.target.closest && (sev.target.closest('.fa-note-pin') || sev.target.closest('.fa-note-bar') || sev.target.closest('.fa-note-arrow-tip') || sev.target.closest('.fa-edit-bar') || sev.target.id === 'faEditCanvas')) return;
+          commitActiveFaNote(false);
+        });
+      }
       cvs.addEventListener('pointerdown', ev => {
         if (!faEditMode) return;
         ev.preventDefault();
         const pt = normPt(ev);
         if (faEditTool === 'text') {
-          const txt = prompt('Add sticky note on FA p.' + readerFaPage + ':');
-          if (txt && txt.trim()) {
-            const ed = getFaPageEdits();
-            ed.notes.push({ x: pt[0], y: pt[1], txt: txt.trim() });
-            saveFaPageEdits(); renderFaEdits();
+          if (faActiveNoteIdx !== null) {
+            commitActiveFaNote(false);
+            return;
           }
+          const ed = getFaPageEdits();
+          ed.notes.push({ x: pt[0], y: pt[1], txt: '', w: 175, fs: 13.5, st: 'clear', col: faEditColor });
+          faActiveNoteIdx = ed.notes.length - 1;
+          faPeekNoteIdx = null;
+          renderFaNotes(true);
           return;
         }
         if (faEditTool === 'erase') {
@@ -3276,7 +3751,7 @@
         }
         faDrawActive = { kind: faEditTool, col: faEditColor, pts: [pt] };
         cvs.setPointerCapture(ev.pointerId);
-        renderFaEdits();
+        renderFaStrokes();
       });
       cvs.addEventListener('pointermove', ev => {
         if (!faEditMode || !faDrawActive) return;
@@ -3285,7 +3760,7 @@
         const last = faDrawActive.pts[faDrawActive.pts.length - 1];
         if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.0025) {
           faDrawActive.pts.push(pt);
-          renderFaEdits();
+          renderFaStrokes();
         }
       });
       function finishStroke() {
@@ -3296,7 +3771,7 @@
           saveFaPageEdits();
         }
         faDrawActive = null;
-        renderFaEdits();
+        renderFaStrokes();
       }
       cvs.addEventListener('pointerup', finishStroke);
       cvs.addEventListener('pointercancel', finishStroke);
