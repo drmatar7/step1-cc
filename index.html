@@ -352,56 +352,45 @@
     .rrb-link-txt { flex: 1; min-width: 190px; color: var(--text); font-weight: 500; }
     .rrb-link-txt strong { color: var(--primary); font-weight: 800; }
 
-    /* FLOATING QUICK-PEEK BRIDGE LENS (STAY ON MAIN TOPIC PAGE, STEP THROUGH ALL BRIDGES IN SEQUENCE!) */
-    .fa-peek-lens {
-      display: none; flex-direction: column; position: absolute; right: 12px; bottom: 12px; z-index: 38;
-      width: 520px; max-width: calc(100% - 20px); height: 480px; max-height: 76vh;
-      background: var(--surface); border: 1.5px solid var(--primary); border-radius: 13px;
-      box-shadow: 0 18px 44px rgba(10, 22, 26, 0.32); overflow: hidden;
+    /* ISOLATED BRIDGE SESSION MODE (FULL-VIEWPORT SIDE-QUEST WITH 1-TAP RETURN TO EXACT SPOT!) */
+    .chip-strip.bridge-mode {
+      background: #133c42; border-bottom: 1.5px solid #34a09a; color: #f6f3eb;
+      scrollbar-width: none;
     }
-    .fa-peek-lens.show { display: flex; }
+    .chip-strip.bridge-mode::-webkit-scrollbar { display: none; }
+    .chip-strip.bridge-mode .z-btn {
+      background: rgba(255,255,255,0.12); color: #f6f3eb; border-color: rgba(255,255,255,0.28);
+    }
+    .chip-strip.bridge-mode .z-btn:hover { background: rgba(255,255,255,0.22); border-color: #5eead4; }
+    .bridge-back-btn {
+      padding: 4px 11px; min-height: 28px; font-size: 0.76rem; font-weight: 800; border-radius: 8px;
+      background: #fde68a; color: #1c1917; border: 1.5px solid #f59e0b; white-space: nowrap; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22); cursor: pointer;
+    }
+    .bridge-back-btn:hover { background: #fef3c7; border-color: #fbbf24; }
+    .bridge-tab {
+      padding: 3px 9px; min-height: 26px; font-size: 0.73rem; font-weight: 700; border-radius: 7px;
+      white-space: nowrap; flex-shrink: 0; cursor: pointer;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.24); color: #eef5f4;
+    }
+    .bridge-tab:hover { background: rgba(255,255,255,0.20); border-color: #5eead4; }
+    .bridge-tab.active { background: #34a09a; border-color: #5eead4; color: #062022; font-weight: 800; }
+    .bridge-tab.seen:not(.active) { border-color: #6ee7b7; color: #a7f3d0; }
+    .bridge-hint-strip {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 12px; background: #fef9e7; color: #1c1b18; border-bottom: 1px solid #e2d3ad;
+      font-size: 0.87rem; line-height: 1.38;
+    }
+    .bridge-hint-strip.show { display: flex; }
+    [data-theme="night"] .bridge-hint-strip, [data-theme="dark"] .bridge-hint-strip {
+      background: #232832; color: #f3f1ec; border-bottom-color: #394050;
+    }
+    .bridge-hint-strip strong { color: #0f6e6e; font-weight: 800; }
+    [data-theme="night"] .bridge-hint-strip strong, [data-theme="dark"] .bridge-hint-strip strong { color: #5eead4; }
     @media (max-width: 680px) {
-      .fa-peek-lens { left: 6px; right: 6px; bottom: 6px; width: auto; max-width: none; height: 64vh; }
       .reader-related-box { left: 6px; right: 6px; width: auto; max-width: none; top: 90px; }
+      .bridge-hint-strip { font-size: 0.82rem; padding: 5px 9px; }
     }
-    .fpl-hdr {
-      display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap;
-      padding: 6px 9px; background: #133c42; color: #f6f3eb; cursor: grab; user-select: none; touch-action: none;
-    }
-    .fpl-hdr:active { cursor: grabbing; }
-    .fpl-hdr-l { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; min-width: 0; }
-    .fpl-hdr-r { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .fpl-btn {
-      padding: 2px 7px; min-height: 24px; font-size: 0.71rem; font-weight: 750; border-radius: 6px;
-      background: rgba(255,255,255,0.13); color: #f6f3eb; border: 1px solid rgba(255,255,255,0.28); cursor: pointer;
-    }
-    .fpl-btn:hover, .fpl-btn.on { background: #34a09a; border-color: #5eead4; color: #081c1e; }
-    .fpl-strip {
-      display: flex; align-items: center; gap: 4px; overflow-x: auto;
-      padding: 5px 8px; background: var(--surface-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
-    }
-    .fpl-tab {
-      padding: 3px 8px; min-height: 25px; font-size: 0.73rem; font-weight: 700; border-radius: 7px;
-      white-space: nowrap; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    }
-    .fpl-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .fpl-tab.seen:not(.active) { border-color: var(--green); color: var(--green); }
-    .fpl-hint {
-      padding: 7px 11px; background: #fef9e7; color: #1c1b18; border-bottom: 1px solid #e6d8b5;
-      font-size: 0.85rem; line-height: 1.42; flex-shrink: 0;
-    }
-    [data-theme="night"] .fpl-hint, [data-theme="dark"] .fpl-hint { background: #262932; color: #f3f1ec; border-bottom-color: #3a3f4d; }
-    .fpl-hint strong { color: #0f6e6e; font-weight: 800; }
-    [data-theme="night"] .fpl-hint strong, [data-theme="dark"] .fpl-hint strong { color: #5eead4; }
-    .fpl-stage {
-      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; position: relative;
-      background: var(--stage-bg); padding: 6px;
-    }
-    .fpl-img-wrap { position: relative; display: inline-block; line-height: 0; }
-    .fpl-img-wrap img { display: block; border-radius: 5px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); max-width: none; }
-    .fpl-notes-wrap { display: none; flex-direction: column; gap: 8px; padding: 6px 4px; }
-    .fpl-notes-wrap.show { display: flex; }
-    .fpl-msg { padding: 20px 12px; text-align: center; font-size: 0.8rem; color: var(--muted); }
     .reader-body { display: flex; position: relative; min-height: 430px; }
     .fa-bm-drawer {
       display: none; flex-direction: column; width: 295px; flex-shrink: 0;
@@ -720,29 +709,35 @@
       50%      { transform: translateY(-4px); }
     }
     .fa-spot-ring {
-      position: absolute; border-radius: 6px;
-      border: 2.5px solid #0f6e6e; background: rgba(250, 204, 21, 0.28);
+      position: absolute; border-radius: 8px;
+      border: 2px solid rgba(15, 110, 110, 0.72); border-left: 5px solid #0f6e6e;
+      background: rgba(250, 204, 21, 0.16);
       animation: faSpotPulse 1.15s ease-out 3;
+      transition: opacity 0.45s ease;
+    }
+    .fa-spot-word {
+      position: absolute; border-radius: 5px;
+      border: 2px solid #d97706; background: rgba(250, 204, 21, 0.34);
       transition: opacity 0.45s ease;
     }
     .fa-spot-callout {
       position: absolute; pointer-events: auto; cursor: pointer;
-      max-width: 270px; padding: 7px 11px; border-radius: 10px;
+      max-width: min(340px, calc(100vw - 36px)); padding: 8px 12px; border-radius: 10px;
       background: #133c42; color: #f6f3eb; border: 1.5px solid #34a09a;
       box-shadow: 0 10px 26px rgba(10, 20, 24, 0.36);
       font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
       animation: faSpotPop 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
-    .fa-spot-callout.fading, .fa-spot-ring.fading { opacity: 0 !important; pointer-events: none; }
+    .fa-spot-callout.fading, .fa-spot-ring.fading, .fa-spot-word.fading { opacity: 0 !important; pointer-events: none; }
     .fa-spot-arrow {
       position: absolute; top: -11px; left: 16px;
       width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
       border-bottom: 10px solid #133c42; filter: drop-shadow(0 -1.5px 0 #34a09a);
       animation: faSpotArrowBob 0.75s ease-in-out 4;
     }
-    .fa-spot-ttl { font-size: 0.76rem; font-weight: 800; color: #fde68a; line-height: 1.25; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .fa-spot-why { font-size: 0.71rem; font-weight: 500; color: #eef2f0; line-height: 1.35; margin-top: 2px; }
+    .fa-spot-ttl { font-size: 0.84rem; font-weight: 800; color: #fde68a; line-height: 1.25; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fa-spot-why { font-size: 0.80rem; font-weight: 500; color: #eef2f0; line-height: 1.38; margin-top: 3px; }
     .flc-card.fa-card-spot {
       box-shadow: 0 0 0 3px #0f6e6e, 0 0 0 7px rgba(15, 110, 110, 0.22) !important;
       animation: faSpotPulse 1.15s ease-out 3;
@@ -1448,30 +1443,8 @@
           <button class="primary" style="padding:3px 10px; min-height:27px; font-size:0.74rem; margin-left:auto;" onclick="toggleFaEditMode(false)">✓ Done</button>
         </div>
         <div id="readerChips" class="chip-strip"></div>
+        <div id="bridgeHintStrip" class="bridge-hint-strip"></div>
         <div id="readerRelatedBox" class="reader-related-box"></div>
-        <div id="faPeekLens" class="fa-peek-lens">
-          <div id="fplHdr" class="fpl-hdr" title="Drag to reposition Quick-Peek window">
-            <div class="fpl-hdr-l"><span id="fplTitle">⠿ Quick Peek</span></div>
-            <div class="fpl-hdr-r">
-              <button class="fpl-btn" onclick="stepBridgePeek(-1)" title="Previous bridge page">◀</button>
-              <button class="fpl-btn" onclick="stepBridgePeek(1)" title="Next bridge page">▶</button>
-              <button id="fplModeFa" class="fpl-btn on" onclick="setBridgePeekView('fa')" title="Zoom directly to the First Aid paragraph">FA</button>
-              <button id="fplModeNotes" class="fpl-btn" onclick="setBridgePeekView('notes')" title="View study notes on this bridge page">Notes</button>
-              <button class="fpl-btn" onclick="promoteBridgePeekToMain()" title="Open this page in full FA Book">↗ Full</button>
-              <button class="fpl-btn" onclick="closeBridgePeek()" title="Close Quick Peek &amp; stay on current page">✕</button>
-            </div>
-          </div>
-          <div id="fplStrip" class="fpl-strip"></div>
-          <div id="fplHint" class="fpl-hint"></div>
-          <div id="fplStage" class="fpl-stage">
-            <div id="fplImgWrap" class="fpl-img-wrap">
-              <img id="fplImg" alt="Quick Peek FA Page" />
-              <div id="fplSpotLayer" class="fa-spot-layer"></div>
-            </div>
-            <div id="fplNotesWrap" class="fpl-notes-wrap"></div>
-            <div id="fplMsg" class="fpl-msg" style="display:none;"></div>
-          </div>
-        </div>
         <div class="reader-body">
           <aside id="faBmDrawer" class="fa-bm-drawer">
             <div class="fabm-top">
@@ -2963,8 +2936,15 @@
       img.style.width = `${Math.round(cssW)}px`;
       img.style.height = 'auto';
       positionFaVeil();
-      stage.scrollTop = 0;
-      stage.scrollLeft = Math.round(cssW * scrollFracX);
+      if (window.__pendingRestoreScroll) {
+        const rs = window.__pendingRestoreScroll;
+        window.__pendingRestoreScroll = null;
+        stage.scrollTop = rs.top;
+        stage.scrollLeft = rs.left;
+      } else {
+        stage.scrollTop = 0;
+        stage.scrollLeft = Math.round(cssW * scrollFracX);
+      }
       if (typeof runPendingFaSpotlight === 'function') runPendingFaSpotlight();
     }
 
@@ -3096,18 +3076,38 @@
       if (anchor) {
         const [ax, ay, aw, ah] = anchor.box;
         const pad = 4;
-        targetX = Math.max(2, ax * faColFrac * imgW - pad);
-        targetY = Math.max(2, ay * imgH - pad);
-        targetW = Math.max(36, aw * faColFrac * imgW + pad * 2);
-        targetH = Math.max(16, ah * imgH + pad * 2);
+        const wordX = Math.max(2, ax * faColFrac * imgW - pad);
+        const wordY = Math.max(2, ay * imgH - pad);
+        const wordW = Math.max(36, aw * faColFrac * imgW + pad * 2);
+        const wordH = Math.max(16, ah * imgH + pad * 2);
 
-        const ring = document.createElement('div');
-        ring.className = 'fa-spot-ring';
-        ring.style.left = `${targetX.toFixed(1)}px`;
-        ring.style.top = `${targetY.toFixed(1)}px`;
-        ring.style.width = `${targetW.toFixed(1)}px`;
-        ring.style.height = `${targetH.toFixed(1)}px`;
-        sl.appendChild(ring);
+        // Full-section horizontal spotlight band across Column 1 so the entire FA drug/disease block stands out clearly!
+        const col1W = faColFrac * imgW;
+        const bandX = Math.max(4, Math.round(col1W * 0.04));
+        const bandW = Math.max(120, Math.round(col1W * 0.92));
+        const bandY = Math.max(2, wordY - Math.round(imgH * 0.008));
+        const bandH = Math.max(Math.round(imgH * 0.115), wordH + Math.round(imgH * 0.075));
+
+        const band = document.createElement('div');
+        band.className = 'fa-spot-ring';
+        band.style.left = `${bandX}px`;
+        band.style.top = `${bandY}px`;
+        band.style.width = `${bandW}px`;
+        band.style.height = `${Math.min(bandH, Math.max(36, imgH - bandY - 4))}px`;
+        sl.appendChild(band);
+
+        const wBox = document.createElement('div');
+        wBox.className = 'fa-spot-word';
+        wBox.style.left = `${wordX.toFixed(1)}px`;
+        wBox.style.top = `${wordY.toFixed(1)}px`;
+        wBox.style.width = `${wordW.toFixed(1)}px`;
+        wBox.style.height = `${wordH.toFixed(1)}px`;
+        sl.appendChild(wBox);
+
+        targetX = wordX;
+        targetY = bandY;
+        targetW = wordW;
+        targetH = Math.min(bandH, Math.max(36, imgH - bandY - 4));
       } else if (cardEl) {
         const sr = document.getElementById('readerWrap').getBoundingClientRect();
         const cr = cardEl.getBoundingClientRect();
@@ -3124,15 +3124,15 @@
       callout.appendChild(arrow);
       const lbl = info.title || `FA p.${readerFaPage}`;
       callout.insertAdjacentHTML('beforeend',
-        `<div class="fa-spot-ttl"><span>📍 ${escHtml(lbl)}</span><span style="opacity:0.7; font-size:0.68rem;">✕</span></div>`
+        `<div class="fa-spot-ttl"><span>📍 ${escHtml(lbl)}</span><span style="opacity:0.7; font-size:0.72rem;">✕</span></div>`
         + (info.why ? `<div class="fa-spot-why">${escHtml(info.why)}</div>` : '')
       );
 
       let cx = 24, cy = 44;
       if (targetX !== null && targetY !== null) {
-        cx = Math.max(8, Math.min(Math.max(8, imgW - 278), targetX - 8));
-        cy = targetY + targetH + 13;
-        const arrLeft = Math.max(12, Math.min(240, (targetX + Math.min(targetW * 0.4, 55)) - cx));
+        cx = Math.max(8, Math.min(Math.max(8, imgW - 350), targetX - 8));
+        cy = Math.min(Math.max(12, imgH - 86), targetY + targetH + 12);
+        const arrLeft = Math.max(12, Math.min(300, (targetX + Math.min(targetW * 0.4, 55)) - cx));
         arrow.style.left = `${arrLeft.toFixed(1)}px`;
       } else {
         arrow.style.display = 'none';
@@ -3143,18 +3143,18 @@
 
       // Smoothly bring target into view if outside current scroll viewport
       if (stage && targetY !== null) {
-        const wantTop = Math.max(0, targetY - Math.round(stage.clientHeight * 0.22));
+        const wantTop = Math.max(0, targetY - Math.round(stage.clientHeight * 0.16));
         if (Math.abs(stage.scrollTop - wantTop) > 40) {
           try { stage.scrollTo({ top: wantTop, behavior: 'smooth' }); } catch (e) { stage.scrollTop = wantTop; }
         }
-        if (targetX !== null && (targetX < stage.scrollLeft || targetX > stage.scrollLeft + stage.clientWidth - 120)) {
+        if (targetX !== null && (targetX < stage.scrollLeft || targetX > stage.scrollLeft + stage.clientWidth - 140)) {
           const wantLeft = Math.max(0, targetX - 48);
           try { stage.scrollTo({ left: wantLeft, top: wantTop, behavior: 'smooth' }); } catch (e) { stage.scrollLeft = wantLeft; }
         }
       }
 
       const startFadeOut = () => {
-        sl.querySelectorAll('.fa-spot-callout, .fa-spot-ring').forEach(el => el.classList.add('fading'));
+        sl.querySelectorAll('.fa-spot-callout, .fa-spot-ring, .fa-spot-word').forEach(el => el.classList.add('fading'));
         document.querySelectorAll('#faLiveCols .flc-card.fa-card-spot').forEach(el => el.classList.remove('fa-card-spot'));
         faSpotFadeTimer = setTimeout(clearFaSpotlight, 460);
       };
@@ -3342,245 +3342,164 @@
       const count = (crossBridge ? 1 : 0) + overlappingVids.length + clusters.reduce((s, c) => s + c.items.length, 0);
       return { crossBridge, overlappingVids, clusters, count };
     }
-    // --- FLOATING QUICK-PEEK BRIDGE LENS (STEP THROUGH ALL RELATED PAGES WITHOUT LEAVING YOUR TOPIC!) ---
-    let faBridgeQueue = [], faBridgeIdx = 0, faBridgeSeen = new Set(), faPeekView = 'fa', faPeekObjUrl = null, faPeekSpotTimer = null;
-    async function loadFaPageImageInto(faPage, imgEl) {
-      const p = Number(faPage);
-      if (APP_MODE === 'desktop') {
-        const ok = await new Promise(res => {
-          imgEl.onload = () => res(true);
-          imgEl.onerror = () => res(false);
-          imgEl.src = `notes/cloud_pages/p${p}.png`;
-        });
-        if (ok) return true;
-      }
-      const wantRev = cloudPagesManifest && cloudPagesManifest.pages && cloudPagesManifest.pages[String(p)]
-        ? cloudPagesManifest.pages[String(p)].rev : null;
-      const cached = await idbGetStore('pages', p);
-      if (cached && cached.blob && (!wantRev || cached.rev === wantRev)) {
-        return await new Promise(res => {
-          if (faPeekObjUrl) URL.revokeObjectURL(faPeekObjUrl);
-          faPeekObjUrl = URL.createObjectURL(cached.blob);
-          imgEl.onload = () => res(true);
-          imgEl.onerror = () => res(false);
-          imgEl.src = faPeekObjUrl;
-        });
-      }
-      if (cloudCfg) {
-        try {
-          const file = await ghVaultFetch(`pages/p${p}.png`, 'GET');
-          const blob = b64ToBlob(file.content, 'image/png');
-          await idbPutStore('pages', { page: p, rev: wantRev || file.sha, blob });
-          return await new Promise(res => {
-            if (faPeekObjUrl) URL.revokeObjectURL(faPeekObjUrl);
-            faPeekObjUrl = URL.createObjectURL(blob);
-            imgEl.onload = () => res(true);
-            imgEl.onerror = () => res(false);
-            imgEl.src = faPeekObjUrl;
-          });
-        } catch (e) {
-          if (cached && cached.blob) {
-            return await new Promise(res => {
-              if (faPeekObjUrl) URL.revokeObjectURL(faPeekObjUrl);
-              faPeekObjUrl = URL.createObjectURL(cached.blob);
-              imgEl.onload = () => res(true);
-              imgEl.onerror = () => res(false);
-              imgEl.src = faPeekObjUrl;
-            });
-          }
-        }
-      }
-      return false;
+    // --- ISOLATED BRIDGE SESSION MODE (FULL-VIEWPORT SIDE-QUEST ON LAPTOP, 11" TABLET & PHONE!) ---
+    let faBridgeQueue = [], faBridgeSession = null;
+    function getAnchorTopicLabel(faPage) {
+      const vids = BNB_VIDEOS_BY_PAGE[faPage] || [];
+      const curV = (readerActiveVidKey && BNB_VIDEO_BY_KEY[readerActiveVidKey]) || vids[0];
+      const entry = curV ? curV.pages.find(ep => ep.fa === faPage) : null;
+      const cue = entry ? shortPageCue(entry.s) : '';
+      return cue ? `p.${faPage} · ${cue}` : `p.${faPage}`;
     }
-    function closeBridgePeek() {
-      if (faPeekSpotTimer) { clearTimeout(faPeekSpotTimer); faPeekSpotTimer = null; }
-      const box = document.getElementById('faPeekLens');
-      if (box) box.classList.remove('show');
-    }
-    function stepBridgePeek(delta) {
-      if (!faBridgeQueue.length) return;
-      faBridgeIdx = (faBridgeIdx + delta + faBridgeQueue.length) % faBridgeQueue.length;
-      renderBridgePeekCurrent();
-    }
-    function setBridgePeekView(mode) {
-      faPeekView = mode;
-      const bFa = document.getElementById('fplModeFa');
-      const bN = document.getElementById('fplModeNotes');
-      if (bFa) bFa.classList.toggle('on', mode === 'fa');
-      if (bN) bN.classList.toggle('on', mode === 'notes');
-      renderBridgePeekCurrent();
-    }
-    function promoteBridgePeekToMain() {
-      const item = faBridgeQueue[faBridgeIdx];
-      if (!item) return;
-      const fromP = readerFaPage, fromVk = readerActiveVidKey;
-      closeBridgePeek();
-      window.__teleportFromPage = fromP;
-      window.__teleportFromVidKey = fromVk;
-      queueFaSpotlight(item.fa, item.title, item.why, item.query);
-      openFaPage(item.fa, item.trailPages || [item.fa], item.vidKey);
-    }
-    function openBridgePeek(idx, customItem) {
-      toggleReaderRelated(false);
-      if (customItem) {
-        const existing = faBridgeQueue.findIndex(x => x.fa === customItem.fa);
-        if (existing >= 0) faBridgeIdx = existing;
-        else { faBridgeQueue = [customItem, ...faBridgeQueue]; faBridgeIdx = 0; }
-      } else {
-        faBridgeIdx = Math.max(0, Math.min(faBridgeQueue.length - 1, Number(idx) || 0));
-      }
-      if (!faBridgeQueue.length) return;
-      faPeekView = 'fa';
-      const bFa = document.getElementById('fplModeFa');
-      const bN = document.getElementById('fplModeNotes');
-      if (bFa) bFa.classList.add('on');
-      if (bN) bN.classList.remove('on');
-      const box = document.getElementById('faPeekLens');
-      if (box) box.classList.add('show');
-      renderBridgePeekCurrent();
-    }
-    async function renderBridgePeekCurrent() {
-      const item = faBridgeQueue[faBridgeIdx];
-      if (!item) return;
-      faBridgeSeen.add(item.fa);
-      const ttlEl = document.getElementById('fplTitle');
-      const stripEl = document.getElementById('fplStrip');
-      const hintEl = document.getElementById('fplHint');
-      const imgWrap = document.getElementById('fplImgWrap');
-      const imgEl = document.getElementById('fplImg');
-      const spotEl = document.getElementById('fplSpotLayer');
-      const notesWrap = document.getElementById('fplNotesWrap');
-      const msgEl = document.getElementById('fplMsg');
-      const stageEl = document.getElementById('fplStage');
-
-      if (ttlEl) ttlEl.textContent = `⠿ Peek ${faBridgeIdx + 1}/${faBridgeQueue.length} · Staying on p.${readerFaPage}`;
-      if (hintEl) {
-        hintEl.innerHTML = `<strong>📍 ${escHtml(item.title)} (${escHtml(item.chShort)} p.${item.fa})</strong>`
-          + (item.why ? ` — ${escHtml(item.why)}` : '');
-      }
-      if (stripEl) {
-        stripEl.innerHTML = '';
-        faBridgeQueue.forEach((qItem, qi) => {
-          const b = document.createElement('button');
-          const seen = faBridgeSeen.has(qItem.fa);
-          b.className = 'fpl-tab' + (qi === faBridgeIdx ? ' active' : '') + (seen ? ' seen' : '');
-          b.textContent = `${seen && qi !== faBridgeIdx ? '✓ ' : ''}${qItem.shortTab}`;
-          b.title = `${qItem.title} — ${qItem.why || ''}`;
-          b.onclick = () => { faBridgeIdx = qi; renderBridgePeekCurrent(); };
-          stripEl.appendChild(b);
-        });
-      }
-
-      if (faPeekSpotTimer) { clearTimeout(faPeekSpotTimer); faPeekSpotTimer = null; }
-      if (spotEl) spotEl.innerHTML = '';
-
-      const pn = (typeof getPageNotes === 'function') ? getPageNotes(item.fa) : ((atlasNotes.pages && atlasNotes.pages[String(item.fa)]) || {});
-      const hasNotes = !!((pn.bnb && pn.bnb.length) || (pn.uw && pn.uw.length) || (pn.sci && pn.sci.length));
-      const bN = document.getElementById('fplModeNotes');
-      if (bN) bN.style.display = hasNotes ? '' : 'none';
-      if (faPeekView === 'notes' && !hasNotes) faPeekView = 'fa';
-
-      if (faPeekView === 'notes') {
-        if (imgWrap) imgWrap.style.display = 'none';
-        if (msgEl) msgEl.style.display = 'none';
-        if (notesWrap) {
-          notesWrap.classList.add('show');
-          const allCards = [...(pn.bnb || []), ...(pn.uw || []), ...(pn.sci || [])];
-          notesWrap.innerHTML = allCards.map(c => renderSciCardHtml(c, item.fa, false)).join('');
-          if (stageEl) stageEl.scrollTop = 0;
-        }
-        return;
-      }
-
-      if (notesWrap) notesWrap.classList.remove('show');
-      if (imgWrap) imgWrap.style.display = 'none';
-      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = `Loading FA p.${item.fa}...`; }
-
-      const mySeq = (window.__peekSeq = (window.__peekSeq || 0) + 1);
-      const ok = await loadFaPageImageInto(item.fa, imgEl);
-      if (window.__peekSeq !== mySeq) return;
-      if (!ok || !imgEl.naturalWidth) {
-        if (msgEl) msgEl.textContent = `Preview unavailable offline — tap ↗ Full to open FA p.${item.fa}.`;
-        return;
-      }
-
-      if (msgEl) msgEl.style.display = 'none';
-      if (imgWrap) imgWrap.style.display = 'inline-block';
-      const viewW = Math.max(280, (stageEl ? stageEl.clientWidth : 480) - 14);
-      const ratio = imgEl.naturalWidth / Math.max(1, imgEl.naturalHeight);
-      const isFour = ratio > 1.55;
-      const isThree = ratio > 1.15;
-      const faFrac = isFour ? 0.47366 : (isThree ? 0.586 : 1.0);
-      const cssW = Math.round(viewW / faFrac);
-      imgEl.style.width = `${cssW}px`;
-      imgEl.style.height = 'auto';
-
-      const imgH = imgEl.offsetHeight || Math.round(cssW / Math.max(0.5, ratio));
-      const anchor = findBestFaAnchor(item.fa, `${item.title} ${item.query} ${item.why}`);
-      if (anchor && spotEl) {
-        const [ax, ay, aw, ah] = anchor.box;
-        const pad = 4;
-        const tx = Math.max(2, ax * faFrac * cssW - pad);
-        const ty = Math.max(2, ay * imgH - pad);
-        const tw = Math.max(36, aw * faFrac * cssW + pad * 2);
-        const th = Math.max(16, ah * imgH + pad * 2);
-        const ring = document.createElement('div');
-        ring.className = 'fa-spot-ring';
-        ring.style.left = `${tx.toFixed(1)}px`;
-        ring.style.top = `${ty.toFixed(1)}px`;
-        ring.style.width = `${tw.toFixed(1)}px`;
-        ring.style.height = `${th.toFixed(1)}px`;
-        spotEl.appendChild(ring);
-        if (stageEl) {
-          stageEl.scrollLeft = 0;
-          stageEl.scrollTop = Math.max(0, Math.round(ty - stageEl.clientHeight * 0.24));
-        }
-        faPeekSpotTimer = setTimeout(() => {
-          ring.classList.add('fading');
-          setTimeout(() => { if (spotEl) spotEl.innerHTML = ''; }, 460);
-        }, 3800);
-      } else if (stageEl) {
-        stageEl.scrollLeft = 0;
-        stageEl.scrollTop = 0;
-      }
-    }
-    (function initPeekDrag() {
-      const hdr = document.getElementById('fplHdr');
-      const box = document.getElementById('faPeekLens');
-      if (!hdr || !box) return;
-      hdr.addEventListener('pointerdown', ev => {
-        if (ev.target && ev.target.closest('button')) return;
-        ev.preventDefault();
-        const shell = box.parentElement;
-        if (!shell) return;
-        const sr = shell.getBoundingClientRect();
-        const br = box.getBoundingClientRect();
-        const ox = ev.clientX - br.left, oy = ev.clientY - br.top;
-        box.style.right = 'auto'; box.style.bottom = 'auto';
-        box.style.left = `${Math.max(4, br.left - sr.left)}px`;
-        box.style.top = `${Math.max(4, br.top - sr.top)}px`;
-        function onM(mev) {
-          const nl = Math.max(4, Math.min(sr.width - box.offsetWidth - 4, mev.clientX - sr.left - ox));
-          const nt = Math.max(4, Math.min(sr.height - box.offsetHeight - 4, mev.clientY - sr.top - oy));
-          box.style.left = `${nl}px`;
-          box.style.top = `${nt}px`;
-        }
-        function onU() {
-          window.removeEventListener('pointermove', onM);
-          window.removeEventListener('pointerup', onU);
-          window.removeEventListener('pointercancel', onU);
-        }
-        window.addEventListener('pointermove', onM);
-        window.addEventListener('pointerup', onU);
-        window.addEventListener('pointercancel', onU);
+    function applyReaderZoomPresetSilent(z, mult) {
+      readerZoom = z;
+      if (typeof mult === 'number') readerMult = mult;
+      ['zFull','zFa','zBnb','zUw','zSci'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', id === ({full:'zFull',fa:'zFa',bnb:'zBnb',uw:'zUw',sci:'zSci'})[z]);
       });
-    })();
+    }
+    function startBridgeSession(idx, customItem) {
+      toggleReaderRelated(false);
+      let queue = faBridgeQueue.slice();
+      let startIdx = Number(idx) || 0;
+      if (customItem) {
+        const ex = queue.findIndex(x => x.fa === customItem.fa);
+        if (ex >= 0) startIdx = ex;
+        else { queue = [customItem, ...queue]; startIdx = 0; }
+      }
+      if (!queue.length) return;
+
+      // Freeze exact main study spot (page, video bar, zoom, scroll position) ONCE when entering isolated mode!
+      if (!faBridgeSession) {
+        const stage = document.getElementById('readerStage');
+        faBridgeSession = {
+          anchorFa: readerFaPage,
+          anchorLabel: getAnchorTopicLabel(readerFaPage),
+          anchorVidKey: readerActiveVidKey,
+          anchorChips: readerChips.slice(),
+          anchorZoom: readerZoom,
+          anchorMult: readerMult,
+          anchorScrollTop: stage ? stage.scrollTop : 0,
+          anchorScrollLeft: stage ? stage.scrollLeft : 0,
+          queue,
+          idx: startIdx,
+          seen: new Set(),
+          hintHidden: false
+        };
+      } else {
+        faBridgeSession.queue = queue;
+        faBridgeSession.idx = startIdx;
+        faBridgeSession.hintHidden = false;
+      }
+      openCurrentBridgeSessionStep();
+    }
+    function stepBridgeSession(delta) {
+      if (!faBridgeSession || !faBridgeSession.queue.length) return;
+      faBridgeSession.idx = (faBridgeSession.idx + delta + faBridgeSession.queue.length) % faBridgeSession.queue.length;
+      faBridgeSession.hintHidden = false;
+      openCurrentBridgeSessionStep();
+    }
+    function openCurrentBridgeSessionStep() {
+      if (!faBridgeSession) return;
+      const item = faBridgeSession.queue[faBridgeSession.idx];
+      if (!item) return;
+      faBridgeSession.seen.add(item.fa);
+      // Smart auto-zoom for maximum readability: unannotated pages zoom cleanly to FA (Col 1); annotated pages use Full on Laptop/11" Tablet!
+      const isAnn = ANNOTATED_PAGES.has(item.fa);
+      if (!isAnn) {
+        applyReaderZoomPresetSilent('fa', 1.0);
+      } else if (window.innerWidth >= 760) {
+        applyReaderZoomPresetSilent('full', 1.0);
+      } else {
+        applyReaderZoomPresetSilent('fa', 1.0);
+      }
+      queueFaSpotlight(item.fa, item.title, item.why, item.query);
+      openFaPage(item.fa, [item.fa], undefined, true);
+    }
+    function exitBridgeSession(restoreAnchor) {
+      const sess = faBridgeSession;
+      faBridgeSession = null;
+      const hs = document.getElementById('bridgeHintStrip');
+      if (hs) { hs.classList.remove('show'); hs.innerHTML = ''; }
+      const chipBar = document.getElementById('readerChips');
+      if (chipBar) chipBar.classList.remove('bridge-mode');
+      if (restoreAnchor && sess) {
+        applyReaderZoomPresetSilent(sess.anchorZoom, sess.anchorMult);
+        window.__pendingRestoreScroll = { top: sess.anchorScrollTop, left: sess.anchorScrollLeft };
+        openFaPage(sess.anchorFa, sess.anchorChips, sess.anchorVidKey);
+      }
+    }
+    function renderBridgeSessionBar() {
+      const chipBar = document.getElementById('readerChips');
+      const hintStrip = document.getElementById('bridgeHintStrip');
+      if (!chipBar || !faBridgeSession) return;
+      const sess = faBridgeSession;
+      const curItem = sess.queue[sess.idx];
+
+      chipBar.classList.add('show', 'bridge-mode');
+      chipBar.innerHTML = '';
+
+      // 1-tap unmissable return button to exact main topic spot
+      const backBtn = document.createElement('button');
+      backBtn.className = 'bridge-back-btn';
+      backBtn.textContent = `↩ Back to ${sess.anchorLabel}`;
+      backBtn.title = `Return straight to your saved study spot on FA p.${sess.anchorFa} (restores exact scroll & zoom!)`;
+      backBtn.onclick = () => exitBridgeSession(true);
+      chipBar.appendChild(backBtn);
+
+      if (sess.queue.length > 1) {
+        const prevB = document.createElement('button');
+        prevB.className = 'z-btn';
+        prevB.style.cssText = 'padding:2px 7px; min-height:25px; font-size:0.72rem; flex-shrink:0;';
+        prevB.textContent = '◀';
+        prevB.title = 'Previous related bridge page';
+        prevB.onclick = () => stepBridgeSession(-1);
+        chipBar.appendChild(prevB);
+      }
+
+      sess.queue.forEach((qItem, qi) => {
+        const seen = sess.seen.has(qItem.fa);
+        const b = document.createElement('button');
+        b.className = 'bridge-tab' + (qi === sess.idx ? ' active' : '') + (seen ? ' seen' : '');
+        b.textContent = `${seen && qi !== sess.idx ? '✓ ' : ''}${qItem.shortTab}`;
+        b.title = `${qItem.title}${qItem.why ? ' — ' + qItem.why : ''}`;
+        b.onclick = () => { sess.idx = qi; sess.hintHidden = false; openCurrentBridgeSessionStep(); };
+        chipBar.appendChild(b);
+      });
+
+      if (sess.queue.length > 1) {
+        const nextB = document.createElement('button');
+        nextB.className = 'z-btn';
+        nextB.style.cssText = 'padding:2px 7px; min-height:25px; font-size:0.72rem; flex-shrink:0;';
+        nextB.textContent = '▶';
+        nextB.title = 'Next related bridge page';
+        nextB.onclick = () => stepBridgeSession(1);
+        chipBar.appendChild(nextB);
+      }
+
+      // Slim 1-line high-contrast clinical hint banner (easy to read, minimal height, dismissible!)
+      if (hintStrip) {
+        if (curItem && !sess.hintHidden) {
+          hintStrip.classList.add('show');
+          hintStrip.innerHTML = `<div style="min-width:0;"><strong>📍 ${escHtml(curItem.title)} (${escHtml(curItem.chShort)} p.${curItem.fa})</strong>${curItem.why ? ` — ${escHtml(curItem.why)}` : ''}</div>`;
+          const xBtn = document.createElement('button');
+          xBtn.className = 'ghost small';
+          xBtn.style.cssText = 'padding:1px 6px; min-height:22px; font-size:0.72rem; flex-shrink:0;';
+          xBtn.textContent = '✕';
+          xBtn.title = 'Hide hint bar';
+          xBtn.onclick = () => { sess.hintHidden = true; hintStrip.classList.remove('show'); };
+          hintStrip.appendChild(xBtn);
+        } else {
+          hintStrip.classList.remove('show');
+        }
+      }
+    }
 
     function renderReaderRelatedBox(relData) {
       const box = document.getElementById('readerRelatedBox');
       if (!box) return;
       faBridgeQueue = [];
-      faBridgeSeen = new Set();
       if (!relData || relData.count === 0) {
         readerRelatedOpen = false;
         box.classList.remove('show');
@@ -3590,7 +3509,7 @@
       box.innerHTML = '';
       const hdr = document.createElement('div');
       hdr.className = 'rrb-head';
-      hdr.innerHTML = `<span>🧠 Clinical Bridges for p.${readerFaPage} · Tap any to Quick-Peek in place</span>`;
+      hdr.innerHTML = `<span>🧠 Clinical Bridges for p.${readerFaPage} · Opens in isolated full view</span>`;
       const clsBtn = document.createElement('button');
       clsBtn.className = 'ghost small';
       clsBtn.style.cssText = 'padding:1px 7px; min-height:22px; font-size:0.74rem;';
@@ -3621,9 +3540,9 @@
           });
           const b = document.createElement('button');
           b.className = 'chip-pg-btn cross';
-          b.innerHTML = `<span>👁 ${escHtml(ep.chShort)} p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
-          b.title = `Quick-Peek FA p.${ep.fa} without leaving p.${readerFaPage}`;
-          b.onclick = () => openBridgePeek(qIdx);
+          b.innerHTML = `<span>🔀 ${escHtml(ep.chShort)} p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
+          b.title = `Open FA p.${ep.fa} in isolated bridge tour (1-tap return to p.${readerFaPage})`;
+          b.onclick = () => startBridgeSession(qIdx);
           pills.appendChild(b);
         });
         row.appendChild(pills);
@@ -3653,9 +3572,9 @@
           });
           const b = document.createElement('button');
           b.className = 'chip-pg-btn' + (ep.isCross ? ' cross' : '');
-          b.innerHTML = `<span>👁 p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
-          b.title = `Quick-Peek FA p.${ep.fa} without leaving p.${readerFaPage}`;
-          b.onclick = () => openBridgePeek(qIdx);
+          b.innerHTML = `<span>⭐ p.${ep.fa}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
+          b.title = `Open FA p.${ep.fa} in isolated bridge tour (1-tap return to p.${readerFaPage})`;
+          b.onclick = () => startBridgeSession(qIdx);
           pills.appendChild(b);
         });
         row.appendChild(pills);
@@ -3686,9 +3605,9 @@
           const b = document.createElement('button');
           b.className = 'chip-pg-btn';
           b.style.padding = '3px 8px';
-          b.textContent = `👁 ${it.chShort} p.${it.fa}`;
-          b.title = `Quick-Peek ${it.concept} on FA p.${it.fa} without leaving p.${readerFaPage}`;
-          b.onclick = () => openBridgePeek(qIdx);
+          b.textContent = `→ ${it.chShort} p.${it.fa}`;
+          b.title = `Open ${it.concept} on FA p.${it.fa} in isolated bridge tour (1-tap return to p.${readerFaPage})`;
+          b.onclick = () => startBridgeSession(qIdx);
           li.appendChild(b);
           list.appendChild(li);
         });
@@ -3701,6 +3620,13 @@
     function renderReaderChips() {
       const chipBar = document.getElementById('readerChips');
       if (!chipBar) return;
+      if (faBridgeSession) {
+        renderBridgeSessionBar();
+        return;
+      }
+      chipBar.classList.remove('bridge-mode');
+      const hs = document.getElementById('bridgeHintStrip');
+      if (hs) hs.classList.remove('show');
       const vidsForPg = BNB_VIDEOS_BY_PAGE[readerFaPage] || [];
       let activeVid = (readerActiveVidKey && BNB_VIDEO_BY_KEY[readerActiveVidKey] && BNB_VIDEO_BY_KEY[readerActiveVidKey].pages.some(x => x.fa === readerFaPage))
         ? BNB_VIDEO_BY_KEY[readerActiveVidKey] : (vidsForPg[0] || null);
@@ -3975,16 +3901,16 @@
       if (!chHits) box.innerHTML = `<div class="small muted" style="padding:14px; text-align:center;">No FA pages match "${escHtml(q)}".</div>`;
     }
 
-    async function openFaPage(faPage, chips, preferredVidKey) {
+    async function openFaPage(faPage, chips, preferredVidKey, insideBridgeSession) {
       if (typeof commitActiveFaNote === 'function') commitActiveFaNote(true);
       if (typeof clearFaSpotlight === 'function') clearFaSpotlight();
-      if (typeof closeBridgePeek === 'function') closeBridgePeek();
+      if (!insideBridgeSession && typeof exitBridgeSession === 'function' && faBridgeSession) exitBridgeSession(false);
       readerRelatedOpen = false;
       readerFaPage = Math.max(1, Math.min(847, Number(faPage) || 330));
       readerChips = (chips && chips.length) ? chips : [readerFaPage];
       if (preferredVidKey !== undefined) readerActiveVidKey = preferredVidKey;
       // Default to 'full' on wide Tablet/PC screens (>= 760px) so all 3 columns show side-by-side!
-      if (window.innerWidth >= 760 && readerZoom === 'fa' && !window.__userPickedZoom) {
+      if (window.innerWidth >= 760 && readerZoom === 'fa' && !window.__userPickedZoom && !insideBridgeSession && !window.__pendingRestoreScroll) {
         readerZoom = 'full';
         ['zFull','zFa','zBnb','zUw','zSci'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle('active', id === 'zFull'); });
       }
@@ -6662,10 +6588,10 @@
 
     function teleportToFaPage(targetPage, fromPage, hintTitle, hintWhy) {
       const inReader = !!document.getElementById('tab-reader')?.classList.contains('active');
-      if (inReader && typeof openBridgePeek === 'function' && fromPage === readerFaPage) {
+      if (inReader && typeof startBridgeSession === 'function' && fromPage === readerFaPage) {
         const meta = (typeof ATLAS_PAGE_META !== 'undefined' && ATLAS_PAGE_META[targetPage]) || null;
         const lbl = hintTitle || (meta ? meta.titles[0] : `FA p.${targetPage}`);
-        openBridgePeek(-1, {
+        startBridgeSession(-1, {
           fa: targetPage, chShort: shortChLabel(targetPage),
           shortTab: `${shortChLabel(targetPage)} p.${targetPage}`,
           title: lbl, why: hintWhy || `Linked from FA p.${fromPage}`,
