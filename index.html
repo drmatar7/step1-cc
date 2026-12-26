@@ -649,6 +649,52 @@
       box-shadow: 0 0 0 2px rgba(255,255,255,0.85); cursor: move; pointer-events: auto; touch-action: none;
     }
 
+    /* AUTO-HIDING ANIMATED SPOTLIGHT POINTER FOR RELATED & TELEPORT JUMPS */
+    .fa-spot-layer { position: absolute; inset: 0; z-index: 16; pointer-events: none; overflow: visible; }
+    @keyframes faSpotPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(15, 110, 110, 0.65), 0 0 12px rgba(217, 119, 6, 0.45); transform: scale(0.96); }
+      50%  { box-shadow: 0 0 0 9px rgba(15, 110, 110, 0), 0 0 18px rgba(217, 119, 6, 0.55); transform: scale(1.03); }
+      100% { box-shadow: 0 0 0 0 rgba(15, 110, 110, 0), 0 0 10px rgba(217, 119, 6, 0.35); transform: scale(1); }
+    }
+    @keyframes faSpotPop {
+      0%   { opacity: 0; transform: translateY(10px) scale(0.92); }
+      65%  { opacity: 1; transform: translateY(-3px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes faSpotArrowBob {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-4px); }
+    }
+    .fa-spot-ring {
+      position: absolute; border-radius: 6px;
+      border: 2.5px solid #0f6e6e; background: rgba(250, 204, 21, 0.28);
+      animation: faSpotPulse 1.15s ease-out 3;
+      transition: opacity 0.45s ease;
+    }
+    .fa-spot-callout {
+      position: absolute; pointer-events: auto; cursor: pointer;
+      max-width: 270px; padding: 7px 11px; border-radius: 10px;
+      background: #133c42; color: #f6f3eb; border: 1.5px solid #34a09a;
+      box-shadow: 0 10px 26px rgba(10, 20, 24, 0.36);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      animation: faSpotPop 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .fa-spot-callout.fading, .fa-spot-ring.fading { opacity: 0 !important; pointer-events: none; }
+    .fa-spot-arrow {
+      position: absolute; top: -11px; left: 16px;
+      width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+      border-bottom: 10px solid #133c42; filter: drop-shadow(0 -1.5px 0 #34a09a);
+      animation: faSpotArrowBob 0.75s ease-in-out 4;
+    }
+    .fa-spot-ttl { font-size: 0.76rem; font-weight: 800; color: #fde68a; line-height: 1.25; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fa-spot-why { font-size: 0.71rem; font-weight: 500; color: #eef2f0; line-height: 1.35; margin-top: 2px; }
+    .flc-card.fa-card-spot {
+      box-shadow: 0 0 0 3px #0f6e6e, 0 0 0 7px rgba(15, 110, 110, 0.22) !important;
+      animation: faSpotPulse 1.15s ease-out 3;
+      z-index: 4;
+    }
+
     /* FA PAGE LIVE EDITABLE MARGIN COLUMNS — EXACT 1:1 MASTER PDF VISUAL PARITY */
     .fa-live-cols {
       display: none; position: absolute; top: 0; left: 47.366%; width: 1236.9px; z-index: 11;
@@ -1370,6 +1416,7 @@
               <div id="faLiveCols" class="fa-live-cols"></div>
               <canvas id="faEditCanvas" class="fa-edit-canvas"></canvas>
               <div id="faTextLayer" class="fa-text-layer"></div>
+              <div id="faSpotLayer" class="fa-spot-layer"></div>
               <div id="faVeil" class="fa-veil" onclick="peekFaVeil(event)">
                 <div><div style="font-size:0.9rem;">👁 Active-Recall Veil</div><div style="font-size:0.7rem; opacity:0.85; margin-top:3px;">Tap to PEEK · Tap again to cover</div></div>
               </div>
@@ -2841,6 +2888,7 @@
       positionFaVeil();
       stage.scrollTop = 0;
       stage.scrollLeft = Math.round(cssW * scrollFracX);
+      if (typeof runPendingFaSpotlight === 'function') runPendingFaSpotlight();
     }
 
     async function renderPdfFallbackPage(faPage) {
@@ -2888,11 +2936,160 @@
       await page.render({ canvasContext: canvas.getContext('2d', { alpha:false }), viewport: vp }).promise;
       positionFaVeil();
       stage.scrollTop = 0; stage.scrollLeft = Math.round(cssW * scrollFracX);
+      if (typeof runPendingFaSpotlight === 'function') runPendingFaSpotlight();
       return true;
     }
 
     // --- SMART PDF-STYLE BOOKMARKS SIDEBAR & VIDEO PAGE TRAIL INSIDE FA BOOK ---
     let readerBmOpen = false, readerBmTab = 'notes', readerActiveVidKey = null, readerRelatedOpen = false;
+    let faPendingSpotlight = null, faSpotTimer = null, faSpotFadeTimer = null;
+    function clearFaSpotlight() {
+      if (faSpotTimer) { clearTimeout(faSpotTimer); faSpotTimer = null; }
+      if (faSpotFadeTimer) { clearTimeout(faSpotFadeTimer); faSpotFadeTimer = null; }
+      const sl = document.getElementById('faSpotLayer');
+      if (sl) sl.innerHTML = '';
+      document.querySelectorAll('#faLiveCols .flc-card.fa-card-spot').forEach(el => el.classList.remove('fa-card-spot'));
+    }
+    function queueFaSpotlight(faPage, title, why, query) {
+      faPendingSpotlight = { fa: Number(faPage), title: String(title || '').trim(), why: String(why || '').trim(), query: String(query || title || '').trim() };
+    }
+    function findBestFaAnchor(faPage, queryStr) {
+      const anchors = (atlasNotes.faAnchors && atlasNotes.faAnchors[String(faPage)]) || null;
+      if (!anchors) return null;
+      const qLower = String(queryStr || '').toLowerCase().replace(/[^a-z0-9\s\-]/g, ' ');
+      const words = qLower.split(/\s+/).filter(w => w.length >= 3);
+      let best = null, bestScore = 0;
+      Object.entries(anchors).forEach(([k, box]) => {
+        if (!Array.isArray(box) || box.length < 4) return;
+        let score = 0;
+        if (qLower.includes(k)) score += 30 + k.length * 2;
+        else {
+          for (const w of words) {
+            if (k === w) score += 22 + w.length;
+            else if (k.includes(w) && w.length >= 4) score += 12 + w.length;
+            else if (w.includes(k) && k.length >= 4) score += 10 + k.length;
+          }
+        }
+        if (score > bestScore) { bestScore = score; best = { key: k, box }; }
+      });
+      return bestScore >= 12 ? best : null;
+    }
+    function findBestLiveColCard(queryStr) {
+      const cards = [...document.querySelectorAll('#faLiveCols .flc-card')];
+      if (!cards.length) return null;
+      const qLower = String(queryStr || '').toLowerCase().replace(/[^a-z0-9\s\-]/g, ' ');
+      const words = qLower.split(/\s+/).filter(w => w.length >= 4);
+      let bestEl = null, bestScore = 0;
+      cards.forEach(c => {
+        const ttl = (c.querySelector('.pdf-ttl, .sci-c-ttl')?.textContent || '').toLowerCase();
+        const body = (c.textContent || '').toLowerCase();
+        let score = 0;
+        for (const w of words) {
+          if (ttl.includes(w)) score += 18 + w.length;
+          else if (body.includes(w)) score += 5;
+        }
+        if (score > bestScore) { bestScore = score; bestEl = c; }
+      });
+      return bestScore >= 14 ? bestEl : null;
+    }
+    function runPendingFaSpotlight() {
+      if (!faPendingSpotlight || faPendingSpotlight.fa !== readerFaPage) return;
+      const info = faPendingSpotlight;
+      faPendingSpotlight = null;
+      clearFaSpotlight();
+      const sl = document.getElementById('faSpotLayer');
+      const activeEl = getActiveReaderMedia();
+      const stage = document.getElementById('readerStage');
+      if (!sl || !activeEl) return;
+
+      const ratio = activeEl.tagName === 'IMG'
+        ? (activeEl.naturalWidth / Math.max(1, activeEl.naturalHeight))
+        : (activeEl.width / Math.max(1, activeEl.height));
+      const isFour = ratio > 1.55;
+      const isThree = ratio > 1.15;
+      const faColFrac = isFour ? 0.47366 : (isThree ? 0.586 : 1.0);
+      const imgW = activeEl.offsetWidth || parseInt(activeEl.style.width, 10) || 800;
+      const imgH = activeEl.offsetHeight || Math.max(1, Math.round(imgW / Math.max(0.5, ratio)));
+
+      const anchor = findBestFaAnchor(readerFaPage, `${info.title} ${info.query} ${info.why}`);
+      const cardEl = findBestLiveColCard(`${info.title} ${info.query}`);
+      if (cardEl) cardEl.classList.add('fa-card-spot');
+
+      let targetX = null, targetY = null, targetW = 90, targetH = 22;
+      if (anchor) {
+        const [ax, ay, aw, ah] = anchor.box;
+        const pad = 4;
+        targetX = Math.max(2, ax * faColFrac * imgW - pad);
+        targetY = Math.max(2, ay * imgH - pad);
+        targetW = Math.max(36, aw * faColFrac * imgW + pad * 2);
+        targetH = Math.max(16, ah * imgH + pad * 2);
+
+        const ring = document.createElement('div');
+        ring.className = 'fa-spot-ring';
+        ring.style.left = `${targetX.toFixed(1)}px`;
+        ring.style.top = `${targetY.toFixed(1)}px`;
+        ring.style.width = `${targetW.toFixed(1)}px`;
+        ring.style.height = `${targetH.toFixed(1)}px`;
+        sl.appendChild(ring);
+      } else if (cardEl) {
+        const sr = document.getElementById('readerWrap').getBoundingClientRect();
+        const cr = cardEl.getBoundingClientRect();
+        targetX = Math.max(4, cr.left - sr.left);
+        targetY = Math.max(4, cr.top - sr.top);
+        targetW = Math.max(80, cr.width);
+        targetH = Math.max(28, cr.height);
+      }
+
+      const callout = document.createElement('div');
+      callout.className = 'fa-spot-callout';
+      const arrow = document.createElement('div');
+      arrow.className = 'fa-spot-arrow';
+      callout.appendChild(arrow);
+      const lbl = info.title || `FA p.${readerFaPage}`;
+      callout.insertAdjacentHTML('beforeend',
+        `<div class="fa-spot-ttl"><span>📍 ${escHtml(lbl)}</span><span style="opacity:0.7; font-size:0.68rem;">✕</span></div>`
+        + (info.why ? `<div class="fa-spot-why">${escHtml(info.why)}</div>` : '')
+      );
+
+      let cx = 24, cy = 44;
+      if (targetX !== null && targetY !== null) {
+        cx = Math.max(8, Math.min(Math.max(8, imgW - 278), targetX - 8));
+        cy = targetY + targetH + 13;
+        const arrLeft = Math.max(12, Math.min(240, (targetX + Math.min(targetW * 0.4, 55)) - cx));
+        arrow.style.left = `${arrLeft.toFixed(1)}px`;
+      } else {
+        arrow.style.display = 'none';
+      }
+      callout.style.left = `${cx.toFixed(1)}px`;
+      callout.style.top = `${cy.toFixed(1)}px`;
+      sl.appendChild(callout);
+
+      // Smoothly bring target into view if outside current scroll viewport
+      if (stage && targetY !== null) {
+        const wantTop = Math.max(0, targetY - Math.round(stage.clientHeight * 0.22));
+        if (Math.abs(stage.scrollTop - wantTop) > 40) {
+          try { stage.scrollTo({ top: wantTop, behavior: 'smooth' }); } catch (e) { stage.scrollTop = wantTop; }
+        }
+        if (targetX !== null && (targetX < stage.scrollLeft || targetX > stage.scrollLeft + stage.clientWidth - 120)) {
+          const wantLeft = Math.max(0, targetX - 48);
+          try { stage.scrollTo({ left: wantLeft, top: wantTop, behavior: 'smooth' }); } catch (e) { stage.scrollLeft = wantLeft; }
+        }
+      }
+
+      const startFadeOut = () => {
+        sl.querySelectorAll('.fa-spot-callout, .fa-spot-ring').forEach(el => el.classList.add('fading'));
+        document.querySelectorAll('#faLiveCols .flc-card.fa-card-spot').forEach(el => el.classList.remove('fa-card-spot'));
+        faSpotFadeTimer = setTimeout(clearFaSpotlight, 460);
+      };
+      const scheduleHide = (ms) => {
+        if (faSpotTimer) clearTimeout(faSpotTimer);
+        faSpotTimer = setTimeout(startFadeOut, ms);
+      };
+      callout.onclick = ev => { ev.stopPropagation(); startFadeOut(); };
+      callout.onmouseenter = () => { if (faSpotTimer) { clearTimeout(faSpotTimer); faSpotTimer = null; } };
+      callout.onmouseleave = () => scheduleHide(1600);
+      scheduleHide(4600);
+    }
     let readerBmOpenSys = new Set(), readerBmOpenTop = new Set(), readerBmOpenVid = new Set(), readerBmOpenCh = new Set(), readerBmOpenSub = new Set();
     let BNB_VIDEOS_BY_PAGE = {}, BNB_VIDEO_BY_KEY = {};
     function findBnbVidKeyByTitle(title) {
@@ -3109,6 +3306,7 @@
             window.__teleportFromPage = readerFaPage;
             window.__teleportFromVidKey = readerActiveVidKey;
             readerRelatedOpen = false;
+            queueFaSpotlight(ep.fa, shortPageCue(ep.s) || `${ep.chShort} p.${ep.fa}`, ep.s || cb.why, `${ep.s} ${cb.vid.title}`);
             openFaPage(ep.fa, cb.vid.pages.map(x => x.fa), cb.vid.key);
           };
           pills.appendChild(b);
@@ -3139,6 +3337,7 @@
             window.__teleportFromPage = readerFaPage;
             window.__teleportFromVidKey = readerActiveVidKey;
             readerRelatedOpen = false;
+            queueFaSpotlight(ep.fa, shortPageCue(ep.s) || item.vid.title, ep.s || item.sharedCue, `${ep.s} ${item.vid.title}`);
             openFaPage(ep.fa, item.vid.pages.map(x => x.fa), item.vid.key);
           };
           pills.appendChild(b);
@@ -3168,6 +3367,7 @@
             window.__teleportFromPage = readerFaPage;
             window.__teleportFromVidKey = readerActiveVidKey;
             readerRelatedOpen = false;
+            queueFaSpotlight(it.fa, it.concept, it.mech || cl.title, `${it.concept} ${it.mech}`);
             openFaPage(it.fa, [it.fa]);
           };
           li.appendChild(b);
@@ -3242,7 +3442,10 @@
           const prefix = ep.isCross ? `🔀 ${ep.chShort} p.${ep.fa}` : `⭐ p.${ep.fa}`;
           b.innerHTML = `<span>${escHtml(prefix)}</span>${cue ? `<span class="chip-pg-cue">· ${escHtml(cue)}</span>` : ''}`;
           b.title = ep.s ? `FA p.${ep.fa} — ${ep.s}` : `FA p.${ep.fa}`;
-          b.onclick = () => openFaPage(ep.fa, trailPages, activeVid.key);
+          b.onclick = () => {
+            if (ep.fa !== readerFaPage) queueFaSpotlight(ep.fa, shortPageCue(ep.s) || activeVid.title, ep.s, `${ep.s} ${activeVid.title}`);
+            openFaPage(ep.fa, trailPages, activeVid.key);
+          };
           chipBar.appendChild(b);
         });
 
@@ -3350,7 +3553,10 @@
                   row.className = 'fabm-pg-row' + (ep.fa === readerFaPage ? ' active' : '');
                   row.innerHTML = `<span class="fabm-pg-pill">p.${ep.fa}</span>
                     <span class="fabm-pg-txt">${ep.isCross ? `<span class="fabm-cross-tag">🔀 ${escHtml(ep.chShort)}</span>` : ''}${escHtml(ep.s || ('FA p.' + ep.fa))}</span>`;
-                  row.onclick = () => jumpFromBm(ep.fa, trailPages, vKey);
+                  row.onclick = () => {
+                    queueFaSpotlight(ep.fa, shortPageCue(ep.s) || v.t, ep.s, `${ep.s} ${v.t}`);
+                    jumpFromBm(ep.fa, trailPages, vKey);
+                  };
                   vFrag.appendChild(row);
                 });
               }
@@ -3452,6 +3658,7 @@
 
     async function openFaPage(faPage, chips, preferredVidKey) {
       if (typeof commitActiveFaNote === 'function') commitActiveFaNote(true);
+      if (typeof clearFaSpotlight === 'function') clearFaSpotlight();
       readerRelatedOpen = false;
       readerFaPage = Math.max(1, Math.min(847, Number(faPage) || 330));
       readerChips = (chips && chips.length) ? chips : [readerFaPage];
@@ -6133,8 +6340,16 @@
       </div>`;
     }
 
-    function teleportToFaPage(targetPage, fromPage) {
-      if (fromPage && fromPage !== targetPage) window.__teleportFromPage = fromPage;
+    function teleportToFaPage(targetPage, fromPage, hintTitle, hintWhy) {
+      if (fromPage && fromPage !== targetPage) {
+        window.__teleportFromPage = fromPage;
+        window.__teleportFromVidKey = readerActiveVidKey;
+      }
+      if (typeof queueFaSpotlight === 'function') {
+        const meta = (typeof ATLAS_PAGE_META !== 'undefined' && ATLAS_PAGE_META[targetPage]) || null;
+        const lbl = hintTitle || (meta ? meta.titles[0] : `FA p.${targetPage}`);
+        queueFaSpotlight(targetPage, lbl, hintWhy || `Linked from FA p.${fromPage || ''}`, `${lbl} ${hintWhy || ''}`);
+      }
       closeSpineModal();
       openAtlasPage(targetPage, [targetPage], `Teleport → FA p.${targetPage}`);
     }
@@ -6174,6 +6389,7 @@
         sciCount: Number(data.sciCount || 0),
         bnbTree: Array.isArray(data.bnbTree) ? data.bnbTree : [],
         videoSpines: (data.videoSpines && typeof data.videoSpines === 'object') ? data.videoSpines : {},
+        faAnchors: (data.faAnchors && typeof data.faAnchors === 'object') ? data.faAnchors : {},
         pages: (data.pages && typeof data.pages === 'object') ? data.pages : {}
       };
       atlasNotes.bnbPages.forEach(p => ANNOTATED_PAGES.add(Number(p)));
