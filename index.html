@@ -4555,20 +4555,31 @@
       const offY = (elOffY / cvsH) * cvs.height;
       const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
       const allStrokes = faDrawActive ? [...ed.strokes, faDrawActive] : ed.strokes;
+      const HL_PASTEL = {
+        '#facc15': { col: '#fde047', a: 0.38 },
+        '#4ade80': { col: '#86efac', a: 0.34 },
+        '#f472b6': { col: '#f9a8d4', a: 0.32 },
+        '#dc2626': { col: '#fca5a5', a: 0.32 },
+        '#0f6e6e': { col: '#5eead4', a: 0.30 },
+        '#1d4ed8': { col: '#93c5fd', a: 0.32 }
+      };
       allStrokes.forEach(s => {
         if (!s.pts || !s.pts.length) return;
         ctx.save();
-        ctx.lineCap = s.kind === 'hl' ? 'butt' : 'round';
+        const isHl = (s.kind === 'hl');
+        const rawCol = String(s.col || '#facc15').toLowerCase();
+        const hlSpec = isHl ? (HL_PASTEL[rawCol] || { col: rawCol, a: 0.30 }) : null;
+        ctx.lineCap = isHl ? 'butt' : 'round';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = s.col || '#facc15';
-        ctx.globalAlpha = s.kind === 'hl' ? 0.36 : 0.92;
-        ctx.lineWidth = s.kind === 'hl' ? Math.max(2, 0.0072 * refH) : Math.max(1.2, 0.0018 * refH);
+        ctx.strokeStyle = isHl ? hlSpec.col : (s.col || '#facc15');
+        ctx.globalAlpha = isHl ? hlSpec.a : 0.92;
+        ctx.lineWidth = isHl ? Math.max(2, 0.0090 * refH) : Math.max(1.2, 0.0018 * refH);
         ctx.beginPath();
         s.pts.forEach((pt, idx) => {
           const px = offX + pt[0] * refW, py = offY + pt[1] * refH;
           if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
-        if (s.pts.length === 1) ctx.lineTo(offX + s.pts[0][0] * refW + (s.kind === 'hl' ? Math.max(4, 0.008 * refH) : 0.5), offY + s.pts[0][1] * refH);
+        if (s.pts.length === 1) ctx.lineTo(offX + s.pts[0][0] * refW + (isHl ? Math.max(5, 0.010 * refH) : 0.5), offY + s.pts[0][1] * refH);
         ctx.stroke();
         ctx.restore();
       });
@@ -8139,8 +8150,8 @@
         const hadSw = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadSw && !sessionStorage.getItem('sw_reloaded_v92')) {
-            sessionStorage.setItem('sw_reloaded_v92', '1');
+          if (hadSw && !sessionStorage.getItem('sw_reloaded_v93')) {
+            sessionStorage.setItem('sw_reloaded_v93', '1');
             location.reload();
           }
         });
