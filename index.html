@@ -1418,7 +1418,10 @@
       </div>
 
       <div id="anchorBox" class="card" style="display:none; margin-top:8px;">
-        <div class="small muted" style="font-weight:700; margin-bottom:5px;">Today's Visual Anchors (Max 3 Arrows)</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+          <div class="small muted" style="font-weight:700;">Today's Visual Anchors (Max 3 Arrows)</div>
+          <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.72rem;" onclick="openPencilPadForEl(document.getElementById('dayNote'))">✍️ Pencil</button>
+        </div>
         <textarea id="dayNote" placeholder="Example: 1° Hyperaldo (PAC↑, PRA↓, >20, no edema) vs SAME/Licorice (PAC↓, PRA↓)..."></textarea>
       </div>
     </section>
@@ -5455,8 +5458,8 @@
       setFaEditTool('text');
       const ed = getFaPageEdits();
       if (faActiveNoteIdx === null || !ed.notes[faActiveNoteIdx]) {
-        const defaultCol = (readerZoomMode === 'uw') ? '#1d4ed8' : (readerZoomMode === 'sci' ? '#0f6e6e' : '#dc2626');
-        const defaultX = (readerZoomMode === 'uw') ? 0.67 : (readerZoomMode === 'sci' ? 0.82 : 0.49);
+        const defaultCol = (readerZoom === 'uw') ? '#1d4ed8' : (readerZoom === 'sci' ? '#0f6e6e' : '#dc2626');
+        const defaultX = (readerZoom === 'uw') ? 0.67 : (readerZoom === 'sci' ? 0.82 : 0.49);
         ed.notes.push({ x: defaultX, y: 0.16, txt: '', col: defaultCol, w: 200, fs: 14, st: 'card' });
         faActiveNoteIdx = ed.notes.length - 1;
         saveFaPageEdits();
@@ -8450,7 +8453,14 @@
       const instB = document.getElementById('installBtn');
       if (instB) instB.onclick = async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById('installBar').style.display = 'none'; };
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        navigator.serviceWorker.register('./sw.js').catch(()=>{});
+        const hadSw = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadSw && !sessionStorage.getItem('sw_reloaded_v88')) {
+            sessionStorage.setItem('sw_reloaded_v88', '1');
+            location.reload();
+          }
+        });
         navigator.serviceWorker.addEventListener('message', ev => {
           if (ev.data && ev.data.type === 'SW_APP_UPDATED') {
             showToast('✨ App updated! Reopen or refresh to load latest tools');
