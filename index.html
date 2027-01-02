@@ -630,7 +630,7 @@
     }
     .fa-swatch.active { border-color: var(--text); transform: scale(1.12); }
     .fa-edit-canvas {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12;
+      position: absolute; top: 0; left: 0; z-index: 12;
       pointer-events: none; mix-blend-mode: multiply;
     }
     .fa-edit-canvas.editing { pointer-events: auto; touch-action: none; cursor: crosshair; }
@@ -1439,6 +1439,7 @@
           <button class="fa-swatch" data-col="#1d4ed8" style="background:#1d4ed8;" title="Blue" onclick="setFaEditColor('#1d4ed8', this)"></button>
           <span style="width:1px; height:18px; background:var(--border); margin:0 2px;"></span>
           <button class="z-btn" onclick="undoFaEdit()">↩ Undo</button>
+          <button id="feCalBtn" class="z-btn" onclick="cycleFaTipOffset()" title="Adjust stylus vertical alignment if mark appears below/above nib">🎯</button>
           <button class="z-btn" onclick="clearFaEdits()">🗑️ Clear</button>
           <button class="primary" style="padding:3px 10px; min-height:27px; font-size:0.74rem; margin-left:auto;" onclick="toggleFaEditMode(false)">✓ Done</button>
         </div>
@@ -4350,6 +4351,21 @@
 
     // --- FA PAGE LIVE EDITOR (HIGHLIGHT, PEN, FLEXIBLE INLINE NOTES — 2-WAY SYNCED) ---
     let faEditMode = false, faEditTool = 'hl', faEditColor = '#facc15', faDrawActive = null;
+    let faTipYOff = Number(localStorage.getItem('fa_tip_yoff') || 0) || 0;
+    function updateFaCalBtn() {
+      const b = document.getElementById('feCalBtn');
+      if (!b) return;
+      b.textContent = faTipYOff === 0 ? '🎯' : (faTipYOff < 0 ? `🎯↑${Math.abs(faTipYOff)}` : `🎯↓${faTipYOff}`);
+      b.classList.toggle('active', faTipYOff !== 0);
+    }
+    function cycleFaTipOffset() {
+      const steps = [0, -5, -10, -15, -20, 5];
+      const i = steps.indexOf(faTipYOff);
+      faTipYOff = steps[(i + 1) % steps.length];
+      localStorage.setItem('fa_tip_yoff', String(faTipYOff));
+      updateFaCalBtn();
+      showToast(faTipYOff === 0 ? '🎯 Pen alignment: Default (0px)' : `🎯 Pen shifted ${faTipYOff < 0 ? 'UP ' + Math.abs(faTipYOff) : 'DOWN ' + faTipYOff}px`);
+    }
     let faActiveNoteIdx = null, faPeekNoteIdx = null;
     const FA_LIVE_BASE_W = 2350;
     const FA_NOTE_THEMES = {
@@ -4417,6 +4433,7 @@
         cvs.classList.toggle('eraser', faEditMode && faEditTool === 'erase');
       }
       if (liveWrap) liveWrap.classList.toggle('draw-lock', faEditMode);
+      updateFaCalBtn();
       syncFaTextLayerPassThrough();
       if (faEditMode && faActiveCard) {
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -4526,18 +4543,16 @@
       const ctx = cvs.getContext('2d');
       ctx.clearRect(0, 0, cvs.width, cvs.height);
       const activeEl = getActiveReaderMedia();
-      let refW = cvs.width, refH = (cvs._imgH && cvs._wrapH) ? (cvs.height * (cvs._imgH / Math.max(1, cvs._wrapH))) : cvs.height;
-      let offX = 0, offY = 0;
-      if (activeEl) {
-        const cr = cvs.getBoundingClientRect();
-        const ir = activeEl.getBoundingClientRect();
-        if (cr.width > 1 && cr.height > 1 && ir.width > 1 && ir.height > 1) {
-          refW = cvs.width * (ir.width / cr.width);
-          refH = cvs.height * (ir.height / cr.height);
-          offX = ((ir.left - cr.left) / cr.width) * cvs.width;
-          offY = ((ir.top - cr.top) / cr.height) * cvs.height;
-        }
-      }
+      const cvsW = Math.max(1, cvs.offsetWidth || cvs._imgW || 1);
+      const cvsH = Math.max(1, cvs.offsetHeight || cvs._wrapH || 1);
+      const imgW = activeEl ? Math.max(1, activeEl.offsetWidth || cvs._imgW || cvsW) : cvsW;
+      const imgH = activeEl ? Math.max(1, activeEl.offsetHeight || cvs._imgH || cvsH) : cvsH;
+      const elOffX = activeEl ? (activeEl.offsetLeft || 0) : 0;
+      const elOffY = activeEl ? (activeEl.offsetTop || 0) : 0;
+      const refW = cvs.width * (imgW / cvsW);
+      const refH = cvs.height * (imgH / cvsH);
+      const offX = (elOffX / cvsW) * cvs.width;
+      const offY = (elOffY / cvsH) * cvs.height;
       const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
       const allStrokes = faDrawActive ? [...ed.strokes, faDrawActive] : ed.strokes;
       allStrokes.forEach(s => {
@@ -4970,14 +4985,26 @@
       if (!cvs) return;
       function normPt(ev) {
         const activeEl = getActiveReaderMedia();
-        const cr = cvs.getBoundingClientRect();
-        const ir = activeEl ? activeEl.getBoundingClientRect() : cr;
-        const baseW = Math.max(1, ir.width || cr.width);
-        const baseH = Math.max(1, ir.height || cr.height);
-        const maxY = Math.max(1, cr.height / baseH);
+        const cvsW = Math.max(1, cvs.offsetWidth || cvs._imgW || 1);
+        const cvsH = Math.max(1, cvs.offsetHeight || cvs._wrapH || 1);
+        const imgW = activeEl ? Math.max(1, activeEl.offsetWidth || cvsW) : cvsW;
+        const imgH = activeEl ? Math.max(1, activeEl.offsetHeight || cvsH) : cvsH;
+        const elOffX = activeEl ? (activeEl.offsetLeft || 0) : 0;
+        const elOffY = activeEl ? (activeEl.offsetTop || 0) : 0;
+        let lx, ly;
+        if (ev.target === cvs && typeof ev.offsetX === 'number' && typeof ev.offsetY === 'number') {
+          lx = ev.offsetX;
+          ly = ev.offsetY;
+        } else {
+          const cr = cvs.getBoundingClientRect();
+          lx = ((ev.clientX - cr.left) / Math.max(1, cr.width)) * cvsW;
+          ly = ((ev.clientY - cr.top) / Math.max(1, cr.height)) * cvsH;
+        }
+        ly += faTipYOff;
+        const maxY = Math.max(1, cvsH / imgH);
         return [
-          Math.max(0, Math.min(1, (ev.clientX - ir.left) / baseW)),
-          Math.max(0, Math.min(maxY, (ev.clientY - ir.top) / baseH))
+          Math.max(0, Math.min(1, (lx - elOffX) / imgW)),
+          Math.max(0, Math.min(maxY, (ly - elOffY) / imgH))
         ];
       }
       function eraseNear(pt) {
@@ -8112,8 +8139,8 @@
         const hadSw = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadSw && !sessionStorage.getItem('sw_reloaded_v91')) {
-            sessionStorage.setItem('sw_reloaded_v91', '1');
+          if (hadSw && !sessionStorage.getItem('sw_reloaded_v92')) {
+            sessionStorage.setItem('sw_reloaded_v92', '1');
             location.reload();
           }
         });
