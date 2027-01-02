@@ -1,4 +1,4 @@
-const CACHE_NAME = 'step1-cc-pwa-v87';
+const CACHE_NAME = 'step1-cc-pwa-v88';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,7 +13,14 @@ const APP_SHELL = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async cache => {
+      await cache.addAll(APP_SHELL.filter(u => u !== './index.html' && u !== './'));
+      const freshHtml = await fetch('./index.html', { cache: 'reload' });
+      if (freshHtml && freshHtml.ok) {
+        await cache.put('./index.html', freshHtml.clone());
+        await cache.put('./', freshHtml);
+      }
+    }).then(() => self.skipWaiting())
   );
 });
 
