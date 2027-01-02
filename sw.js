@@ -31,14 +31,30 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML so updates propagate when online, instant cache fallback offline
+  // Instant Cache-First + background Stale-While-Revalidate for HTML (0.1s tablet launch!)
   if (req.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy));
-        return res;
-      }).catch(() => caches.match('./index.html'))
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match('./index.html').then(cached => {
+          const netFetch = fetch('./index.html', { cache: 'no-cache' }).then(async res => {
+            if (res && res.ok) {
+              const oldTag = cached ? (cached.headers.get('etag') || cached.headers.get('last-modified') || '') : '';
+              const newTag = res.headers.get('etag') || res.headers.get('last-modified') || '';
+              await cache.put('./index.html', res.clone());
+              if (cached && oldTag && newTag && oldTag !== newTag) {
+                const clients = await self.clients.matchAll({ type: 'window' });
+                clients.forEach(c => c.postMessage({ type: 'SW_APP_UPDATED' }));
+              }
+            }
+            return res;
+          }).catch(() => cached);
+          if (cached) {
+            event.waitUntil(netFetch);
+            return cached;
+          }
+          return netFetch;
+        })
+      )
     );
     return;
   }
