@@ -821,33 +821,6 @@
       background: #fff; color: #1c1b18; border: 1px solid #cbd5e1; border-radius: 5px; padding: 6px 8px; resize: vertical;
     }
 
-    /* TABLET PENCIL HANDWRITING-TO-TEXT PAD */
-    .pencil-box { max-width: 660px; width: 96vw; }
-    .pencil-pad-wrap {
-      position: relative; border: 2px solid var(--primary); border-radius: 10px;
-      background: #faf9f6; overflow: hidden; box-shadow: inset 0 1px 4px rgba(0,0,0,0.06);
-    }
-    .pencil-pad-cvs {
-      display: block; width: 100%; height: 270px; cursor: crosshair;
-      touch-action: none; user-select: none; -webkit-user-select: none;
-    }
-    .pencil-pad-hint {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      pointer-events: none; color: #94a3b8; font-size: 0.86rem; font-weight: 600; text-align: center; padding: 16px;
-    }
-    .pencil-pad-bar {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px;
-    }
-    .pencil-key-row {
-      display: none; align-items: center; gap: 6px; margin-bottom: 8px; padding: 7px 9px;
-      border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.74rem;
-    }
-    .pencil-key-row.open { display: flex; flex-wrap: wrap; }
-    .pencil-key-row input {
-      flex: 1; min-width: 170px; font-size: 0.74rem; padding: 4px 8px;
-      border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    }
-
     /* SCROLL-KILLER EXCLUSION MCQ DRILL MODAL */
     .drill-box { max-width: 560px; }
     .drill-scopes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
@@ -1418,10 +1391,7 @@
       </div>
 
       <div id="anchorBox" class="card" style="display:none; margin-top:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
-          <div class="small muted" style="font-weight:700;">Today's Visual Anchors (Max 3 Arrows)</div>
-          <button class="z-btn" style="padding:2px 8px; min-height:24px; font-size:0.72rem;" onclick="openPencilPadForEl(document.getElementById('dayNote'))">✍️ Pencil</button>
-        </div>
+        <div class="small muted" style="font-weight:700; margin-bottom:5px;">Today's Visual Anchors (Max 3 Arrows)</div>
         <textarea id="dayNote" placeholder="Example: 1° Hyperaldo (PAC↑, PRA↓, >20, no edema) vs SAME/Licorice (PAC↓, PRA↓)..."></textarea>
       </div>
     </section>
@@ -1459,7 +1429,6 @@
           <button id="feToolHl" class="z-btn active" onclick="setFaEditTool('hl')">🖍️ Highlight</button>
           <button id="feToolPen" class="z-btn" onclick="setFaEditTool('pen')">🖊️ Pen</button>
           <button id="feToolTxt" class="z-btn" onclick="setFaEditTool('text')">T Note</button>
-          <button id="feToolPencil" class="z-btn" onclick="openPencilNewNote()" title="Write a new note with your Pencil and convert it to app font">✍️ Pencil</button>
           <button id="feToolEr" class="z-btn" onclick="setFaEditTool('erase')">🧹 Erase</button>
           <span style="width:1px; height:18px; background:var(--border); margin:0 2px;"></span>
           <button class="fa-swatch active" data-col="#facc15" style="background:#facc15;" title="Yellow" onclick="setFaEditColor('#facc15', this)"></button>
@@ -1801,37 +1770,6 @@
         <button class="ghost" onclick="closeSpineModal()">✕</button>
       </div>
       <div id="spineModalBody"></div>
-    </div>
-  </div>
-
-  <!-- Tablet Pencil Handwriting-to-Text Modal -->
-  <div id="pencilPadModal" class="modal-bg" onclick="if(event.target===this) closePencilPad()">
-    <div class="modal-box pencil-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-          <strong style="font-size:0.94rem;">✍️ Pencil Write → App Font</strong>
-          <span id="pencilEngineBadge" class="z-btn" style="cursor:default; font-size:0.68rem;">Auto</span>
-          <button class="z-btn" onclick="togglePencilKeyRow()" title="Optional: add a free Gemini API key for 99% cursive & medical arrow recognition">🔑 Engine</button>
-        </div>
-        <button class="ghost" onclick="closePencilPad()">✕</button>
-      </div>
-      <div id="pencilKeyRow" class="pencil-key-row">
-        <span class="muted">Optional Gemini Key (for cursive/arrows):</span>
-        <input type="password" id="pencilGeminiKeyInp" placeholder="Paste AIza... key (saved only on this device)" />
-        <button class="primary" style="padding:3px 9px; min-height:25px; font-size:0.72rem;" onclick="savePencilGeminiKey()">Save</button>
-        <button class="ghost" style="padding:3px 7px; min-height:25px; font-size:0.72rem;" onclick="clearPencilGeminiKey()">Clear</button>
-      </div>
-      <div class="pencil-pad-wrap">
-        <canvas id="pencilPadCanvas" class="pencil-pad-cvs"></canvas>
-        <div id="pencilPadHint" class="pencil-pad-hint">Write normally with your Pencil / Stylus here…<br><span style="font-size:0.74rem; opacity:0.8;">Converted to the app's note font & layout</span></div>
-      </div>
-      <div class="pencil-pad-bar">
-        <button class="z-btn" onclick="undoPencilStroke()">↩ Undo</button>
-        <button class="z-btn" onclick="clearPencilPad()">🗑️ Clear</button>
-        <button id="pencilPenOnlyBtn" class="z-btn" onclick="togglePencilPenOnly()" title="Ignore finger/palm touches when writing with a stylus">🖊️ Pen Only</button>
-        <button id="pencilModeBtn" class="z-btn active" onclick="togglePencilInsertMode()" title="Append to existing note or replace it">➕ Append</button>
-        <button id="pencilReadBtn" class="primary" style="margin-left:auto; padding:5px 14px; font-size:0.8rem;" onclick="readAndInsertPencilPad()">✨ Read &amp; Insert</button>
-      </div>
     </div>
   </div>
 
@@ -4589,17 +4527,17 @@
       allStrokes.forEach(s => {
         if (!s.pts || !s.pts.length) return;
         ctx.save();
-        ctx.lineCap = 'round';
+        ctx.lineCap = s.kind === 'hl' ? 'butt' : 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = s.col || '#facc15';
         ctx.globalAlpha = s.kind === 'hl' ? 0.38 : 0.92;
-        ctx.lineWidth = Math.max(2, (s.kind === 'hl' ? 0.014 : 0.0028) * refW);
+        ctx.lineWidth = s.kind === 'hl' ? Math.max(2, 0.0105 * refH) : Math.max(1.5, 0.0024 * refH);
         ctx.beginPath();
         s.pts.forEach((pt, idx) => {
           const px = pt[0] * refW, py = pt[1] * refH;
           if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
-        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * refW + 0.5, s.pts[0][1] * refH);
+        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * refW + (s.kind === 'hl' ? Math.max(4, 0.012 * refH) : 0.5), s.pts[0][1] * refH);
         ctx.stroke();
         ctx.restore();
       });
@@ -4928,19 +4866,6 @@
         lgBtn.onclick = () => { n.fs = Math.min(36, (Number(n.fs) || 14) + 1.5); saveFaPageEdits(); renderFaNotes(true); };
         bar.appendChild(lgBtn);
 
-        const penBtn = document.createElement('button');
-        penBtn.textContent = '✍️ Pencil';
-        penBtn.title = 'Write with Pencil → convert to note font';
-        penBtn.onclick = () => {
-          const curTa = activePinEl.querySelector('textarea');
-          openPencilPadForEl(curTa, () => {
-            if (curTa) n.txt = curTa.value;
-            saveFaPageEdits();
-            renderFaNotes(true);
-          });
-        };
-        bar.appendChild(penBtn);
-
         [
           { k: 'clear', lbl: 'T Ink', ttl: 'Transparent margin text (no box covering FA)' },
           { k: 'card', lbl: '▭ Box', ttl: 'Tinted sticky note card' },
@@ -5236,13 +5161,6 @@
             doneBtn.textContent = '✓ Save';
             doneBtn.onclick = ev => { ev.stopPropagation(); saveFn(); faActiveCard = null; renderFaTextEditor(); };
 
-            let activeFlcTarget = bInp;
-            tInp.addEventListener('focus', () => { activeFlcTarget = tInp; });
-            bInp.addEventListener('focus', () => { activeFlcTarget = bInp; });
-
-            const leftBtns = document.createElement('div');
-            leftBtns.style.cssText = 'display:flex; align-items:center; gap:4px;';
-
             const delBtn = document.createElement('button');
             delBtn.className = 'ghost';
             delBtn.style.cssText = 'padding:2px 6px; min-height:22px; font-size:0.68rem; color:#b91c1c;';
@@ -5256,19 +5174,7 @@
               renderFaTextEditor();
             };
 
-            const penBtn = document.createElement('button');
-            penBtn.className = 'z-btn';
-            penBtn.style.cssText = 'padding:2px 7px; min-height:22px; font-size:0.68rem;';
-            penBtn.textContent = '✍️ Pencil';
-            penBtn.title = 'Write with Pencil → convert to note font';
-            penBtn.onclick = ev => {
-              ev.stopPropagation();
-              openPencilPadForEl(activeFlcTarget, saveFn);
-            };
-
-            leftBtns.appendChild(delBtn);
-            leftBtns.appendChild(penBtn);
-            doneRow.appendChild(leftBtns);
+            doneRow.appendChild(delBtn);
             doneRow.appendChild(doneBtn);
             box.appendChild(tInp);
             box.appendChild(bInp);
@@ -5343,286 +5249,6 @@
       saveEditablePageData(p, cur);
       faActiveCard = { p, col: colKey, idx: 0 };
       renderFaTextEditor();
-    }
-
-    // --- TABLET PENCIL HANDWRITING-TO-TEXT PAD ---
-    let pencilTargetEl = null, pencilOnApply = null;
-    let pencilStrokes = [], pencilDrawing = false, pencilActiveId = null;
-    let pencilPenOnly = false, pencilPenManual = false, pencilInsertMode = 'append';
-
-    function getPencilEngineName() {
-      if (localStorage.getItem('fa_gemini_key')) return 'Gemini AI';
-      if ('createHandwritingRecognizer' in navigator) return 'Native Stylus';
-      return 'Built-in OCR';
-    }
-    function updatePencilPadUI() {
-      const badge = document.getElementById('pencilEngineBadge');
-      if (badge) badge.textContent = getPencilEngineName();
-      const penBtn = document.getElementById('pencilPenOnlyBtn');
-      if (penBtn) penBtn.classList.toggle('active', pencilPenOnly);
-      const modeBtn = document.getElementById('pencilModeBtn');
-      if (modeBtn) {
-        modeBtn.textContent = pencilInsertMode === 'append' ? '➕ Append' : '🔄 Replace';
-        modeBtn.classList.toggle('active', pencilInsertMode === 'append');
-      }
-      const hint = document.getElementById('pencilPadHint');
-      if (hint) hint.style.display = pencilStrokes.length ? 'none' : 'flex';
-    }
-    function togglePencilKeyRow() {
-      const row = document.getElementById('pencilKeyRow');
-      if (!row) return;
-      row.classList.toggle('open');
-      if (row.classList.contains('open')) {
-        const inp = document.getElementById('pencilGeminiKeyInp');
-        if (inp) inp.value = localStorage.getItem('fa_gemini_key') || '';
-      }
-    }
-    function savePencilGeminiKey() {
-      const inp = document.getElementById('pencilGeminiKeyInp');
-      const v = (inp ? inp.value : '').trim();
-      if (!v) { showToast('Paste a valid Gemini API key first'); return; }
-      localStorage.setItem('fa_gemini_key', v);
-      document.getElementById('pencilKeyRow')?.classList.remove('open');
-      updatePencilPadUI();
-      showToast('🔑 Gemini handwriting engine enabled!');
-    }
-    function clearPencilGeminiKey() {
-      localStorage.removeItem('fa_gemini_key');
-      const inp = document.getElementById('pencilGeminiKeyInp');
-      if (inp) inp.value = '';
-      updatePencilPadUI();
-      showToast('Gemini key cleared');
-    }
-    function togglePencilPenOnly() {
-      pencilPenOnly = !pencilPenOnly;
-      pencilPenManual = true;
-      updatePencilPadUI();
-    }
-    function togglePencilInsertMode() {
-      pencilInsertMode = (pencilInsertMode === 'append') ? 'replace' : 'append';
-      updatePencilPadUI();
-    }
-    function drawPencilPad() {
-      const cvs = document.getElementById('pencilPadCanvas');
-      if (!cvs) return;
-      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
-      const cw = cvs.clientWidth || 580;
-      const ch = cvs.clientHeight || 270;
-      if (cvs.width !== Math.round(cw * dpr) || cvs.height !== Math.round(ch * dpr)) {
-        cvs.width = Math.round(cw * dpr);
-        cvs.height = Math.round(ch * dpr);
-      }
-      const ctx = cvs.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = '#faf9f6';
-      ctx.fillRect(0, 0, cw, ch);
-      // Faint notebook guide lines
-      ctx.strokeStyle = 'rgba(15, 110, 110, 0.14)';
-      ctx.lineWidth = 1;
-      for (let y = 44; y < ch - 12; y += 44) {
-        ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(cw - 12, y); ctx.stroke();
-      }
-      // Ink strokes
-      ctx.strokeStyle = '#1c1b18';
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      pencilStrokes.forEach(s => {
-        if (!s.pts || !s.pts.length) return;
-        ctx.lineWidth = s.w || 3;
-        ctx.beginPath();
-        ctx.moveTo(s.pts[0].x, s.pts[0].y);
-        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
-        if (s.pts.length === 1) ctx.lineTo(s.pts[0].x + 0.1, s.pts[0].y + 0.1);
-        ctx.stroke();
-      });
-      updatePencilPadUI();
-    }
-    function undoPencilStroke() {
-      if (pencilStrokes.length) { pencilStrokes.pop(); drawPencilPad(); }
-    }
-    function clearPencilPad() {
-      pencilStrokes = [];
-      drawPencilPad();
-    }
-    function openPencilPadForEl(targetEl, onApply) {
-      pencilTargetEl = targetEl;
-      pencilOnApply = onApply;
-      pencilStrokes = [];
-      const curVal = (targetEl && targetEl.value || '').trim();
-      pencilInsertMode = (!curVal || curVal === '•') ? 'replace' : 'append';
-      document.getElementById('pencilPadModal')?.classList.add('open');
-      setTimeout(drawPencilPad, 20);
-    }
-    function openPencilNewNote() {
-      if (!readerFaPage) { showToast('Open a First Aid page first!'); return; }
-      setFaEditTool('text');
-      const ed = getFaPageEdits();
-      if (faActiveNoteIdx === null || !ed.notes[faActiveNoteIdx]) {
-        const defaultCol = (readerZoom === 'uw') ? '#1d4ed8' : (readerZoom === 'sci' ? '#0f6e6e' : '#dc2626');
-        const defaultX = (readerZoom === 'uw') ? 0.67 : (readerZoom === 'sci' ? 0.82 : 0.49);
-        ed.notes.push({ x: defaultX, y: 0.16, txt: '', col: defaultCol, w: 200, fs: 14, st: 'card' });
-        faActiveNoteIdx = ed.notes.length - 1;
-        saveFaPageEdits();
-        renderFaNotes(true);
-      }
-      setTimeout(() => {
-        const idx = faActiveNoteIdx;
-        const n = ed.notes[idx];
-        const pinEl = document.querySelector(`.fa-note-pin[data-nidx="${idx}"]`);
-        const curTa = pinEl ? pinEl.querySelector('textarea') : null;
-        openPencilPadForEl(curTa, () => {
-          if (curTa && n) n.txt = curTa.value;
-          saveFaPageEdits();
-          renderFaNotes(true);
-        });
-      }, 30);
-    }
-    function closePencilPad() {
-      pencilDrawing = false;
-      pencilActiveId = null;
-      document.getElementById('pencilPadModal')?.classList.remove('open');
-    }
-    (function initPencilPadEvents() {
-      const cvs = document.getElementById('pencilPadCanvas');
-      if (!cvs) return;
-      function pt(ev) {
-        const r = cvs.getBoundingClientRect();
-        return { x: ev.clientX - r.left, y: ev.clientY - r.top, t: Date.now() };
-      }
-      cvs.addEventListener('pointerdown', ev => {
-        if (ev.pointerType === 'pen' && !pencilPenManual && !pencilPenOnly) {
-          pencilPenOnly = true;
-          updatePencilPadUI();
-        }
-        if (pencilPenOnly && ev.pointerType === 'touch') return;
-        ev.preventDefault();
-        pencilDrawing = true;
-        pencilActiveId = ev.pointerId;
-        try { cvs.setPointerCapture(ev.pointerId); } catch (e) {}
-        const w = (ev.pointerType === 'pen' && ev.pressure > 0) ? (2.2 + ev.pressure * 1.8) : 3;
-        pencilStrokes.push({ pts: [pt(ev)], w });
-        drawPencilPad();
-      });
-      cvs.addEventListener('pointermove', ev => {
-        if (!pencilDrawing || ev.pointerId !== pencilActiveId) return;
-        ev.preventDefault();
-        const s = pencilStrokes[pencilStrokes.length - 1];
-        if (s) { s.pts.push(pt(ev)); drawPencilPad(); }
-      });
-      function endStroke(ev) {
-        if (!pencilDrawing || ev.pointerId !== pencilActiveId) return;
-        pencilDrawing = false;
-        pencilActiveId = null;
-      }
-      cvs.addEventListener('pointerup', endStroke);
-      cvs.addEventListener('pointercancel', endStroke);
-    })();
-
-    function exportPencilCleanCanvas() {
-      const src = document.getElementById('pencilPadCanvas');
-      const cw = (src && src.clientWidth) || 580;
-      const ch = (src && src.clientHeight) || 270;
-      const out = document.createElement('canvas');
-      out.width = cw * 2;
-      out.height = ch * 2;
-      const ctx = out.getContext('2d');
-      ctx.scale(2, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.strokeStyle = '#000000';
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      pencilStrokes.forEach(s => {
-        if (!s.pts || !s.pts.length) return;
-        ctx.lineWidth = Math.max(3, s.w || 3);
-        ctx.beginPath();
-        ctx.moveTo(s.pts[0].x, s.pts[0].y);
-        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
-        if (s.pts.length === 1) ctx.lineTo(s.pts[0].x + 0.1, s.pts[0].y + 0.1);
-        ctx.stroke();
-      });
-      return out;
-    }
-    async function loadTesseractScript() {
-      if (window.Tesseract) return window.Tesseract;
-      await new Promise((resolve, reject) => {
-        const sc = document.createElement('script');
-        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        sc.onload = resolve;
-        sc.onerror = () => reject(new Error('Could not load OCR engine'));
-        document.head.appendChild(sc);
-      });
-      return window.Tesseract;
-    }
-    async function recognizePencilStrokes() {
-      const key = (localStorage.getItem('fa_gemini_key') || '').trim();
-      if (key) {
-        const clean = exportPencilCleanCanvas();
-        const b64 = clean.toDataURL('image/png').split(',')[1];
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [
-              { text: 'Transcribe this handwritten medical study note into clean plain text. Preserve line breaks, bullet points (•), medical abbreviations, and arrows (→, ↑, ↓). Output ONLY the transcribed text.' },
-              { inline_data: { mime_type: 'image/png', data: b64 } }
-            ]}]
-          })
-        });
-        if (!res.ok) throw new Error(`Gemini API error (${res.status})`);
-        const data = await res.json();
-        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        return txt.trim();
-      }
-      if ('createHandwritingRecognizer' in navigator) {
-        try {
-          const rec = await navigator.createHandwritingRecognizer({ languages: ['en'] });
-          const drawing = rec.startDrawing({ recognitionType: 'text', inputType: 'pen' });
-          pencilStrokes.forEach(s => {
-            const st = new HandwritingStroke();
-            s.pts.forEach(p => st.addPoint({ x: p.x, y: p.y, t: p.t }));
-            drawing.addStroke(st);
-          });
-          const preds = await drawing.getPrediction();
-          rec.finish();
-          if (preds && preds.length && preds[0].text) return preds[0].text.trim();
-        } catch (e) { /* fall through to Tesseract */ }
-      }
-      const T = await loadTesseractScript();
-      const clean = exportPencilCleanCanvas();
-      const out = await T.recognize(clean, 'eng');
-      return (out?.data?.text || '').trim();
-    }
-    async function readAndInsertPencilPad() {
-      if (!pencilStrokes.length) { showToast('Write something with your pencil first!'); return; }
-      const btn = document.getElementById('pencilReadBtn');
-      const oldLbl = btn ? btn.textContent : '✨ Read & Insert';
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ Reading...'; }
-      try {
-        const text = await recognizePencilStrokes();
-        if (!text) {
-          showToast('Could not read — write clearer or tap 🔑 Engine for Gemini AI');
-          return;
-        }
-        if (pencilTargetEl) {
-          const cur = pencilTargetEl.value || '';
-          if (pencilInsertMode === 'replace' || cur.trim() === '' || cur.trim() === '•') {
-            const prefix = (cur.trim() === '•' && !text.startsWith('•')) ? '• ' : '';
-            pencilTargetEl.value = prefix + text;
-          } else {
-            const sep = cur.endsWith('\n') ? '' : '\n';
-            pencilTargetEl.value = cur + sep + text;
-          }
-          pencilTargetEl.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        if (typeof pencilOnApply === 'function') pencilOnApply();
-        closePencilPad();
-        showToast(`✍️ Added: ${text.length > 36 ? text.slice(0, 36) + '…' : text}`);
-      } catch (err) {
-        showToast(`Handwriting read failed: ${err.message || err}`);
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = oldLbl; }
-      }
     }
 
     // --- SCROLL-KILLER 60s EXCLUSION MCQ DRILL ENGINE ---
@@ -8456,8 +8082,8 @@
         const hadSw = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadSw && !sessionStorage.getItem('sw_reloaded_v88')) {
-            sessionStorage.setItem('sw_reloaded_v88', '1');
+          if (hadSw && !sessionStorage.getItem('sw_reloaded_v89')) {
+            sessionStorage.setItem('sw_reloaded_v89', '1');
             location.reload();
           }
         });
