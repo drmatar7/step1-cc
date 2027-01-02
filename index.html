@@ -4531,13 +4531,13 @@
         ctx.lineJoin = 'round';
         ctx.strokeStyle = s.col || '#facc15';
         ctx.globalAlpha = s.kind === 'hl' ? 0.38 : 0.92;
-        ctx.lineWidth = s.kind === 'hl' ? Math.max(2, 0.0105 * refH) : Math.max(1.5, 0.0024 * refH);
+        ctx.lineWidth = s.kind === 'hl' ? Math.max(2, 0.0072 * refH) : Math.max(1.2, 0.0018 * refH);
         ctx.beginPath();
         s.pts.forEach((pt, idx) => {
           const px = pt[0] * refW, py = pt[1] * refH;
           if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
-        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * refW + (s.kind === 'hl' ? Math.max(4, 0.012 * refH) : 0.5), s.pts[0][1] * refH);
+        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * refW + (s.kind === 'hl' ? Math.max(4, 0.008 * refH) : 0.5), s.pts[0][1] * refH);
         ctx.stroke();
         ctx.restore();
       });
@@ -8082,8 +8082,8 @@
         const hadSw = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadSw && !sessionStorage.getItem('sw_reloaded_v89')) {
-            sessionStorage.setItem('sw_reloaded_v89', '1');
+          if (hadSw && !sessionStorage.getItem('sw_reloaded_v90')) {
+            sessionStorage.setItem('sw_reloaded_v90', '1');
             location.reload();
           }
         });
