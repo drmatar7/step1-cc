@@ -674,7 +674,7 @@
     }
     .fa-note-bar {
       position: absolute; z-index: 9; pointer-events: auto;
-      display: flex; align-items: center; gap: 3px; flex-wrap: nowrap;
+      display: flex; align-items: center; gap: 3px; flex-wrap: wrap; max-width: min(360px, 92vw);
       padding: 3px 6px; border-radius: 9px; background: var(--surface);
       border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,0.24);
       user-select: none; white-space: nowrap;
@@ -1456,6 +1456,7 @@
           <button id="feToolHl" class="z-btn active" onclick="setFaEditTool('hl')">🖍️ Highlight</button>
           <button id="feToolPen" class="z-btn" onclick="setFaEditTool('pen')">🖊️ Pen</button>
           <button id="feToolTxt" class="z-btn" onclick="setFaEditTool('text')">T Note</button>
+          <button id="feToolPencil" class="z-btn" onclick="openPencilNewNote()" title="Write a new note with your Pencil and convert it to app font">✍️ Pencil</button>
           <button id="feToolEr" class="z-btn" onclick="setFaEditTool('erase')">🧹 Erase</button>
           <span style="width:1px; height:18px; background:var(--border); margin:0 2px;"></span>
           <button class="fa-swatch active" data-col="#facc15" style="background:#facc15;" title="Yellow" onclick="setFaEditColor('#facc15', this)"></button>
@@ -5418,6 +5419,30 @@
       pencilInsertMode = (!curVal || curVal === '•') ? 'replace' : 'append';
       document.getElementById('pencilPadModal')?.classList.add('open');
       setTimeout(drawPencilPad, 20);
+    }
+    function openPencilNewNote() {
+      if (!readerFaPage) { showToast('Open a First Aid page first!'); return; }
+      setFaEditTool('text');
+      const ed = getFaPageEdits();
+      if (faActiveNoteIdx === null || !ed.notes[faActiveNoteIdx]) {
+        const defaultCol = (readerZoomMode === 'uw') ? '#1d4ed8' : (readerZoomMode === 'sci' ? '#0f6e6e' : '#dc2626');
+        const defaultX = (readerZoomMode === 'uw') ? 0.67 : (readerZoomMode === 'sci' ? 0.82 : 0.49);
+        ed.notes.push({ x: defaultX, y: 0.16, txt: '', col: defaultCol, w: 200, fs: 14, st: 'card' });
+        faActiveNoteIdx = ed.notes.length - 1;
+        saveFaPageEdits();
+        renderFaNotes(true);
+      }
+      setTimeout(() => {
+        const idx = faActiveNoteIdx;
+        const n = ed.notes[idx];
+        const pinEl = document.querySelector(`.fa-note-pin[data-nidx="${idx}"]`);
+        const curTa = pinEl ? pinEl.querySelector('textarea') : null;
+        openPencilPadForEl(curTa, () => {
+          if (curTa && n) n.txt = curTa.value;
+          saveFaPageEdits();
+          renderFaNotes(true);
+        });
+      }, 30);
     }
     function closePencilPad() {
       pencilDrawing = false;
