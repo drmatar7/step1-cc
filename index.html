@@ -4503,7 +4503,12 @@
       const imgW = activeEl.offsetWidth || parseInt(activeEl.style.width, 10) || 800;
       const imgH = activeEl.offsetHeight || Math.max(1, Math.round(imgW / Math.max(0.5, ratio)));
       const wrapH = Math.max(imgH, (rWrap && rWrap.offsetHeight) ? rWrap.offsetHeight : imgH);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Guard tablet/mobile GPU max canvas dimension (4096px) & pixel area (12MP) when zoomed to BnB/UW/1%
+      const maxDim = Math.max(imgW, wrapH);
+      if (maxDim * dpr > 4096) dpr = 4096 / maxDim;
+      if (imgW * wrapH * dpr * dpr > 12000000) dpr = Math.sqrt(12000000 / Math.max(1, imgW * wrapH));
+      dpr = Math.max(0.5, dpr);
       cvs._imgW = imgW;
       cvs._imgH = imgH;
       cvs._wrapH = wrapH;
@@ -4520,8 +4525,19 @@
       if (!cvs) return;
       const ctx = cvs.getContext('2d');
       ctx.clearRect(0, 0, cvs.width, cvs.height);
-      const refW = cvs.width;
-      const refH = (cvs._imgH && cvs._wrapH) ? (cvs.height * (cvs._imgH / Math.max(1, cvs._wrapH))) : cvs.height;
+      const activeEl = getActiveReaderMedia();
+      let refW = cvs.width, refH = (cvs._imgH && cvs._wrapH) ? (cvs.height * (cvs._imgH / Math.max(1, cvs._wrapH))) : cvs.height;
+      let offX = 0, offY = 0;
+      if (activeEl) {
+        const cr = cvs.getBoundingClientRect();
+        const ir = activeEl.getBoundingClientRect();
+        if (cr.width > 1 && cr.height > 1 && ir.width > 1 && ir.height > 1) {
+          refW = cvs.width * (ir.width / cr.width);
+          refH = cvs.height * (ir.height / cr.height);
+          offX = ((ir.left - cr.left) / cr.width) * cvs.width;
+          offY = ((ir.top - cr.top) / cr.height) * cvs.height;
+        }
+      }
       const ed = (state.faEdits && state.faEdits[String(readerFaPage)]) || { strokes: [], notes: [] };
       const allStrokes = faDrawActive ? [...ed.strokes, faDrawActive] : ed.strokes;
       allStrokes.forEach(s => {
@@ -4530,14 +4546,14 @@
         ctx.lineCap = s.kind === 'hl' ? 'butt' : 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = s.col || '#facc15';
-        ctx.globalAlpha = s.kind === 'hl' ? 0.38 : 0.92;
+        ctx.globalAlpha = s.kind === 'hl' ? 0.36 : 0.92;
         ctx.lineWidth = s.kind === 'hl' ? Math.max(2, 0.0072 * refH) : Math.max(1.2, 0.0018 * refH);
         ctx.beginPath();
         s.pts.forEach((pt, idx) => {
-          const px = pt[0] * refW, py = pt[1] * refH;
+          const px = offX + pt[0] * refW, py = offY + pt[1] * refH;
           if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
-        if (s.pts.length === 1) ctx.lineTo(s.pts[0][0] * refW + (s.kind === 'hl' ? Math.max(4, 0.008 * refH) : 0.5), s.pts[0][1] * refH);
+        if (s.pts.length === 1) ctx.lineTo(offX + s.pts[0][0] * refW + (s.kind === 'hl' ? Math.max(4, 0.008 * refH) : 0.5), offY + s.pts[0][1] * refH);
         ctx.stroke();
         ctx.restore();
       });
@@ -4953,11 +4969,15 @@
       const cvs = document.getElementById('faEditCanvas');
       if (!cvs) return;
       function normPt(ev) {
-        const r = cvs.getBoundingClientRect();
-        const imgScaleH = (cvs._imgH && cvs._wrapH) ? (cvs._wrapH / Math.max(1, cvs._imgH)) : 1;
+        const activeEl = getActiveReaderMedia();
+        const cr = cvs.getBoundingClientRect();
+        const ir = activeEl ? activeEl.getBoundingClientRect() : cr;
+        const baseW = Math.max(1, ir.width || cr.width);
+        const baseH = Math.max(1, ir.height || cr.height);
+        const maxY = Math.max(1, cr.height / baseH);
         return [
-          Math.max(0, Math.min(1, (ev.clientX - r.left) / Math.max(1, r.width))),
-          Math.max(0, Math.min(imgScaleH, ((ev.clientY - r.top) / Math.max(1, r.height)) * imgScaleH))
+          Math.max(0, Math.min(1, (ev.clientX - ir.left) / baseW)),
+          Math.max(0, Math.min(maxY, (ev.clientY - ir.top) / baseH))
         ];
       }
       function eraseNear(pt) {
@@ -5001,6 +5021,10 @@
           cvs.setPointerCapture(ev.pointerId);
           return;
         }
+        const rWrap = document.getElementById('readerWrap');
+        if (rWrap && (Math.abs((cvs._wrapH || 0) - rWrap.offsetHeight) > 2 || Math.abs((cvs._imgW || 0) - rWrap.offsetWidth) > 2)) {
+          syncFaCanvasGeometry();
+        }
         faDrawActive = { kind: faEditTool, col: faEditColor, pts: [pt] };
         cvs.setPointerCapture(ev.pointerId);
         renderFaStrokes();
@@ -5009,8 +5033,14 @@
         if (!faEditMode || !faDrawActive) return;
         const pt = normPt(ev);
         if (faDrawActive.kind === 'erase') { eraseNear(pt); return; }
+        if (faDrawActive.kind === 'hl' && !faDrawActive._freeY && faDrawActive.pts.length) {
+          const startY = faDrawActive.pts[0][1];
+          if (Math.abs(pt[1] - startY) < 0.018) pt[1] = startY;
+          else faDrawActive._freeY = true;
+        }
         const last = faDrawActive.pts[faDrawActive.pts.length - 1];
-        if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.0025) {
+        const minStep = faDrawActive.kind === 'hl' ? 0.0008 : 0.0014;
+        if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > minStep) {
           faDrawActive.pts.push(pt);
           renderFaStrokes();
         }
@@ -5019,7 +5049,7 @@
         if (!faDrawActive) return;
         if (faDrawActive.kind !== 'erase' && faDrawActive.pts && faDrawActive.pts.length) {
           const ed = getFaPageEdits();
-          ed.strokes.push(faDrawActive);
+          ed.strokes.push({ kind: faDrawActive.kind, col: faDrawActive.col, pts: faDrawActive.pts });
           saveFaPageEdits();
         }
         faDrawActive = null;
@@ -8082,8 +8112,8 @@
         const hadSw = !!navigator.serviceWorker.controller;
         navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(()=>{});
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (hadSw && !sessionStorage.getItem('sw_reloaded_v90')) {
-            sessionStorage.setItem('sw_reloaded_v90', '1');
+          if (hadSw && !sessionStorage.getItem('sw_reloaded_v91')) {
+            sessionStorage.setItem('sw_reloaded_v91', '1');
             location.reload();
           }
         });
